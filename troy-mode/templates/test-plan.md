@@ -42,7 +42,7 @@ mirror: "test-plan.zh-CN.md"
 
 ## 5. Alignment with the Interface Designer
 
-<!-- template: One row per question. After round 3 without agreement, troy-mode escalates to Troy (R17). -->
+<!-- template: One row per question. After round 3 without agreement, the Architect rules and records the reason in the PR. Troy can overturn the ruling (R17). -->
 
 | Round | Question | Answer |
 | --- | --- | --- |

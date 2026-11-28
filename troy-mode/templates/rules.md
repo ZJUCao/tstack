@@ -9,7 +9,7 @@ mirror: "rules.zh-CN.md"
 
 # {{project-name}} rules
 
-<!-- template: troy-init fills in {{project-name}} and {{init-date}}. Rules R01 to R23 come from troy-mode. This project's own rules are added below them as P01, P02, and so on, through the rule change flow (troy-mode requirements 5.8). Write None for a section, field, or table that has nothing to hold. Remove every template comment and every {{marker}} before the document merges. -->
+<!-- template: troy-init fills in {{project-name}} and {{init-date}}. Rules R01 to R24 come from troy-mode. This project's own rules are added below them as P01, P02, and so on, through the rule change flow (troy-mode requirements 5.8). Write None for a section, field, or table that has nothing to hold. Remove every template comment and every {{marker}} before the document merges. -->
 
 ## 1. Rule types
 
@@ -38,13 +38,14 @@ mirror: "rules.zh-CN.md"
 | R14 | Only interfaces with a performance target get performance tests. They run on a fixed machine, with a margin, against the previous baseline. | Review | Test Manager | troy-mode | {{init-date}} |
 | R15 | Every fixed bug keeps its reproduction test. | Review | Test Manager | troy-mode | {{init-date}} |
 | R16 | A new third-party dependency needs the Architect's approval. | Review | Architect. CI flags every change to dependency files. | troy-mode | {{init-date}} |
-| R17 | A review loop stops at 3 rounds and escalates. | Process | troy-mode | troy-mode | {{init-date}} |
-| R18 | Troy approves PR 1 and PR 2 of the first 3 features, in chat or by merging them. After an approval in chat, Claude merges them. Claude merges every other PR once its checks and reviews pass. Troy decides when Claude merges everything. | Process | troy-mode | troy-mode | {{init-date}} |
+| R17 | At 3 review rounds without agreement, the Architect, or the Product Manager when the loop is the Architect's own review, rules and records the reason in the PR. Troy can overturn the ruling. | Process | troy-mode | troy-mode | {{init-date}} |
+| R18 | Troy approves PR 1 and PR 2 of the first features, in chat or by merging them. After an approval in chat, Claude merges them. Claude merges every other PR once its checks and reviews pass. Troy decides when Claude merges everything. With spot checks on, Claude also merges PR 1 and PR 2 of later features, except a risky one. | Process | troy-mode | troy-mode | {{init-date}} |
 | R19 | Commits use the email in Troy's global CLAUDE.md. Commit messages, PR titles and descriptions, PR comments and reviews, issues, and release notes carry no Claude attribution and do not mention Claude or Anthropic at all, unless `.troy-mode/config.toml` sets the attribution mode to `trailers`. Text for GitHub is checked before it is posted, because GitHub keeps the history of every edit. | Hard | Hook and CI. Only the hook checks comments, reviews, issues, and release notes, before they are posted. | troy-mode | {{init-date}} |
 | R20 | A merged document or PR description holds no template markers or template guidance. | Hard | CI | troy-mode | {{init-date}} |
-| R21 | Every change reaches `main` through a PR from its own branch. Never commit on `main`, push `main`, or open a PR from `main`. | Hard | Hook and CI | troy-mode | {{init-date}} |
+| R21 | Every change reaches `main` through a PR from its own branch. Never commit on `main`, push `main`, or open a PR from `main`. | Hard | Hook, and a branch rule on `main` that troy-init adds where GitHub allows it (a public repository, or a paid plan): changes only through PRs, no force pushes, no deletion | troy-mode | {{init-date}} |
 | R22 | The description of every interface design, test plan, requirements, and architecture PR opens with a summary for Troy, in Chinese and then English: what changes for Troy, each point Troy decides with a recommendation, and the risks. Each language has at most 2,000 characters (`[summary] max_chars` in `.troy-mode/config.toml`) and holds no internal IDs. | Hard | CI | troy-mode | {{init-date}} |
 | R23 | In a command that troy-mode runs, Python never reads its program from standard input: no `python -`, no `python -i`, and no `python` without a script, `-c`, or `-m`, whatever feeds standard input (a heredoc, a pipe, `/dev/null`, or nothing). Such a run can hang at Python's interactive prompt. Write the script to a file in the scratchpad and run that file with the project's Python. | Hard | Hook (refuses the command before it starts) | troy-mode | {{init-date}} |
+| R24 | A PR merges only when its branch holds the latest `origin/main` and its checks passed on that head commit. When `main` has moved since the push, troy-mode rebases, pushes, and waits for the checks again, so two PRs that pass alone never break `main` together. | Process | troy-mode | troy-mode | {{init-date}} |
 
 <!-- template: troy-mode's rule change flow adds this project's own rules here, after the R rows, one row each, with the next free ID (P01, P02, and so on) and Scope "project". Example row: | P01 | {{rule}} | {{type}} | {{enforced-by}} | project | {{YYYY-MM-DD}} |. A retired rule keeps its row: its Rule cell starts with "Retired on <date>.", its Enforced by cell says None, and its ID is never used again. When existing code breaks a new check, the tool's config exempts each violating file on one line with the comment baseline: P01, until a cleanup PR fixes the file and deletes the line. -->
 
@@ -52,4 +53,4 @@ mirror: "rules.zh-CN.md"
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | {{init-date}} | Seeded with R01 to R23 from troy-mode. |
+| 1.0 | {{init-date}} | Seeded with R01 to R24 from troy-mode. |

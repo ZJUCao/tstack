@@ -1,4 +1,4 @@
-"""Command-line interface: option parsing and the setup, lang, and upgrade steps."""
+"""Command-line interface: option parsing, the setup, lang, and upgrade steps, and branch-rule."""
 
 import argparse
 import datetime
@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 
+from . import branchrule
 from .env import run_env
 from .errors import InitError
 from .gitops import toplevel
@@ -80,6 +81,11 @@ def build_parser() -> argparse.ArgumentParser:
                       help="create no environment and compile no lock")
     _add_common(lang)
     _add_common(sub.add_parser("upgrade", help="bring troy-mode's files up to date"))
+    rule = sub.add_parser("branch-rule", help="which of R21's rulesets to add on main (design 4.7)")
+    rule.add_argument("--rules", type=Path, help="GitHub's answer: the rules in force on main")
+    rule.add_argument("--rulesets", type=Path, help="GitHub's answer: the repository's rulesets")
+    rule.add_argument("--repo", type=Path, help="the project's root (not needed)")
+    rule.add_argument("--json", action="store_true", help="print the report as JSON")
     return parser
 
 
@@ -153,6 +159,21 @@ def _apply(repo: Path, plan: Plan) -> None:
         raise InitError(f"{exc}\nThe project's files are back as they were.") from exc
 
 
+def run_branch_rule(args: argparse.Namespace, plugin_root: Path) -> int:
+    """Reads GitHub's saved answers and prints which rulesets to add (design 4.7).
+
+    It needs no git repository and calls no one.
+
+    Raises:
+        InitError: An answer file cannot be read or is not a list.
+    """
+    rules = branchrule.read_list(args.rules, "--rules")
+    rulesets = branchrule.read_list(args.rulesets, "--rulesets")
+    report = branchrule.plan_branch_rule(rules, rulesets, plugin_root)
+    sys.stdout.write(branchrule.to_json(report) if args.json else branchrule.to_text(report))
+    return EXIT_OK
+
+
 def run(args: argparse.Namespace, plugin_root: Path) -> int:
     """Plans the step, applies it unless stopped or a dry run, and prints the report.
 
@@ -200,6 +221,8 @@ def main(argv: list[str] | None = None, plugin_root: Path | None = None) -> int:
     _utf8_stdio()
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "branch-rule":
+            return run_branch_rule(args, plugin_root or PLUGIN_ROOT)
         return run(args, plugin_root or PLUGIN_ROOT)
     except InitError as exc:
         print(f"troy-init: error: {exc}", file=sys.stderr)

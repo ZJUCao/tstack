@@ -28,18 +28,19 @@ The engine is `${CLAUDE_PLUGIN_ROOT}/troy-mode/init/troy_init.py`. Run it from t
 
 1. Run the step's engine command with `--dry-run --json`. If the folder is not a git repository yet, run `git init -b main` first; nobody commits on `main` locally (R21). Every step stops on `main`, so for the language step and upgrade, create the step's branch first (PR flow step 2) and run the dry run there. At setup in a folder without `origin`, the dry run's problems name the missing `origin` and the branch `main`; PR flow steps 1 and 2 clear them.
 2. Collect everything that has no clear default and ask Troy in one message:
-   - Setup with no `origin` remote: whether to create the private GitHub repository `<owner>/<project>`, with the owner from `gh api user --jq .login` and the project name from the folder. Creating it is the only step that reaches outside the project, so always ask.
+   - Setup with no `origin` remote: whether to create the private GitHub repository `<owner>/<project>`, with the owner from `gh api user --jq .login` and the project name from the folder, and with R21's branch rule on `main` where Troy's GitHub plan allows it: changes only through PRs, no force push or deletion, and `troy-mode checks` must pass (section "R21's branch rule"). Creating it is the only step that reaches outside the project, so always ask.
+   - Setup with an `origin` remote, or upgrade: first run items 1 and 2 of section "R21's branch rule". When `add` is not empty, ask whether to add those rulesets to `main` of `<owner>/<project>`, say what each does, and list the repository's rulesets in `existing`, which stay as they are.
    - Each path in `conflicts`: whether troy-init may replace it. A file Troy keeps stops the step, so say what that means.
    - Language step: which series the project belongs to, if any (the environment's name and the folders of the other members).
 3. If the folder already has commits but no `origin`, stop and ask Troy how to publish them. R21 forbids pushing `main`.
 
-Upgrade: when the dry run says `changed` is false, tell Troy there is nothing to upgrade, run `git switch --detach origin/main`, delete the branch, and stop. Open no PR.
+Upgrade: when the dry run says `changed` is false, tell Troy there is nothing to upgrade, run `git switch --detach origin/main`, delete the branch, and stop. Open no PR. R21's branch rule still runs: add what Troy said yes to, as items 4 and 5 of section "R21's branch rule" say.
 
 ## The PR flow
 
 Each step lands as one `[rules]` PR with one commit (design section 7). F07 runs the same steps when it runs the engine itself.
 
-1. **Repository.** If the folder has no `origin` and Troy said yes: `gh repo create <owner>/<project> --private --add-readme`, then `git remote add origin <url>` and `git fetch origin`. Take the URL for the git protocol gh uses (`gh config get git_protocol -h github.com`): `git@github.com:<owner>/<project>.git` for ssh, `https://github.com/<owner>/<project>.git` for https. GitHub makes the first commit on `main`.
+1. **Repository and branch rule.** If the folder has no `origin` and Troy said yes: `gh repo create <owner>/<project> --private --add-readme`, then `git remote add origin <url>` and `git fetch origin`. Take the URL for the git protocol gh uses (`gh config get git_protocol -h github.com`): `git@github.com:<owner>/<project>.git` for ssh, `https://github.com/<owner>/<project>.git` for https. GitHub makes the first commit on `main`. Then run section "R21's branch rule" from item 1; Troy's yes to the repository covers it. For a repository that already had `origin`, run its items 4 and 5 when Troy said yes. At the language step, skip this.
 2. **Branch.** `git switch -c troy-mode/init origin/main` for setup, `troy-mode/lang-<name>` for the language step, or `troy-mode/upgrade-<version>` for upgrade.
 3. **Engine.** Run the step without `--dry-run`, with `--json` and the `--replace` paths Troy approved. If the report's `email` says the address does not match, set it in this repository: `git config user.email <address>`.
 4. **Stage.** `git add -- <path>` for exactly the paths in `stage`, then `git add --chmod=+x -- <path>` for those in `executable` (the git hooks; a Windows checkout does not record the executable bit). Never `git add -A` or `git add .`: files that were there before the step stay out of its PR.
@@ -48,10 +49,21 @@ Each step lands as one `[rules]` PR with one commit (design section 7). F07 runs
 7. **PR.** `git push -u origin <branch>`. Then, as its own command, `gh pr create --base main --head <branch> --title "<title>" --body-file <file>`.
 8. **Merge.** Wait for the checks once with `gh pr checks <number> --watch`. When all pass, run `git switch --detach`, then merge with `gh pr merge <number> --rebase --delete-branch --match-head-commit <sha>`, where `<sha>` is the full commit ID you pushed (R18 lets Claude merge every PR except PR 1 and PR 2 of the first features). Detaching first keeps `gh` from checking out `main` before it deletes the branch; in a worktree, `main` is often checked out elsewhere, and git refuses to check it out twice. When a check fails, stop and report it. Then `git fetch origin`, and record the step in `.troy-mode/progress.md`.
 
+## R21's branch rule
+
+R21 says every change reaches `main` through a PR. Where Troy's GitHub plan allows it, troy-init puts two rulesets on `main` that GitHub enforces: `R21: main only through PRs` (no deletion, no force push, changes only through PRs with no approval needed) and `troy-mode checks must pass` (the `troy-mode checks` job is required). tstack's F06 design, section 4.7, is the source. This runs at setup and at upgrade, before the step's PR, and never at the language step. Save GitHub's answers to files in the git dir (`git rev-parse --git-dir`), through Bash, for example `<git dir>/troy-mode/rules-main.json`.
+
+1. **Probe.** `gh api repos/<owner>/<project>/branches/main/protection`. A 403 whose message names the plan ("Upgrade to GitHub Pro or make this repository public") means GitHub's plan has no branch rules for this private repository: say that R21's branch rule cannot be added, so R21 rests on the local git hooks and `troy-mode checks` stays optional, ask nothing about it, and skip the rest. A 404 ("Branch not protected") or a 200 means the plan allows it. On any other answer, report GitHub's message and go on without the rule.
+2. **Read.** `gh api repos/<owner>/<project>/rules/branches/main` and `gh api repos/<owner>/<project>/rulesets`, each saved to its own file, then the engine's `branch-rule --rules <rules file> --rulesets <rulesets file> --json`. It reports `r21` and `checks` (whether each is in force on `main`), `existing` (the repository's rulesets), `add` (each ruleset to add, with the absolute path of its body), and `held` (a missing ruleset whose name a ruleset of the repository already has). When `add` is empty, the rule is already on: say so, name any `held` ruleset for Troy, and skip the rest. When a read fails, report GitHub's message and go on without the rule.
+3. **Ask.** Troy's yes comes from the one message of "Before the engine runs". On no, go on without the rule.
+4. **Add.** For each entry of `add`, in order: `gh api -X POST repos/<owner>/<project>/rulesets --input <body>`, with `<body>` the absolute path from `add`, so that the hooks can read the body before the call. A 403 that names the plan: say what item 1 says. On any other error, report GitHub's message and go on without the rule.
+5. **Check.** Read the rules again as in item 2, and report the rule as on only when `add` is now empty. When GitHub took a ruleset that is not in force, report that with the ruleset's link and leave it to Troy.
+
+The repository's other rulesets stay as they are: never change, turn on, or delete a ruleset, never add a bypass actor, and never use classic branch protection. GitHub applies every active ruleset together, so a stricter one that is already there still holds. If a permission refuses a call, for example when auto mode denies the POST, stop and ask Troy; never work around it with another call or GitHub's settings page.
+
 ## After setup merges
 
 - **Git hooks.** When the report's `hooks_path` is set, the git hooks are on in this clone. In other clones, tstack's `SessionStart` hook turns them on. When it is null, this tstack has no git hooks yet.
-- **Required check.** Ask GitHub whether the repository can use branch protection: `gh api repos/<owner>/<project>/branches/main/protection`. A private repository on a free plan answers 403 ("Upgrade to GitHub Pro"); then say that `troy-mode checks` stays optional. Only if it answers 404 "Branch not protected" or 200, ask Troy, and on yes mark `troy-mode checks` as a required status check.
 - **Next.** The requirements (Product Manager), or the architecture (Architect) when `docs/requirements.md` already exists.
 
 ## Language step
@@ -81,6 +93,7 @@ Tell Troy, in Troy's language, what the step did and what it did not do, for exa
 ```text
 Setup is done.
   PR #1 "[rules] Set up troy-mode": troy-check passed (R01, R02, R12, R19, R20), merged.
-  Git hooks are on. Branch protection is not available on your plan, so the check stays optional.
+  R21's branch rule is on main: changes only through PRs, and troy-mode checks must pass.
+  Git hooks are on.
   Next: the requirements (Product Manager).
 ```

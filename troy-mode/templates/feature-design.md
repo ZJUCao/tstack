@@ -74,7 +74,7 @@ Example:
 | Changes an implemented interface only through the change flow | {{Pass or Fail}} | {{note}} |
 | The summary for Troy says what the design says, and lists every point Troy decides | {{Pass or Fail}} | {{note}} |
 
-<!-- template: One row per review round. After round 3 without agreement, troy-mode escalates to Troy (R17). -->
+<!-- template: One row per review round. After round 3 without agreement, the Architect rules, or the Product Manager when the review is the Architect's own, and records the reason in the PR. Troy can overturn the ruling (R17). -->
 
 | Round | Issue | Resolution |
 | --- | --- | --- |

@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.4 |
-| Date | 2026-11-26 |
+| Version | 0.5 |
+| Date | 2026-11-28 |
 | Source of truth | This English file. [`08-reference.zh-CN.md`](08-reference.zh-CN.md) is the Chinese mirror. |
 
 Lookup tables for daily use. The entry skill, [`skills/troy-mode/SKILL.md`](../../../skills/troy-mode/SKILL.md), is the source for every request, title, and heading here.
@@ -142,7 +142,7 @@ Each role's write scope is enforced by hooks while it runs, and checked again af
 | **A role's command still ran after its report.** `check-run` or `snapshot` stopped with a `running` problem that names an agent. | Nothing, usually. A command that passes the shell tool's time limit moves to the background, and the role cannot stop it. Since plugin 0.10.0, troy-mode's hooks record such a command, and troy-mode ends the named agent with `TaskStop` before it checks the run or starts the next one ([F05 design section 6.1](../design/F05-hooks.md#61-work-a-role-leaves-running-d231-d232)). Before that, in the pilot, such a command wrote its old change 11.5 hours late, during another role's run ([issue #49](https://github.com/ZJUCao/troy-pstack/issues/49)). If a permission refuses `TaskStop`, troy-mode names the agent and waits: stop it yourself, then type `continue`. |
 | **A CI check failed outside the author's files**, for example a download error on the runner, or "Repository not found" in the checkout step. | troy-mode stops and tells you; it does not re-run CI itself. A download error on the runner usually passes on a second run: you can re-run the failed jobs yourself, for example with `gh run rerun <run ID> --failed`, then type `continue`. In the pilot, "Repository not found" came from GitHub's side and cleared on the next push. |
 
-## 8.7 Rules R01 to R23
+## 8.7 Rules R01 to R24
 
 The full text is in the [rules template](../../../troy-mode/templates/rules.md), which every project copies into `docs/rules.md`, and in [requirements section 6](../requirements.md#6-rules). Hard blocks the merge, Soft needs a reason in the PR description, Review is checked by a role, and Process is followed by troy-mode itself.
 
@@ -171,3 +171,4 @@ The full text is in the [rules template](../../../troy-mode/templates/rules.md),
 | R21 | Every change reaches `main` through a PR from its own branch | Hard |
 | R22 | A design, test plan, requirements, or architecture PR opens with a summary for you, in Chinese and English | Hard |
 | R23 | Python never reads its program from standard input: no `python -`, `python -i`, or Python without a script | Hard |
+| R24 | A PR merges only when its branch holds the latest `main` and its checks passed there; troy-mode rebases and waits again when `main` moved | Process |

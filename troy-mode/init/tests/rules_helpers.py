@@ -36,11 +36,13 @@ UPGRADE_STAGE = sorted([
     CHANGED_TEMPLATE, NEW_TEMPLATE, DROPPED_TEMPLATE, CHANGED_CHECK, CHANGED_HOOK, WORKFLOW,
     ".troy-mode/templates/rules.md", ".troy-mode/templates/rules.zh-CN.md", RECORD, *RULES,
 ])
-# The fake new rule of the next plugin version, after the last R row (R23 since tstack #64).
-R24 = {
-    "docs/rules.md": "| R24 | Every PR description names the rules it relies on. "
+# The fake new rule of the next plugin version goes after the template's last real R row,
+# R24 (from F20; the template gets it with F06 design 1.7, D294).
+LAST_R_ID = "R24"
+R25 = {
+    "docs/rules.md": "| R25 | Every PR description names the rules it relies on. "
                      "| Review | Product Manager | troy-mode | {{init-date}} |",
-    "docs/rules.zh-CN.md": "| R24 | 每个 PR 描述都写明它依据的规则。 | 审查 | 产品经理 "
+    "docs/rules.zh-CN.md": "| R25 | 每个 PR 描述都写明它依据的规则。 | 审查 | 产品经理 "
                            "| troy-mode | {{init-date}} |",
 }
 R03_EDITS = {
@@ -101,17 +103,32 @@ def row_since(row: str) -> str:
 def add_rows_after(text: str, after_id: str, rows: Sequence[str]) -> str:
     """Inserts table rows right after the row with the given ID."""
     lines = text.split("\n")
-    index = next(i for i, line in enumerate(lines) if line.startswith(f"| {after_id} |"))
+    index = next((i for i, line in enumerate(lines) if line.startswith(f"| {after_id} |")), None)
+    if index is None:
+        raise AssertionError(f"the rules table has no {after_id} row to add rows after")
     return "\n".join(lines[:index + 1] + list(rows) + lines[index + 1:])
+
+
+def last_r_id(text: str) -> str:
+    """The ID of the last R row of a rules table."""
+    ids = [row[2:5] for row in rule_rows(text) if row[2] == "R"]
+    if not ids:
+        raise AssertionError("the rules table has no R row")
+    return ids[-1]
+
+
+def add_p_rows(text: str, project_path: str) -> str:
+    """Adds P01 and P02 to a project's rules table, right after its last R row."""
+    return add_rows_after(text, last_r_id(text), P_ROWS[project_path])
 
 
 def apply_upgrade_changes(plugin: Path) -> None:
     """Turns a fake plugin into its next version, as the upgrade tests expect.
 
     Version NEW_VERSION; README.md changed; glossary.md added; escalation.md
-    dropped; an R row's text changed and R24 added in both rules templates;
-    the workflow, one troy-check module, and the commit-msg hook changed; and
-    a new pattern in the Python pack's [paths] tests.
+    dropped; an R row's text changed and the fake R25 added after R24 in both
+    rules templates; the workflow, one troy-check module, and the commit-msg
+    hook changed; and a new pattern in the Python pack's [paths] tests.
     """
     set_version(plugin, NEW_VERSION)
     templates = plugin / "troy-mode/templates"
@@ -121,7 +138,7 @@ def apply_upgrade_changes(plugin: Path) -> None:
     for project_path, template in RULE_TEMPLATES.items():
         replace_in(templates, template, *R03_EDITS[project_path])
         text = read_text(templates, template)
-        write_text(templates, template, add_rows_after(text, "R23", [R24[project_path]]))
+        write_text(templates, template, add_rows_after(text, LAST_R_ID, [R25[project_path]]))
     checks = plugin / "troy-mode/checks"
     write_text(checks, "workflow.yml", read_text(checks, "workflow.yml") + "# Version 0.2.0.\n")
     init = read_text(checks, "troycheck/__init__.py")
