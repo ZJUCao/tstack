@@ -20,6 +20,7 @@ HARNESS = "troy-mode/exam/troyexam/**"
 CASES = "troy-mode/exam/cases"
 TEMPLATES = "troy-mode/templates/"
 PROJECT_TEMPLATES = ".troy-mode/templates"
+PLUGIN_MARK = "<plugin>"
 
 
 def reads_template(rel: str, plugin: Path, project: Path, prompt: str) -> bool:
@@ -40,12 +41,15 @@ def role_inputs(case: Case, plugin: Path, project: Path, env: Mapping[str, str])
     The skills compared are only those that the role's agent file, common.md, or its own
     brief names, so a skill's change affects only the cases that read it (F17 design D163).
     The templates compared are only those the role reads from the plugin (reads_template).
+    Each version renders its brief from its own plugin copy, so the brief is compared with
+    the copy's folder written as <plugin> (design 9.2).
     """
     input_file = write_input(case, project)
     report = flow(sys.executable, plugin, project, env, *brief_args(case, input_file))
     if input_file is not None:
         input_file.unlink()
-    inputs = {"brief": report.get("prompt") if report.get("ok") else f"problems: {report.get('problems')}"}
+    brief = report.get("prompt") if report.get("ok") else f"problems: {report.get('problems')}"
+    inputs = {"brief": brief.replace(plugin.as_posix(), PLUGIN_MARK)}
     agent = plugin / "agents" / f"troy-{case.role}.md"
     inputs["agent"] = agent.read_text(encoding="utf-8") if agent.is_file() else ""
     common = plugin / "troy-mode" / "roles" / "common.md"
