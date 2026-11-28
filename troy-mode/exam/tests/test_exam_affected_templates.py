@@ -33,6 +33,10 @@ as behavior the narrowing keeps: ``test_a_template_the_project_lacks_is_an_input
 ``test_a_change_to_a_template_the_project_lacks``, and
 ``test_a_change_to_a_template_that_the_brief_names``.
 
+Since F16 design 1.16 the ``brief`` value has the plugin's folder written as ``<plugin>``, so
+``test_a_brief_that_names_the_template_in_the_plugin`` finds rules.md there as
+``<plugin>/troy-mode/templates/rules.md``, and fails on ``eb7bfd1``.
+
 Planted bugs of F06 design 11.2 caught here:
 "a template counted although the project holds it":
 ``test_a_template_the_project_holds_is_not_an_input``, ``test_per_file_not_per_folder``,
@@ -233,11 +237,11 @@ class TemplateInputsTests(unittest.TestCase):
         self.assertNotIn(PROGRESS, self.inputs("ar-plain", "full"))
 
     def test_a_brief_that_names_the_template_in_the_plugin(self):
-        """ar-plugin-rules' brief names rules.md by its path in the plugin: with the project
-        that holds every template, rules.md is a key, with the plugin's text, and the other
-        templates are not."""
+        """ar-plugin-rules' brief names rules.md by its path in the plugin, written
+        ``<plugin>/...`` in the brief (1.16): with the project that holds every template,
+        rules.md is a key, with the plugin's text, and the other templates are not."""
         inputs = self.inputs("ar-plugin-rules", "full")
-        self.assertIn((self.plugin / RULES).as_posix(), inputs["brief"])
+        self.assertIn("<plugin>/" + RULES, inputs["brief"])
         self.assertEqual(template_keys(inputs), {RULES})
         self.assertEqual(inputs[RULES], PLUGIN_FILES[RULES])
         self.assertEqual(template_keys(self.inputs("ar-plugin-rules", "partial")),

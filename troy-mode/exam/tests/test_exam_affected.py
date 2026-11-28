@@ -22,6 +22,10 @@ behavior the contract keeps: the brief and agent keys
 (``test_common_md_skills_are_every_cases``), and the skills that no input names
 (``test_unnamed_skills_are_left_out``).
 
+Since F16 design 1.16 (section 9.2) the ``brief`` value has the plugin's folder written as
+``<plugin>``, so ``test_the_brief_and_agent_keys_stay`` checks ar-card's brief in that form and
+fails on ``eb7bfd1``.
+
 Planted bug of F17 design 12.2 (PR 1) caught here: "``affected`` comparing every case's skills
 again": ``test_an_agent_files_skill_goes_to_its_role_only``,
 ``test_the_inputs_of_an_architect_case``, and
@@ -199,11 +203,13 @@ class RoleInputsTests(unittest.TestCase):
                                  "# Design\n\nA template with CRLF.\n")
 
     def test_the_brief_and_agent_keys_stay(self):
-        """``brief`` is the rendered prompt, or ``problems: [...]`` for a refused brief, and
-        ``agent`` the role's agent file; flow ran once per case with the plugin (unchanged)."""
+        """``brief`` is the rendered prompt with the plugin's folder written ``<plugin>``
+        (F16 design 1.16), or ``problems: [...]`` for a refused brief, and ``agent`` the role's
+        agent file; flow ran once per case with the plugin."""
         texts = prompts(self.plugin)
         self.assertEqual(self.inputs["ar-plain"]["brief"], texts[("AR2", "F02")])
-        self.assertEqual(self.inputs["ar-card"]["brief"], texts[("AR2", "F03")])
+        self.assertEqual(self.inputs["ar-card"]["brief"],
+                         texts[("AR2", "F03")].replace(self.plugin.as_posix(), "<plugin>"))
         self.assertEqual(self.inputs["tm-refused"]["brief"], f"problems: {REFUSED}")
         for case_id, (role, _, _) in CASES.items():
             with self.subTest(case=case_id):
