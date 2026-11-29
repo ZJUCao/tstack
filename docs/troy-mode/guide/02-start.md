@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.2 |
-| Date | 2026-11-16 |
+| Version | 0.3 |
+| Date | 2026-11-28 |
 | Source of truth | This English file. [`02-start.zh-CN.md`](02-start.zh-CN.md) is the Chinese mirror. |
 
 A project becomes a troy-mode project in four steps: setup, the requirements, the architecture, and the language step. You approve the requirements and the architecture. troy-mode does the rest and merges each step's PR ([requirements section 5.1](../requirements.md#51-project-setup-once-per-project)).
@@ -24,7 +24,8 @@ To run only the setup step, type `/tstack:troy-init`. It turns the folder into a
 
 troy-init's engine first plans the setup without changing anything. Then troy-mode asks you, in one message, everything that has no clear default:
 
-- **The GitHub repository.** When the folder has no `origin` remote, troy-mode asks whether to create the private repository `<your account>/<folder name>`. Creating it is the only step that reaches outside the project, so it always asks. GitHub makes the first commit on `main`.
+- **The GitHub repository.** When the folder has no `origin` remote, troy-mode asks whether to create the private repository `<your account>/<folder name>`, with R21's branch rule on `main` where your GitHub plan allows it: changes only through PRs, no force push, no deletion, and troy-mode's check must pass. Creating it is the only step that reaches outside the project, so it always asks. GitHub makes the first commit on `main`, and the rule is on before the first PR.
+- **R21's branch rule on a repository that already exists.** When `origin` is there and its `main` has no such rule, troy-mode asks whether to add it, and lists the rulesets the repository already has, which stay as they are. The upgrade asks the same when the rule is missing.
 - **Files troy-init did not write.** troy-init never overwrites a file it did not write. For each such file in its way, troy-mode asks whether to replace it. Keeping it stops the step.
 - **A folder with commits but no `origin`.** troy-mode stops and asks how to publish them, because R21 forbids pushing `main`.
 
@@ -42,7 +43,7 @@ Setup is done.
 Next: the requirements (Product Manager writes docs/requirements.md).
 ```
 
-On GitHub's free plan, a private repository has no branch protection. troy-mode's own merge step then enforces the Hard rules: it never merges a PR whose checks fail ([requirements section 6](../requirements.md#6-rules)).
+The trial above ran before plugin 0.21.0. Since then, setup adds R21's branch rule before the first PR where your GitHub plan allows it, with a second rule that makes `troy-mode checks` required, in place of the old required-check step ([F06 design section 4.7](../design/F06-troy-init.md#47-r21s-branch-rule-d291-to-d293)). GitHub enforces branch rules on public repositories, and on private ones with a paid plan, which your account has had since 2026-11. Where GitHub refuses the rules, R21 rests on the local git hooks. Either way, troy-mode's own merge step enforces the Hard rules: it never merges a PR whose checks fail ([requirements section 6](../requirements.md#6-rules)).
 
 ## 2.3 The requirements
 

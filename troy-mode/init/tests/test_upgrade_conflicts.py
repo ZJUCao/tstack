@@ -9,7 +9,7 @@ from init_helpers import (
 )
 from rules_helpers import (
     CHANGED_TEMPLATE, DROPPED_TEMPLATE, KEPT_TEMPLATE, NEW_TEMPLATE, P_ROWS, UPGRADE_STAGE,
-    add_rows_after, apply_upgrade_changes, rule_rows,
+    add_p_rows, apply_upgrade_changes, rule_rows,
 )
 
 LOCAL_NOTE = "\nA note this project added by hand.\n"
@@ -127,7 +127,7 @@ class UpgradeNothingToChangeTest(InitCase):
         """A rules table with P rows and current R rows is not rewritten."""
         project = setup_project(self.plugin)
         for path in RULES:
-            project.write(path, add_rows_after(project.read(path), "R23", P_ROWS[path]))
+            project.write(path, add_p_rows(project.read(path), path))
         project.commit_paths(list(RULES), "[rules] Add P01 and P02")
         self.assert_nothing_to_do(project)
         for path in RULES:

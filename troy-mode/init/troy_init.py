@@ -4,10 +4,11 @@ Usage:
     python troy_init.py setup --email <address> [options]
     python troy_init.py lang (python | cpp) [options]
     python troy_init.py upgrade [options]
+    python troy_init.py branch-rule [--rules <file>] [--rulesets <file>] [--json]
 
 The /tstack:troy-init skill runs it, and F07 runs it directly. It changes
 files and the repository's git config only; it never commits, pushes, or calls
-GitHub. See docs/troy-mode/design/F06-troy-init.md in tstack.
+GitHub. branch-rule reads GitHub's answers from files the skill saved. See docs/troy-mode/design/F06-troy-init.md in tstack.
 """
 
 import sys

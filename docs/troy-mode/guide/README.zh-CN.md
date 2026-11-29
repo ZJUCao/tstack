@@ -1,11 +1,11 @@
 # troy-mode 使用指南
 
-> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 0.2（2026-11-16）。两者如有出入，以英文版为准。
+> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 0.3（2026-11-28）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
-| 版本 | 0.2 |
-| 日期 | 2026-11-16 |
+| 版本 | 0.3 |
+| 日期 | 2026-11-28 |
 | 事实来源 | 英文版 [`README.md`](README.md)。本文件是中文镜像。 |
 
 > **troy-mode 是 Troy 自己的作品。** 它由 Troy 设计，在这个分支里实现。它不属于 Lauren Tan 的 pstack，Lauren Tan 和 Cursor 没有审阅或认可过它。它原样复用 `how`、`why`、`interrogate`、`correct` 等 pstack 技能，也不改变 `poteto-mode` 的行为。它和 tstack 的其余部分一样，采用 MIT 许可证。
@@ -50,6 +50,6 @@ troy-mode 判断请求属于哪个流程，运行各个角色，开 PR 并合并
 
 本指南讲你输入什么、看到什么。每一步内部怎样运作，写在需求文档和设计文档里，指南链接过去，不再重复：
 
-- [需求文档](../requirements.zh-CN.md)：目标、流程、规则 R01 到 R23，以及功能列表。
+- [需求文档](../requirements.zh-CN.md)：目标、流程、规则 R01 到 R24，以及功能列表。
 - [设计文档](../design/)：每个功能一份，F01 到 F14。[F07](../design/F07-entry-skill.zh-CN.md) 是入口技能和功能循环，[F08](../design/F08-release.zh-CN.md) 是版本发布，[F09](../design/F09-rule-change.zh-CN.md) 是规则变更。
 - 运行它的技能：[`skills/troy-mode/SKILL.md`](../../../skills/troy-mode/SKILL.md) 和 [`skills/troy-init/SKILL.md`](../../../skills/troy-init/SKILL.md)。
