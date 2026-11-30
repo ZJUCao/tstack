@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Plan | F17's steps 3 and 4 with the `interrogate` replay, the seven rules for every project from recipe-menu's v0.2.0 retrospective (tstack #146 to #152), and tstack issue #145 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-11-30 |
-| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. |
+| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. Version 1.1 records S1's status in section 5.1. |
 | Source of truth | This English file. [`plan-after-v0.2.zh-CN.md`](plan-after-v0.2.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -176,7 +176,7 @@ Each step is one PR with one commit, except S10, a probe. S1 comes first. S2 to 
 
 | Step | What | Items | Roles whose briefs change | Cases re-run | Exam, low | Exam, high | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1 | Waits that end when Troy answers | #145 fault 1 | None | None | $0 | $0 | Not started |
+| S1 | Waits that end when Troy answers | #145 fault 1 | None | None | $0 | $0 | Built in tstack PR #154 (plugin 0.21.1): written and checked by tests, $0 spent; not yet used on a real project |
 | S2 | Role checks on a slow suite | R26 (#147) | Every code task, only above 100 seconds | None | $0 | $0 | Not started |
 | S3 | Follow-ups: the engine and the skill | R25 (#146), part 1 | None | None | $0 | $0 | Not started |
 | S4 | Briefs for reviews and tests | F17 step 3, R25 part 2 | TE1, TE3, TE4, TM2, AR2, AR8, CR1, CR2 | te-plan-asserts (target), tm-test-review, ar-design-review, ar-error-review, cr-mock-review, cr-test-review | $187.20 | $374.40 | Not started |
@@ -293,3 +293,4 @@ Troy approved every decision on 2026-11-30 with the recommendation ("全按推�
 | --- | --- | --- |
 | 0.1 | 2026-11-30 | First draft, with D296 to D303, the requirement text proposals P1 to P8, and the budget, for Troy. It builds tstack #146 to #152 as Troy approved them on 2026-11-29. |
 | 1.0 | 2026-11-30 | Approved by Troy ("全按推荐"): D296 to D303 with every recommended answer, P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions, and F17 design 1.3 points at this plan. |
+| 1.1 | 2026-11-30 | S1's status in section 5.1: built in tstack PR #154 (plugin 0.21.1), written and checked by tests, $0 spent, and not yet used on a real project. Requirements 1.75 records F07's status and P8's clause for D301. |
