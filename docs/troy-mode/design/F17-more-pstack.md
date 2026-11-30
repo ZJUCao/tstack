@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F17 in [requirements 1.65](../requirements.md#72-feature-list) |
-| Version | 1.2 |
-| Date | 2026-11-27 |
-| Status | Approved by Troy on 2026-11-26 ("全按推荐"), with D161 to D170, every recommended answer, and the requirement text proposals P1 to P5 of section 11 as written. Requirements 1.67 records the decisions with P1 and P2; P3, P4, and P5 land with the PRs that section 11 names. The build's costs, about $213 to $251 for the first rounds and up to about $446, still wait for Troy's own yes, step by step (section 12.4). Troy approved steps 1 and 2 on 2026-11-26 ("同意前两步"), at about $257; version 1.1 records what step 1's build chose and its checks (section 12.5). Version 1.2 adds H3 to section 7.2, a third attempt that Troy approved on 2026-11-27 ("先试 H3"), and records in section 12.6 what step 2 chose, its tests, planted bugs, and hillclimb. |
+| Version | 1.3 |
+| Date | 2026-11-30 |
+| Status | Approved by Troy on 2026-11-26 ("全按推荐"), with D161 to D170, every recommended answer, and the requirement text proposals P1 to P5 of section 11 as written. Requirements 1.67 records the decisions with P1 and P2; P3, P4, and P5 land with the PRs that section 11 names. The build's costs, about $213 to $251 for the first rounds and up to about $446, still wait for Troy's own yes, step by step (section 12.4). Troy approved steps 1 and 2 on 2026-11-26 ("同意前两步"), at about $257; version 1.1 records what step 1's build chose and its checks (section 12.5). Version 1.2 adds H3 to section 7.2, a third attempt that Troy approved on 2026-11-27 ("先试 H3"), and records in section 12.6 what step 2 chose, its tests, planted bugs, and hillclimb. Version 1.3 points section 12.4 at [the plan after recipe-menu v0.2.0](plan-after-v0.2.md), which Troy approved on 2026-11-30 with the costs of step 3, step 4, and the `interrogate` replay. |
 | Source of truth | This English file. [`F17-more-pstack.zh-CN.md`](F17-more-pstack.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -307,6 +307,7 @@ A PR whose target is not fixed does not merge its card, and the status says so (
 - **PR 4 and the probe** change no file of the instruction set, so they can run beside PRs 2 and 3, each in its own session. Each costs more than $10, so each asks Troy first.
 - **The design's approval does not approve these costs**: each step asks Troy with its figures when it is ready.
 - **Troy's yes, 2026-11-26.** Troy approved steps 1 and 2, PR 1 and PR 2, at about $257 for both ("同意前两步"). PR 3, PR 4, and the `interrogate` replay wait until after recipe-menu v0.2. F17's status moves in a status PR after PR 2.
+- **The plan after v0.2, 2026-11-30.** Troy approved [the plan after recipe-menu v0.2.0](plan-after-v0.2.md) ("全按推荐"), which schedules PR 3 as its step S4, together with the reviewers' sentence of tstack #146 so that tm-test-review runs once, PR 4 as S9, and the `interrogate` replay as S10, and approves their costs: $72.30 to $144.60 for this design's share of S4's exam, and $15 to $25 for each replay. Proposal 7 of recipe-menu's retrospective stays out of PR 3 (the plan's D296). Sections 6, 8, and 9 still give what these steps build.
 
 ### 12.5 What step 1 chose
 
@@ -412,3 +413,4 @@ F16 design keeps D161 to D170 for F17. Troy approved every decision on 2026-11-2
 | 1.0 | 2026-11-26 | Approved by Troy with D161 to D170, every recommended answer ("全按推荐"), and the requirement text proposals P1 to P5 as written. Requirements 1.67 records them with P1 and P2. The build's costs still wait for Troy's yes, step by step (sections 12.4 and 17). |
 | 1.1 | 2026-11-26 | Step 1's build (PR 1, plugin 0.20.0): section 12.4 records Troy's yes to steps 1 and 2, and section 12.5 what step 1 chose, its tests, planted bugs, and role exam. |
 | 1.2 | 2026-11-27 | Step 2's build (PR 2, plugin 0.20.1): section 7.2 gains H3, the card line's second sentence, which Troy approved on 2026-11-27 ("先试 H3"), and section 12.6 records what step 2 chose, its tests, planted bugs, and hillclimb. |
+| 1.3 | 2026-11-30 | Section 12.4 points at the plan after recipe-menu v0.2.0, which Troy approved on 2026-11-30 ("全按推荐"): it schedules PR 3, PR 4, and the `interrogate` replay and approves their costs. |
