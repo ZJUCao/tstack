@@ -32,6 +32,9 @@ from teams2_helpers import SIX, TeamFakes, TeamsCase, add_team, write_plan
 STEPS = [base_step(), *stages(F01, 2)]          # F01's stage 3 is next
 DESIGN_STEPS = [base_step()]                    # F01's stage 1 is next
 REQUEST = "approve PR #41"
+# A carried text that names "PR #<n>" is dropped when that PR is not open (tstack #145, plan
+# after v0.2 section 4.1), so the carried-wait test records a request that names no PR.
+CHAT_REQUEST = "approve the F01 design in chat"
 OLD_TEXT = "Approve the F01 design in chat"
 NAMES = (
     ("W1", "approval", "The requirements, or a change of them"),
@@ -190,16 +193,20 @@ class WaitOptionTests(FlowCase):
     """A listed wait is recorded, carried, and cleared; a carried text gives its ID (contract 2)."""
 
     def test_listed_wait_is_recorded_carried_and_cleared(self):
-        """``--waiting "approve PR #41" --wait W3``: the file's line and the report name W3; a
-        later status carries it; ``--waiting ""`` clears it."""
+        """``--waiting "approve the F01 design in chat" --wait W3``: the file's line and the
+        report name W3; a later status carries it; ``--waiting ""`` clears it.
+
+        The text names no PR: before tstack #145 it was "approve PR #41" with no PR #41 open,
+        which a later status now drops instead of carrying (plan after v0.2, section 4.1;
+        ``test_answered_waits.CarriedWaitTests``)."""
         project = Project(STEPS)
-        first = self.report_of(project.status("--waiting", REQUEST, "--wait", "W3"))
+        first = self.report_of(project.status("--waiting", CHAT_REQUEST, "--wait", "W3"))
         self.assertEqual((first.get("waiting_on_troy"), first.get("wait")),
-                         ("W3, approve PR #41", "W3"))
-        self.assertIn("- Waiting on Troy: W3, approve PR #41\n", project.read(PROGRESS))
+                         (f"W3, {CHAT_REQUEST}", "W3"))
+        self.assertIn(f"- Waiting on Troy: W3, {CHAT_REQUEST}\n", project.read(PROGRESS))
         second = self.report_of(project.status())
         self.assertEqual((second.get("waiting_on_troy"), second.get("wait")),
-                         ("W3, approve PR #41", "W3"))
+                         (f"W3, {CHAT_REQUEST}", "W3"))
         third = self.report_of(project.status("--waiting", ""))
         self.assertEqual((third.get("waiting_on_troy"), third.get("wait")), (None, None))
         self.assertEqual(progress_fields(project.read(PROGRESS))["Waiting on Troy"], "Nothing")

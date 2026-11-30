@@ -10,7 +10,8 @@ attempt comment counting it, in its role's attempt group (ci.py).
 
 F18 adds the waits by ID with how long each waited, the waits without a
 listed ID, the rulings at round 3, the premise attempts, and Troy's
-overturns (F18 design 4.2 and 8).
+overturns (F18 design 4.2 and 8). A wait's hours end at the comment that
+ends it in status, such as the answer from Troy (tstack #145, D301).
 """
 
 import datetime
@@ -24,6 +25,7 @@ from . import ci, github, issuedata, stops, teams, waits
 from . import repo as git
 from .errors import FlowError
 from .nextstep import title_task
+from .notes import is_note
 from .repo import MAIN, Repo
 from .stages import feature_stage, parse_subject, plain
 from .versions import is_patch, parse_tag, release_tag
@@ -264,12 +266,18 @@ def _hours(start: str, end: str | None) -> float | None:
 
 
 def _stops(pr: dict, merged: dict, timed: list[tuple[str, str]], found: dict) -> None:
-    """Adds one merged PR's waits, rulings, and premise attempt (F18 design 8)."""
+    """Adds one merged PR's waits, rulings, and premise attempt (F18 design 8).
+
+    A wait ends where status ends it: at the next comment that is not a note
+    for a later feature, Troy's or troy-mode's, the answer from Troy included
+    (D301), else at the merge.
+    """
     attempts = []
     for index, (moment, body) in enumerate(timed):
         wait = waits.wait_of(body)
         if wait is not None:
-            end = timed[index + 1][0] if index + 1 < len(timed) else merged.get("mergedAt")
+            end = next((when for when, later in timed[index + 1:] if not is_note(later)),
+                       merged.get("mergedAt"))
             found["waits"].append({"wait": wait, "pr": pr["number"], "url": pr.get("url"),
                                    "heading": github.heading(body), "hours": _hours(moment, end)})
         ruling = github.read_ruling(body)
