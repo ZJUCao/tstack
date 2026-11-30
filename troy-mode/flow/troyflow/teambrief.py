@@ -4,7 +4,8 @@ A role cannot be started in a folder, so a team's brief names the team's
 worktree in one sentence, which F05's hooks read from the role's transcript.
 Its Read first paths are absolute in that worktree, and a Python team's
 checks put the worktree's source first on the import path, while the
-series keeps one environment (D275).
+series keeps one environment (D275). The full suite's time comes from the
+main checkout's report (R26).
 """
 
 import os
@@ -58,6 +59,17 @@ def sentence(team: Team) -> str:
 def folder_name(team: Team | None, repo) -> str:
     """The checkout name that names the environment when [lang] environment is unset."""
     return Path(team.main).name if team else Path(repo.root).name
+
+
+def reports_folder(team: Team | None, repo) -> tuple[str, str]:
+    """The checkout whose reports/junit.xml times the full suite, a team's main one (R26).
+
+    Returns:
+        The folder, and how the brief's notes name its report.
+    """
+    if team:
+        return team.main, "the main checkout's reports/junit.xml"
+    return str(repo.root), "reports/junit.xml"
 
 
 def absolute(team: Team, path: str) -> str:

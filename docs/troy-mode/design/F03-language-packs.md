@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F03 in [requirements 1.6](../requirements.md#72-feature-list) |
-| Version | 1.6 |
-| Date | 2026-11-18 |
-| Status | Approved by Troy on 2026-11-05, with D15 to D24. Version 1.1 adds D25 and D26, which Troy chose on 2026-11-06. Version 1.2 records the changes of F06's approved design (D49, D50). Version 1.6 adds D214, which Troy approved on 2026-11-18 as tstack issue #51. |
+| Version | 1.7 |
+| Date | 2026-11-30 |
+| Status | Approved by Troy on 2026-11-05, with D15 to D24. Version 1.1 adds D25 and D26, which Troy chose on 2026-11-06. Version 1.2 records the changes of F06's approved design (D49, D50). Version 1.6 adds D214, which Troy approved on 2026-11-18 as tstack issue #51. Version 1.7 adds R26's commands for a role on a slow suite, from tstack #147, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (sections 8.3 and 9.4). |
 | Source of truth | This English file. [`F03-language-packs.zh-CN.md`](F03-language-packs.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -231,6 +231,8 @@ The Python sample's design holds a code example that `ruff format` would change,
 | Coverage report | `coverage xml -o reports/coverage.xml` |
 | Rules | `python .troy-mode/checks/troy_check.py code --base <ref> --title <title> --junit reports/junit.xml --coverage reports/coverage.xml` |
 
+When the last full run in `reports/junit.xml` took more than 100 seconds (R26), a role's brief replaces Tests and Coverage report with `pytest -k <selection> --junitxml=reports/junit-pr.xml`, which runs only the PR's tests, its exit code ignored, and Rules reads `--junit reports/junit-pr.xml` without `--coverage`. The main session runs the steps of this table (F07 design 6.1).
+
 ### 8.4 Config fragment
 
 ```toml
@@ -296,6 +298,8 @@ mamba provides the non-Python tools, with clang-format and clang-tools pinned to
 | Coverage report | `gcovr --cobertura reports/coverage.xml` |
 | Doc comments | `doxygen .troy-mode/lang/cpp/Doxyfile`, writing `reports/doxygen.log` |
 | Rules | `python .troy-mode/checks/troy_check.py code ... --junit reports/junit.xml --coverage reports/coverage.xml --doc-warnings reports/doxygen.log` |
+
+When the last full run took more than 100 seconds (R26), a role's brief replaces Tests with `ctest --preset coverage -R <selection> --output-junit "$PWD/reports/junit-pr.xml"`, its exit code ignored, leaves out Coverage report, and Rules reads `--junit reports/junit-pr.xml` without `--coverage`. The main session runs the steps of this table (F07 design 6.1).
 
 ### 9.5 Config fragment
 
@@ -380,3 +384,4 @@ The architecture template's section 3 guidance changes with requirements 1.6 (D1
 | 1.4 | 2026-11-08 | From F08 design section 9: a `[v0.1 tests]` PR is "any other kind" for R09 and R10 (section 4.2). Version tests live in `version-tests/`, which pytest's `testpaths` leaves out, and the Python pack's ruff gives them the tests' exemptions (found in F08's trial). The C/C++ pack's `cmake/troy.cmake` gains `troy_add_version_test`, which builds a version test only when the configure run sets `TROY_VERSION_TESTS=ON` and labels its tests `version`. Both READMEs give the release command. |
 | 1.5 | 2026-11-08 | From F09 design section 8: a project rule's test cleanup PR, `[P01 test-fix] ...`, is "any other kind" for R09 and R10 (section 4.2), and R10 looks for no feature test plan for it. |
 | 1.6 | 2026-11-18 | D214, from tstack issue #51, approved by Troy on 2026-11-18: the Python pack's ruff leaves out `docs/`, so design code examples are no longer format-checked in CI. Existing projects take it through upgrade's report, and the Python sample's design shows it in CI (sections 8.2 and 12). |
+| 1.7 | 2026-11-30 | R26, from tstack #147 and step S2 of the plan after v0.2, approved by Troy on 2026-11-30: when the last full run took more than 100 seconds, a role's brief runs only the PR's tests into `reports/junit-pr.xml` (`pytest -k`, `ctest -R`), and `troy-check code` without `--coverage`; the main session runs the steps of sections 8.3 and 9.4 (F07 design 6.1). |

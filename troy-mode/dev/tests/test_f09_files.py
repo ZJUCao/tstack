@@ -158,11 +158,12 @@ class RulesTemplateTests(unittest.TestCase):
                     self.assertIn(word, comment)
 
     def test_r_rows_are_unchanged(self):
-        """Both templates hold the rows R01 to R24, in order (R22 from F14, R23 from tstack #64, R24 from F20)."""
+        """Both templates hold R01 to R24 and R26, in order (R22 from F14, R23 from tstack #64, R24
+        from F20, R26 from tstack #147; R25 comes with tstack #146)."""
         for name in self.CASES:
             with self.subTest(template=name):
                 ids = re.findall(r"(?m)^\| (R\d{2}) \|", read(TEMPLATES / name))
-                self.assertEqual(ids, [f"R{n:02d}" for n in range(1, 25)])
+                self.assertEqual(ids, [f"R{n:02d}" for n in range(1, 25)] + ["R26"])
 
 
 class TemplatesReadmeTests(unittest.TestCase):

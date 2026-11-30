@@ -1,13 +1,13 @@
 # F03 设计：语言包
 
-> 本文件是 [`F03-language-packs.md`](F03-language-packs.md) 的中文镜像，同步自英文版 1.6（2026-11-18）。两者如有出入，以英文版为准。
+> 本文件是 [`F03-language-packs.md`](F03-language-packs.md) 的中文镜像，同步自英文版 1.7（2026-11-30）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.6](../requirements.zh-CN.md#72-功能列表) 中的 F03 |
-| 版本 | 1.6 |
-| 日期 | 2026-11-18 |
-| 状态 | Troy 已于 2026-11-05 批准，含 D15 到 D24。1.1 版加入 Troy 于 2026-11-06 决定的 D25 和 D26。1.2 版记录 F06 已批准设计带来的修改（D49、D50）。1.6 版加入 D214，由 Troy 于 2026-11-18 作为 tstack issue #51 批准。 |
+| 版本 | 1.7 |
+| 日期 | 2026-11-30 |
+| 状态 | Troy 已于 2026-11-05 批准，含 D15 到 D24。1.1 版加入 Troy 于 2026-11-06 决定的 D25 和 D26。1.2 版记录 F06 已批准设计带来的修改（D49、D50）。1.6 版加入 D214，由 Troy 于 2026-11-18 作为 tstack issue #51 批准。1.7 版加入 R26 里测试很慢时角色运行的命令，来自 tstack #147，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 8.3 和 9.4 节）。 |
 | 事实来源 | 英文版 [`F03-language-packs.md`](F03-language-packs.md)。本文件是中文镜像。 |
 
 ## 1. 范围
@@ -233,6 +233,8 @@ Python 示例项目的设计里有一个 `ruff format` 会改动的代码示例�
 | 覆盖率报告 | `coverage xml -o reports/coverage.xml` |
 | 规则 | `python .troy-mode/checks/troy_check.py code --base <ref> --title <title> --junit reports/junit.xml --coverage reports/coverage.xml` |
 
+`reports/junit.xml` 里上一次完整运行超过 100 秒时（R26），角色的任务简报把测试和覆盖率报告两步换成 `pytest -k <selection> --junitxml=reports/junit-pr.xml`，只跑这个 PR 的测试，退出码不管；规则一步读 `--junit reports/junit-pr.xml`，不带 `--coverage`。这张表里的步骤由主会话来跑（F07 设计 6.1）。
+
 ### 8.4 配置片段
 
 ```toml
@@ -298,6 +300,8 @@ mamba 提供非 Python 的工具，其中 clang-format 和 clang-tools 固定在
 | 覆盖率报告 | `gcovr --cobertura reports/coverage.xml` |
 | 文档注释 | `doxygen .troy-mode/lang/cpp/Doxyfile`，输出 `reports/doxygen.log` |
 | 规则 | `python .troy-mode/checks/troy_check.py code ... --junit reports/junit.xml --coverage reports/coverage.xml --doc-warnings reports/doxygen.log` |
+
+上一次完整运行超过 100 秒时（R26），角色的任务简报把测试一步换成 `ctest --preset coverage -R <selection> --output-junit "$PWD/reports/junit-pr.xml"`，退出码不管，去掉覆盖率报告一步；规则一步读 `--junit reports/junit-pr.xml`，不带 `--coverage`。这张表里的步骤由主会话来跑（F07 设计 6.1）。
 
 ### 9.5 配置片段
 
@@ -382,3 +386,4 @@ Troy 已于 2026-11-05 批准全部十项提议，其中 D20 修改过一次。2
 | 1.4 | 2026-11-08 | 来自 F08 设计第 9 节：`[v0.1 tests]` PR 对 R09 和 R10 来说是“其他任何类型”（第 4.2 节）。版本测试放在 `version-tests/` 里，pytest 的 `testpaths` 不包含它；Python 语言包的 ruff 对它们用和测试一样的豁免（F08 试运行时发现）。C/C++ 语言包的 `cmake/troy.cmake` 加了 `troy_add_version_test`：只有那一次配置设了 `TROY_VERSION_TESTS=ON` 时才构建版本测试，并给它们打上 `version` 标签。两个 README 都写了发布命令。 |
 | 1.5 | 2026-11-08 | 来自 F09 设计第 8 节：项目规则的测试清理 PR `[P01 test-fix] ...` 对 R09 和 R10 来说是“其他任何类型”（第 4.2 节），R10 不为它找功能的测试方案。 |
 | 1.6 | 2026-11-18 | D214，来自 tstack issue #51，由 Troy 于 2026-11-18 批准：Python 语言包的 ruff 不检查 `docs/`，所以设计里的代码示例不再在 CI 里做格式检查。已有项目通过升级报告拿到它，Python 示例项目的设计在 CI 里展示这一点（第 8.2 和 12 节）。 |
+| 1.7 | 2026-11-30 | R26，来自 tstack #147 和 v0.2 之后计划的第 S2 步，由 Troy 于 2026-11-30 批准：上一次完整运行超过 100 秒时，角色的任务简报只跑这个 PR 的测试，写入 `reports/junit-pr.xml`（`pytest -k`、`ctest -R`），`troy-check code` 不带 `--coverage`；第 8.3 和 9.4 节的步骤由主会话来跑（F07 设计 6.1）。 |

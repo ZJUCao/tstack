@@ -37,12 +37,13 @@ UPGRADE_STAGE = sorted([
     ".troy-mode/templates/rules.md", ".troy-mode/templates/rules.zh-CN.md", RECORD, *RULES,
 ])
 # The fake new rule of the next plugin version goes after the template's last real R row,
-# R24 (from F20; the template gets it with F06 design 1.7, D294).
-LAST_R_ID = "R24"
-R25 = {
-    "docs/rules.md": "| R25 | Every PR description names the rules it relies on. "
+# R26 (from tstack #147; R25 comes later, with tstack #146).
+LAST_R_ID = "R26"
+NEW_R_ID = "R27"
+NEW_RULE = {
+    "docs/rules.md": "| R27 | Every PR description names the rules it relies on. "
                      "| Review | Product Manager | troy-mode | {{init-date}} |",
-    "docs/rules.zh-CN.md": "| R25 | 每个 PR 描述都写明它依据的规则。 | 审查 | 产品经理 "
+    "docs/rules.zh-CN.md": "| R27 | 每个 PR 描述都写明它依据的规则。 | 审查 | 产品经理 "
                            "| troy-mode | {{init-date}} |",
 }
 R03_EDITS = {
@@ -126,7 +127,7 @@ def apply_upgrade_changes(plugin: Path) -> None:
     """Turns a fake plugin into its next version, as the upgrade tests expect.
 
     Version NEW_VERSION; README.md changed; glossary.md added; escalation.md
-    dropped; an R row's text changed and the fake R25 added after R24 in both
+    dropped; an R row's text changed and the fake R27 added after R26 in both
     rules templates; the workflow, one troy-check module, and the commit-msg
     hook changed; and a new pattern in the Python pack's [paths] tests.
     """
@@ -138,7 +139,7 @@ def apply_upgrade_changes(plugin: Path) -> None:
     for project_path, template in RULE_TEMPLATES.items():
         replace_in(templates, template, *R03_EDITS[project_path])
         text = read_text(templates, template)
-        write_text(templates, template, add_rows_after(text, LAST_R_ID, [R25[project_path]]))
+        write_text(templates, template, add_rows_after(text, LAST_R_ID, [NEW_RULE[project_path]]))
     checks = plugin / "troy-mode/checks"
     write_text(checks, "workflow.yml", read_text(checks, "workflow.yml") + "# Version 0.2.0.\n")
     init = read_text(checks, "troycheck/__init__.py")

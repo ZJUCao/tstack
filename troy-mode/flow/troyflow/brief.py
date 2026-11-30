@@ -17,8 +17,8 @@ from dataclasses import dataclass
 
 from troycheck.titles import parse_title
 
-from . import PLUGIN_PREFIX, cards, checksteps, mocknotes, notes as later_notes, premise, \
-    repo as git, risks, rulebrief, summary, teambrief
+from . import PLUGIN_PREFIX, cards, checksteps, junittime, mocknotes, notes as later_notes, \
+    premise, repo as git, risks, rulebrief, summary, teambrief
 from .errors import FlowError
 from .repo import MAIN
 from .requirements import FEATURE_ID, parse_features
@@ -512,6 +512,25 @@ def build(args) -> tuple[dict, int]:
     return _fill(report, args, repo, config, features, subjects, text, target), 0
 
 
+def _slow_suite(report: dict, repo, team, config, item: str | None,
+                checks: list[str]) -> tuple[float, str] | None:
+    """Splits a code task's checks when the last full run took more than 100 seconds (R26).
+
+    Returns:
+        The run's seconds and the PR's selection, after setting the report's
+        main_checks to the full steps; None to keep the full suite. Tasks
+        outside CODE_TASKS read no time.
+    """
+    if not checks:
+        return None
+    folder, label = teambrief.reports_folder(team, repo)
+    seconds = junittime.full_run_seconds(folder, report["notes"], label)
+    if seconds is None or seconds <= junittime.LIMIT:
+        return None
+    report["main_checks"] = teambrief.checks(team, config, checks) if team else list(checks)
+    return seconds, checksteps.pr_selection(repo, config, item)
+
+
 def _fill(report: dict, args, repo, config, features, subjects, text, target: Target) -> dict:
     """Fills a brief that has no problem."""
     task, item, title, feature = args.task, args.item, target.title, target.feature
@@ -521,6 +540,11 @@ def _fill(report: dict, args, repo, config, features, subjects, text, target: Ta
     name = teambrief.folder_name(team, repo)
     checks = checksteps.steps(task, config, title or "", subjects, name,
                               report["notes"], version_tests=version is not None)
+    slow = _slow_suite(report, repo, team, config, item, checks)
+    if slow:
+        # R26: the role runs only the PR's tests, the main session the full suite.
+        checks = checksteps.steps(task, config, title or "", subjects, name, [],
+                                  version_tests=version is not None, selection=slow[1])
     if team:
         checks = teambrief.checks(team, config, checks)
     read_first = (rulebrief.read_first(repo, task, target.rule) if target.rule
@@ -556,6 +580,8 @@ def _fill(report: dict, args, repo, config, features, subjects, text, target: Ta
         sentence += " " + risks.sentence(repo, config)
     if task in checksteps.CODE_TASKS:
         sentence += " " + checksteps.PLATFORM_SKIP
+    if slow:
+        sentence += " " + checksteps.pr_sentence(slow[0], item, slow[1])
     item_text = f"{item}, {title}" if item and title else (item or title)
     shown = [teambrief.absolute(team, p) if team else p for p in report["read_first"]]
     shown = [s if p != "docs/requirements.md" or (feature is None and version is None)
