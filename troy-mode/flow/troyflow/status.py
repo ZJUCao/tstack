@@ -7,7 +7,11 @@ F07 D261 to D263 count each open PR's attempts from its CI runs too (ci.py).
 F18 adds the wait IDs, the rulings at round 3, the premise attempt, and
 Troy's overturns (F18 design 4.2, 5, 6, and 8), and spot checks: the sample,
 risky marks, the overturn that turns them off, and the evidence (F18 design 7).
+tstack #145 ends a carried wait whose PR is no longer open, or that Troy's
+answer in chat ended (D301).
 """
+
+import re
 
 from . import github, issuesync, nextstep, notecmd, progress, releases, spot, stops, teamstate, \
     waits
@@ -41,6 +45,10 @@ _STEPS = {
     "accept": "Troy accepted. Set the statuses (PM4), run accept-version, and merge PR #{pr}.",
     "bugs": "fix bug {item} through the bug flow, then run the release test again.",
 }
+# Where a carried wait was posted: the PR that status names, or the bug's issue
+# that the skill names in --waiting (D301).
+_PR_REF = re.compile(r"\bPR #([1-9][0-9]*)\b")
+_ISSUE_REF = re.compile(r"\bissue #([1-9][0-9]*)\b", re.IGNORECASE)
 
 
 def action_text(entry: dict, off: dict | None = None) -> str:
@@ -187,8 +195,9 @@ def _waiting(args, state: State, entry: dict, carried: View | None) -> str | Non
     """Finds what waits on Troy: --waiting, the current PR, or the carried text.
 
     While the current work has an open PR, its comments alone say whether it
-    waits on Troy, so a reply of Troy's on the PR ends the wait. The text starts
-    with the wait's ID, or "unlisted" (F18 D171).
+    waits on Troy, so a reply of Troy's on the PR, or troy-mode's answer from
+    Troy, ends the wait. The text starts with the wait's ID, or "unlisted"
+    (F18 D171). A carried text is kept until it ends (D301).
     """
     if args.waiting is not None:
         return f"{args.wait}, {args.waiting}" if args.waiting else None
@@ -197,7 +206,31 @@ def _waiting(args, state: State, entry: dict, carried: View | None) -> str | Non
         notes = pr["notes"]
         return f"{notes.wait}, PR #{entry['pr']}: {notes.last}" if notes.waiting else None
     text = carried.values.get("Waiting on Troy") if carried else None
-    return text if text and text != "Nothing" else None
+    if not text or text == "Nothing":
+        return None
+    return None if _ended(state, text) else text
+
+
+def _ended(state: State, text: str) -> bool:
+    """Tells whether a carried wait has ended (tstack #145, D301).
+
+    A text that names `PR #<n>` ends when that PR is no longer open, or when
+    its last troy-mode comment is an `Answer from Troy:`. Else a text that
+    names `issue #<n>`, a bug's issue, ends when that issue's last troy-mode
+    comment is one; while the issues cannot be read, it waits. Any other text
+    waits until `--waiting ""` clears it. Only the place the text names counts:
+    an answer elsewhere ends nothing.
+    """
+    found = _PR_REF.search(text)
+    if found:
+        pr = next((p for p in state.prs if p.get("number") == int(found.group(1))), None)
+        return pr is None or pr["notes"].answered
+    found = _ISSUE_REF.search(text)
+    issues = state.issues
+    if found is None or issues is None or not issues.readable:
+        return False
+    issue = next((i for i in issues.items if i.number == int(found.group(1))), None)
+    return issue is not None and github.read_comments(issue.comments).answered
 
 
 def wait_problem(args) -> str | None:

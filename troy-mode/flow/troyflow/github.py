@@ -5,7 +5,8 @@ generic list and object reads its issue module uses (F15 design 3.3 and 8.4).
 F18 adds a wait's ID, the rulings at a review loop's round 3, and Troy's
 overturns (F18 design 4.2 and 5.3), and for spot checks the comment after a
 sampled PR's merge, the Architect's Risky line, and TM8's rulings on a real
-run (F18 design 7).
+run (F18 design 7). tstack #145 adds the answer to an escalation that Troy
+gave in chat (D301).
 
 The engine only reads GitHub. Every call here is read-only.
 """
@@ -29,6 +30,9 @@ REVIEW = re.compile(rf"^({_ROLE}) review, round ([1-9][0-9]*): "
 ATTEMPT = re.compile(rf"^({_ROLE}) attempt ([1-9][0-9]*): failed$")
 ESCALATION = re.compile(r"^Escalation: .+$")
 WAITING = re.compile(r"^Waiting for Troy: .+$")
+# The main session's record of Troy's answer in chat, where the escalation was
+# posted; it ends the wait (tstack #145, D301).
+ANSWER = re.compile(r"^Answer from Troy: .+$")
 # F08's comments on a release PR (F08 design 5.5 to 5.8 and 7).
 RELEASE_RUN = re.compile(r"^Release test, run ([1-9][0-9]*): (passed|failed)$")
 TROY_RUN = re.compile(r"^Release test by Troy, run ([1-9][0-9]*): "
@@ -57,8 +61,9 @@ TM_LINE = re.compile(r"^\s*(\d+)\.\s+(bug|prototype|requirement|later F\d{2,3}|s
                      r"\s*(.*?)\s*$")
 RISKY = re.compile(r"^\s*Risky:\s*(.*?)\s*$")
 _COMMIT = re.compile(r"^Commit tested: ([0-9a-f]{7,40})\s*$", re.M)
-_OWN = (REVIEW, ATTEMPT, ESCALATION, WAITING, RELEASE_RUN, TROY_RUN, RETROSPECTIVE, DEFERRED,
-        SECURITY, IDEA, REPLY, DEVICE_RUN, RULING, OVERTURN_DONE, OVERTURN, SPOT, TM_RULING)
+_OWN = (REVIEW, ATTEMPT, ESCALATION, WAITING, ANSWER, RELEASE_RUN, TROY_RUN, RETROSPECTIVE,
+        DEFERRED, SECURITY, IDEA, REPLY, DEVICE_RUN, RULING, OVERTURN_DONE, OVERTURN, SPOT,
+        TM_RULING)
 
 
 @dataclass
@@ -73,6 +78,8 @@ class Comments:
         last: The first line of F07's last comment, or None.
         waiting: F07's last comment waits for Troy, and Troy has not answered.
         escalated: The same, for an escalation.
+        answered: F07's last comment is an `Answer from Troy:`, the record of
+            Troy's answer in chat, which ends the wait (D301).
         runs: The release test records, oldest first: by ("claude" or
             "troy"), run, and result (F08 design 5.5 and 5.6).
         deferred: Issue numbers of the bugs Troy deferred (F08 D74).
@@ -108,6 +115,7 @@ class Comments:
     last: str | None = None
     waiting: bool = False
     escalated: bool = False
+    answered: bool = False
     runs: list[dict] = field(default_factory=list)
     deferred: list[int] = field(default_factory=list)
     retrospectives: list[str] = field(default_factory=list)
@@ -197,7 +205,7 @@ def read_comments(bodies: list[str], urls: list[str | None] | None = None) -> Co
 
     Returns:
         What the comments say. Troy's comments never count as rounds or
-        attempts, and neither does a ruling.
+        attempts, and neither does a ruling or an answer from Troy.
     """
     result = Comments()
     marks = {"review": {}, "attempt": -1, "escalation": -1, "ruling": []}
@@ -233,6 +241,7 @@ def read_comments(bodies: list[str], urls: list[str | None] | None = None) -> Co
     last = result.last or ""
     result.escalated = not result.troy and bool(ESCALATION.match(last))
     result.waiting = not result.troy and bool(ESCALATION.match(last) or WAITING.match(last))
+    result.answered = bool(ANSWER.match(last))
     if not result.waiting:
         result.wait = None
     result.escalated_since_attempt = marks["escalation"] > marks["attempt"]

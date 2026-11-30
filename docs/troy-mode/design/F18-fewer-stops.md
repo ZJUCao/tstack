@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F18 in [requirements 1.63](../requirements.md#72-feature-list) |
-| Version | 1.3 |
-| Date | 2026-11-27 |
-| Status | Approved by Troy on 2026-11-25 ("全按推荐"), with D171 to D180, every recommended answer, and the requirement text proposals P1 to P7 of section 12 as written. Requirements 1.64 records the decisions with P1, P2, P5, and P7; P3, P4, and P6 land with F18's builds. The build's costs, about $135 and up to about $195, still wait for Troy's own yes. Version 1.1 records what part 1's build chose and its checks (section 13.5), and 1.2 part 2's (section 13.6). Version 1.3 notes in section 7.3 what F17's PR 2 did for step 2. |
+| Version | 1.4 |
+| Date | 2026-11-30 |
+| Status | Approved by Troy on 2026-11-25 ("全按推荐"), with D171 to D180, every recommended answer, and the requirement text proposals P1 to P7 of section 12 as written. Requirements 1.64 records the decisions with P1, P2, P5, and P7; P3, P4, and P6 land with F18's builds. The build's costs, about $135 and up to about $195, still wait for Troy's own yes. Version 1.1 records what part 1's build chose and its checks (section 13.5), and 1.2 part 2's (section 13.6). Version 1.3 notes in section 7.3 what F17's PR 2 did for step 2. Version 1.4 notes in section 4.2 when a wait ends, from D301 of the plan after v0.2, which Troy approved on 2026-11-30. |
 | Source of truth | This English file. [`F18-fewer-stops.zh-CN.md`](F18-fewer-stops.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -129,6 +129,8 @@ The list lives in one place, a new section "Waits for Troy" in `troy-mode/roles/
 - `status --waiting <text>` gains `--wait <ID>`, and refuses a wait without a listed ID (exit 1, problem `wait`). The progress file says, for example, "Waiting on Troy: W3, approve PR #41".
 - Under the `Waiting for Troy:` and `Escalation:` headings, the comment's next line is `Wait: W<n>`. `status` gives the ID in `waiting_on_troy`, and F15's progress issue shows it. An older comment without the line still counts as a wait, with the ID `unlisted`.
 - `retro` counts the version's waits by ID, with how long each waited, and lists every wait without a listed ID as `unlisted`, so the retrospective sees a stop that the list does not allow.
+
+**When a wait ends (D301 of [the plan after v0.2](plan-after-v0.2.md), tstack #145).** A PR's wait ends at Troy's comment on it, or at troy-mode's next heading there. One such heading is `Answer from Troy: <trigger>`: as soon as Troy answers an escalation in chat, the main session posts it with Troy's words where the escalation was posted, the PR or the bug's issue (F07 design section 9). A wait that the progress file carries ends when the PR it names is no longer open or has the answer, or when the bug's issue it names has the answer; a wait posted only in chat is cleared with `status --waiting ""`. `retro`'s hours of a wait end at the comment that ends it, the answer included.
 
 The engine cannot see the main session end its turn in chat without recording anything. That gap stays: the list and the record make such a stop visible in the next `status` (nothing waits, so `next` is the next step) and in the retrospective, and a later issue can add a hook if the retrospective finds unlisted stops (D171 option B).
 
@@ -451,3 +453,4 @@ F16 design keeps D171 to D180 for F18. Troy approved every decision on 2026-11-2
 | 1.1 | 2026-11-25 | Part 1's build (plugin 0.18.0): section 13.5 records what it chose, its tests, planted bugs, trial, and role exam; the premise text says, from the trial, that a cause in the environment escalates. |
 | 1.2 | 2026-11-26 | Part 2's build (plugin 0.19.0): section 13.6 records what it chose, its tests, planted bugs, trial, and role exam; from the trial, approval records skip PRs merged before the count changed, a section 3 of "None." with an explanation lists no change, and new features go after the accepted ones in the order. |
 | 1.3 | 2026-11-27 | Section 7.3 notes the result of step 2, the Architect's hillclimb, which F17's PR 2 ran (plugin 0.20.1). |
+| 1.4 | 2026-11-30 | Section 4.2 says when a wait ends: at Troy's comment or troy-mode's next heading, `Answer from Troy: <trigger>` included; a carried wait ends with the PR or the bug's issue it names; the retrospective's hours end at the same comment (step S1 of the plan after v0.2, D301, tstack #145 fault 1, plugin 0.21.1). |
