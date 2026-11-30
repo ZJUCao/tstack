@@ -3,17 +3,23 @@
 Each pack step runs in the project's environment through `mamba run`. Authors
 of code and tests also check their own work with `troy-check code --worktree`
 (D60), because they cannot commit. uv gets troy-init's cache folder when
-UV_CACHE_DIR is not set (F06 design 5.4, D213, D289).
+UV_CACHE_DIR is not set (F06 design 5.4, D213, D289). When the full suite is
+slow, a role runs only its PR's tests and the main session the full suite (R26).
 """
 
 import os
+import re
 import shlex
 import shutil
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
+from troycheck.globs import matches_any
 from troyinit.env import uv_cache_dir
 
+from . import repo as git
 from .errors import FlowError
+from .repo import MAIN
+from .requirements import FEATURE_ID
 from .stages import feature_stage
 
 # Tasks that run the pack's steps and troy-check code, and the authors among
@@ -57,9 +63,26 @@ _CPP_RELEASE = (
     "cmake --build --preset coverage",
     "ctest --preset coverage -L version --output-junit \"$PWD/reports/version-junit.xml\"",
 )
+# Above R26's limit, a role runs only the PR's tests into reports/junit-pr.xml,
+# in place of the pack's test and coverage steps (F07 design 6.1).
+_PYTHON_FULL = ("coverage run -m pytest", "coverage xml")
+_CPP_FULL = ("ctest --preset coverage --output-junit", "gcovr ")
+_PYTHON_PR = "pytest -k {selection} --junitxml=reports/junit-pr.xml"
+_CPP_PR = "ctest --preset coverage -R {selection} --output-junit \"$PWD/reports/junit-pr.xml\""
+_FULL_REPORTS = " --junit reports/junit.xml --coverage reports/coverage.xml"
+_PR_REPORT = " --junit reports/junit-pr.xml"
+_PYTHON_TEST_FILE = re.compile(r"(test_[^/]*|[^/]*_test)\.py")
+_CPP_TEST = re.compile(r"\bTEST(?:_F|_P)?\(\s*(\w+)\s*,\s*(\w+)\s*\)")
+_BUG_ID = re.compile(r"B[1-9]\d*")
+SLOW_SENTENCE = ("The last full test run took {seconds:.1f} seconds, more than 100 (R26), so your "
+                 "checks run {what}. The main session runs the full suite, coverage, and "
+                 "troy-check code.")
+_SOME = ("only this PR's tests: {which}, into reports/junit-pr.xml, and troy-check code without "
+         "coverage")
+_NONE = "no test: this PR has no ID and changes no test file yet"
 # Steps whose exit code is ignored: troy-check decides which failures are
 # allowed, and a failing version test is a finding of the release test.
-_IGNORE_EXIT = ("coverage run -m pytest", "ctest ", "pytest version-tests")
+_IGNORE_EXIT = ("coverage run -m pytest", "ctest ", "pytest version-tests", "pytest -k ")
 
 
 def read_input(path: str | None) -> str | None:
@@ -149,8 +172,74 @@ def release_test_steps(config, title: str, subjects: list[str], folder_name: str
             + release_command(config, folder_name, []))
 
 
+def pr_id(item: str | None) -> str | None:
+    """The ID that starts the names of a PR's tests (R10): a feature's or a bug's, else None."""
+    if item and (FEATURE_ID.fullmatch(item) or _BUG_ID.fullmatch(item)):
+        return item
+    return None
+
+
+def _changed_tests(repo, config) -> list[str]:
+    """The test files that the branch changes against origin/main, deleted ones left out."""
+    if git.commit_of(repo, MAIN) is None:
+        return []
+    out = git.git(repo, "diff", "--name-only", "-z", "--diff-filter=d", f"{MAIN}...HEAD")
+    return [path for path in out.split("\0") if path and matches_any(path, config.paths["tests"])]
+
+
+def pr_selection(repo, config, item: str | None) -> str:
+    """The `-k` or `-R` selection of the PR's tests (R26, F07 design 6.1).
+
+    Args:
+        repo: The brief's checkout, whose branch holds the PR.
+        config: The config at HEAD.
+        item: The brief's item.
+
+    Returns:
+        The PR's ID as R10 names start with it, and the test files that the
+        branch changes: for Python each test file's name, joined with " or ",
+        for C/C++ ``Suite\\.Name`` for each test the file defines, joined with
+        "|". Empty without an ID and a changed test file.
+    """
+    python = config.lang.get("name") == "python"
+    found = pr_id(item)
+    tokens = [] if found is None else [found.lower() + ("_t" if found[0] == "F" else "_")]
+    if not python:
+        tokens = [token.upper() for token in tokens]
+    for path in _changed_tests(repo, config):
+        if python and _PYTHON_TEST_FILE.fullmatch(PurePosixPath(path).name):
+            tokens.append(PurePosixPath(path).name)
+        elif not python:
+            text = git.read(repo, "HEAD", path) or ""
+            tokens += [f"{suite}\\.{name}" for suite, name in _CPP_TEST.findall(text)]
+    return (" or " if python else "|").join(dict.fromkeys(tokens))
+
+
+def pr_sentence(seconds: float, item: str | None, selection: str) -> str:
+    """The Task field's sentence above R26's limit (F07 design 6.1)."""
+    found = pr_id(item)
+    which = (f"the tests whose names start with {found} and those of the test files the PR "
+             "changes" if found else "the tests of the test files the PR changes")
+    what = _SOME.format(which=which) if selection else _NONE
+    return SLOW_SENTENCE.format(seconds=seconds, what=what)
+
+
+def _pack(lang: str | None, selection: str | None) -> tuple[str, ...]:
+    """The pack's steps, with only the PR's tests when a selection is given (R26)."""
+    pack = _PYTHON if lang == "python" else _CPP
+    if selection is None:
+        return pack
+    full = _PYTHON_FULL if lang == "python" else _CPP_FULL
+    test = (_PYTHON_PR if lang == "python" else _CPP_PR).format(selection=shlex.quote(selection))
+    kept = [step for step in pack if not step.startswith(full)]
+    if selection:
+        kept.insert(next(i for i, step in enumerate(pack) if step.startswith(full)), test)
+    return tuple(kept)
+
+
 def steps(task: str, config, title: str, subjects: list[str], folder_name: str,
-          notes: list[str], version_tests: bool = False) -> list[str]:
+          notes: list[str], version_tests: bool = False,
+          selection: str | None = None) -> list[str]:
     """Lists the checks for one task.
 
     Args:
@@ -162,6 +251,10 @@ def steps(task: str, config, title: str, subjects: list[str], folder_name: str,
         notes: Notes for the report; this adds to them.
         version_tests: The task works on a version's tests, so the release
             command follows (F08 design 5.3).
+        selection: None for the full suite. Otherwise the PR's tests from
+            pr_selection, above R26's limit: they run into
+            reports/junit-pr.xml, and troy-check code reads that without
+            coverage; an empty selection runs no test.
 
     Returns:
         The commands, empty for tasks that write or review documents.
@@ -170,10 +263,12 @@ def steps(task: str, config, title: str, subjects: list[str], folder_name: str,
         return []
     run = run_prefix(config, folder_name, notes)
     lang = config.lang.get("name")
-    commands = _commands(run, _PYTHON if lang == "python" else _CPP)
+    commands = _commands(run, _pack(lang, selection))
     if lang == "python" and task == "DV1" and first_mock(subjects):
         commands.insert(0, f"{uv_variables()} {run} {INSTALL}")
     rules = TROY_CHECK.format(title=shlex.quote(title))
+    if selection is not None:
+        rules = rules.replace(_FULL_REPORTS, _PR_REPORT if selection else "")
     if lang != "python":
         rules += " --doc-warnings reports/doxygen.log"
     if task in WORKTREE_TASKS:

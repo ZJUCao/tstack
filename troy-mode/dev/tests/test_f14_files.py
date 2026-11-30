@@ -184,12 +184,13 @@ class RulesTemplateTests(unittest.TestCase):
         return [row for table in tables(read(TEMPLATES / name)) for row in table
                 if re.fullmatch(r"R\d{2}", row[0])]
 
-    def test_r_rows_are_r01_to_r24_in_order(self):
-        """Both templates hold the rows R01 to R24, in order (R23 from tstack #64, R24 from F20)."""
+    def test_r_rows_are_r01_to_r24_and_r26_in_order(self):
+        """Both templates hold R01 to R24 and R26, in order (R23 from tstack #64, R24 from F20, R26
+        from tstack #147; R25 comes with tstack #146)."""
         for name, _ in self.CASES:
             with self.subTest(template=name):
                 self.assertEqual([row[0] for row in self.rows(name)],
-                                 [f"R{n:02d}" for n in range(1, 25)])
+                                 [f"R{n:02d}" for n in range(1, 25)] + ["R26"])
 
     def test_r22_is_hard_and_enforced_by_ci(self):
         """R22's Type is Hard (硬) and its Enforced by is CI."""

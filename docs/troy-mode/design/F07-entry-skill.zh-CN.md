@@ -1,13 +1,13 @@
 # F07 设计：入口技能（troy-mode）
 
-> 本文件是 [`F07-entry-skill.md`](F07-entry-skill.md) 的中文镜像，同步自英文版 1.24（2026-11-30）。两者如有出入，以英文版为准。
+> 本文件是 [`F07-entry-skill.md`](F07-entry-skill.md) 的中文镜像，同步自英文版 1.25（2026-11-30）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.20](../requirements.zh-CN.md#72-功能列表) 中的 F07 |
-| 版本 | 1.24 |
+| 版本 | 1.25 |
 | 日期 | 2026-11-30 |
-| 状态 | Troy 已于 2026-11-07 批准，含 D57 到 D68。1.1 版记录第 14.3 节第一部分试运行确认的事实。1.2 版记录 Troy 的 D69 和第二部分确定的细节。1.6 版加入 D201，Troy 已于 2026-11-18 以 tstack issue #46 批准；1.7 版加入 D202，同一天以 issue #47 批准；1.8 版加入 D203，同一天以 issue #52 批准；1.9 版加入 D204，同一天以 issue #68 批准。1.10 版跟随 F05 的 D231，即 Troy 于 2026-11-21 批准的 tstack issue #49（第 6.2 和 7 节）。1.11 版为 tstack issue #73（Troy 于 2026-11-16 接受）加入 D261 到 D263；每项都取推荐答案，依据 Troy 2026-11-22 的长期同意批准。1.12 版为同一天接受的 tstack issue #74 加入 D264 到 D267，同样批准。1.13 版加入 D205 到 D207，即 tstack issue #63 的设计，Troy 已于 2026-11-16 接受这条规则；其中的选择按 Troy 2026-11-22 的长期同意采用推荐选项，Troy 已于 2026-11-22 批准它的需求子句（第 6.4 节）。1.14 版记下 F20 设计（D268 到 D279，Troy 已于 2026-11-22 批准）带来的改动，这些改动随 F20 的构建落地。1.15 版为 CR1 的任务简报加上安全审查的检查，并加入 CR2 的任务简报，来自 F04 为 tstack issue #75 定的 D280 到 D283，依据 Troy 2026-11-22 的长期同意批准（第 6.5 节）。1.16 版为 tstack issue #67（F11 试点里的一个问题）加入 D284 到 D287：给后续功能的备注保存在 GitHub 上，并送到那些功能的任务简报里；每项都采用推荐答案，依据 Troy 2026-11-22 的长期同意批准（第 6.6 节）。1.17 版记录 tstack #75 的构建确定的细节（第 6.5 节），1.18 版记录 tstack #67 的构建和它的试运行确定的细节（第 6.6 和 14.4 节）。1.19 版加入 D288，即用例 dv-impl-notes 上的一步爬坡（F16 设计 8.3）：DV2 的文字说明怎样检查 PR 5 留下的文档注释；它采用推荐答案，依据 Troy 2026-11-22 的长期同意批准（第 6.4 节）。1.20 版记下 F18 设计（D171 到 D180，Troy 已于 2026-11-25 批准）带来的改动，这些改动随 F18 的构建落地。 1.21 版把 F18 第 1 部分的改动写进第 4、8.3 到 8.5 和 9 节，1.22 版把 F18 第 2 部分的抽查写进第 3、8.1、8.4 和 8.6 节。1.23 版把 F17 的卡片表加进第 6.1 节。1.24 版加入 [v0.2 之后的计划](plan-after-v0.2.zh-CN.md) 的 D301，Troy 已于 2026-11-30 批准：Troy 回答后就结束的等待（第 8.4 和 9 节）。 |
+| 状态 | Troy 已于 2026-11-07 批准，含 D57 到 D68。1.1 版记录第 14.3 节第一部分试运行确认的事实。1.2 版记录 Troy 的 D69 和第二部分确定的细节。1.6 版加入 D201，Troy 已于 2026-11-18 以 tstack issue #46 批准；1.7 版加入 D202，同一天以 issue #47 批准；1.8 版加入 D203，同一天以 issue #52 批准；1.9 版加入 D204，同一天以 issue #68 批准。1.10 版跟随 F05 的 D231，即 Troy 于 2026-11-21 批准的 tstack issue #49（第 6.2 和 7 节）。1.11 版为 tstack issue #73（Troy 于 2026-11-16 接受）加入 D261 到 D263；每项都取推荐答案，依据 Troy 2026-11-22 的长期同意批准。1.12 版为同一天接受的 tstack issue #74 加入 D264 到 D267，同样批准。1.13 版加入 D205 到 D207，即 tstack issue #63 的设计，Troy 已于 2026-11-16 接受这条规则；其中的选择按 Troy 2026-11-22 的长期同意采用推荐选项，Troy 已于 2026-11-22 批准它的需求子句（第 6.4 节）。1.14 版记下 F20 设计（D268 到 D279，Troy 已于 2026-11-22 批准）带来的改动，这些改动随 F20 的构建落地。1.15 版为 CR1 的任务简报加上安全审查的检查，并加入 CR2 的任务简报，来自 F04 为 tstack issue #75 定的 D280 到 D283，依据 Troy 2026-11-22 的长期同意批准（第 6.5 节）。1.16 版为 tstack issue #67（F11 试点里的一个问题）加入 D284 到 D287：给后续功能的备注保存在 GitHub 上，并送到那些功能的任务简报里；每项都采用推荐答案，依据 Troy 2026-11-22 的长期同意批准（第 6.6 节）。1.17 版记录 tstack #75 的构建确定的细节（第 6.5 节），1.18 版记录 tstack #67 的构建和它的试运行确定的细节（第 6.6 和 14.4 节）。1.19 版加入 D288，即用例 dv-impl-notes 上的一步爬坡（F16 设计 8.3）：DV2 的文字说明怎样检查 PR 5 留下的文档注释；它采用推荐答案，依据 Troy 2026-11-22 的长期同意批准（第 6.4 节）。1.20 版记下 F18 设计（D171 到 D180，Troy 已于 2026-11-25 批准）带来的改动，这些改动随 F18 的构建落地。 1.21 版把 F18 第 1 部分的改动写进第 4、8.3 到 8.5 和 9 节，1.22 版把 F18 第 2 部分的抽查写进第 3、8.1、8.4 和 8.6 节。1.23 版把 F17 的卡片表加进第 6.1 节。1.24 版加入 [v0.2 之后的计划](plan-after-v0.2.zh-CN.md) 的 D301，Troy 已于 2026-11-30 批准：Troy 回答后就结束的等待（第 8.4 和 9 节）。1.25 版加入来自 tstack #147 的 R26，即那份计划的第 S2 步：测试很慢时角色的检查（第 6.1 节）。 |
 | 事实来源 | 英文版 [`F07-entry-skill.md`](F07-entry-skill.md)。本文件是中文镜像。 |
 
 ## 1. 范围
@@ -169,7 +169,7 @@ troy_approves_first = 3
 | Read first | 按任务而定：`docs/rules.md`、这个功能在需求文档里的那一行、架构，以及已经有了的功能设计和测试方案，再加上它所依赖的功能的设计。 |
 | Input | 用 `--input-file` 给出的文件：审查意见、一个回答、失败的检查，或 Troy 的一项决定。否则为 None。 |
 | Round | 审查轮次，或 None。 |
-| Checks to run | 在项目环境里运行的语言包步骤（F03 第 8.3 节和第 9.4 节）。对写代码和写测试的角色，再加上带 PR 标题的 `troy-check code --worktree`（D60）。 |
+| Checks to run | 在项目环境里运行的语言包步骤（F03 第 8.3 节和第 9.4 节）。对写代码和写测试的角色，再加上带 PR 标题的 `troy-check code --worktree`（D60）。完整测试超过 100 秒时，只跑这个 PR 的测试（R26，见下文）。 |
 
 - IF1 的 Task 还说明第 4 节归架构师，并要求在那里写 "Not reviewed yet."。试运行里 IF1 把第 4 节的模板标记留给了架构师，于是在 AR2 填好这一节之前，`troy-check pr` 一直因 R20 不通过。
 - 第一个 mock 时，DV1 的检查以需要代码的初始化步骤开头：Python 是 `uv pip install -e . --no-deps`，C/C++ 是 `cmake --preset coverage`（F06 设计 5.4）。
@@ -179,6 +179,17 @@ troy_approves_first = 3
 - 对卡片表 `troyflow/cards.py` 里有行的任务，Read first 最后加上每张卡片在插件里的绝对路径，Task 加上它那一行固定的话 "Apply `<card>`: ..."，放在 `--premise` 的前提文字之前，前提卡片仍在最后。插件里缺少某一行的卡片时，简报以 `card` 问题拒绝。角色按 tstack 附带的原样读卡片（F17 设计 4，D162）。
 - 命令通过 `mamba run -n <environment>` 运行；设置了 `TROY_MODE_ENV_PREFIX` 时，用 `mamba run -p <folder>`。试运行会设置它，这样不会留下有名字的环境。mamba 的查找方式和不带 `--mamba` 时的 troy-init 相同：先找 PATH，再找 `$MAMBA_EXE`（F06 设计 5.4）。`brief` 没有 `--mamba` 选项。
 - 修改是同一个任务的一次新运行（设计的修改用 IF2），Input 里是审查意见，Round 是下一轮（F04 D33）。
+
+**测试很慢时角色的检查（R26，tstack #147）。** 在 recipe-menu 的 v0.2.0 里，完整测试要 160 到 167 秒，超过了角色命令 120 秒的上限：角色的运行转到了后台，角色没拿到结果就交了报告。所以 `checksteps.CODE_TASKS` 里每个任务（DV1 到 DV5、TE1 到 TE6、TM2 到 TM4，以及 CR1）的任务简报，取决于上一次完整运行的时间（[v0.2 之后的计划](plan-after-v0.2.zh-CN.md)第 4.2 节）：
+
+- **时间。** `brief` 读任务简报所在检出里的 `reports/junit.xml`，团队的工作树则读主检出里的（F20）：取它顶层 `<testsuite>` 元素的 `time` 属性之和；根元素本身是 `<testsuite>` 时就是根元素，否则是 `<testsuites>` 下面的各个 `<testsuite>`。由 `troyflow/junittime.py` 读取。角色自己的 `reports/junit-pr.xml` 从不算数。
+- **没有时间，就不变。** 没有这个文件，或者文件里读不出时间时，任务简报和现在一样，报告里有一条说明，说为什么给出的是完整测试。100 秒或以下时，任务简报和现在一样，没有说明。
+- **超过 100 秒时**，角色只跑这个 PR 的测试。它的 `checks` 保留语言包的各个步骤，只有测试和覆盖率步骤换成一次只跑 PR 测试、写入 `reports/junit-pr.xml` 的运行：Python 是 `pytest -k <selection> --junitxml=reports/junit-pr.xml`，C/C++ 是 `ctest --preset coverage -R <selection> --output-junit "$PWD/reports/junit-pr.xml"`，两者的退出码都不管。然后 `troy-check code` 读 `--junit reports/junit-pr.xml`，不带 `--coverage`，于是 R11 跳过，而 R09 和 R10 在 PR 的测试上照样检查；作者仍带 `--worktree`，版本的发布命令也保留。
+- **选择范围**是每个测试名字开头的 PR 编号（R10）：Python 是 `f04_t` 或 `b12_`，C/C++ 是 `F04_T` 或 `B12_`；再加上生成任务简报时这个分支相对 `origin/main` 改动的测试文件（`git diff --name-only --diff-filter=d origin/main...HEAD` 里符合配置 `[paths] tests` 的路径）：Python 用每个文件的文件名，C/C++ 用文件里每个 `TEST`、`TEST_F` 和 `TEST_P` 的 `Suite\.Name`。Python 用 ` or ` 连接，C/C++ 用 `|` 连接，整体按 `shlex.quote` 的方式为 shell 加引号，所以 `-k f04_t` 不带引号。版本和规则没有编号。既没有编号、也没有改动的测试文件时，角色不跑测试，`troy-check code` 也不带 `--junit`。
+- **`main_checks`** 是报告里新增的键，存放语言包的完整步骤，也就是 100 秒或以下时任务简报的 `checks`，团队的带上 `PYTHONPATH`。主会话在本地检查里运行它们，时间上限 10 分钟，或者放到后台（技能的“Local checks”一节）。100 秒或以下时，以及其他任务，报告里都没有 `main_checks`。
+- **Task 字段**在平台那句话之后加一句："The last full test run took <seconds> seconds, more than 100 (R26), so your checks run only this PR's tests: <which>, into reports/junit-pr.xml, and troy-check code without coverage. The main session runs the full suite, coverage, and troy-check code." 其中 <which> 是 "the tests whose names start with <ID> and those of the test files the PR changes"，没有编号时是 "the tests of the test files the PR changes"。选择范围为空时，"only this PR's tests: <which>, into reports/junit-pr.xml, and troy-check code without coverage" 换成 "no test: this PR has no ID and changes no test file yet"。报告里有一条说明，写明这个时间。
+
+`CODE_TASKS` 以外的任务不读时间：它们的任务简报和说明保持原样。
 
 ### 6.2 同一时间只运行一个会写文件的角色
 
@@ -711,6 +722,8 @@ D261 到 D263 不改需求：D64 已经把产出方文件上的 CI 失败算作�
 
 D205 到 D207 是 tstack issue #63 的设计，Troy 已于 2026-11-16 接受这条规则（ZJUCao/recipe-menu#94，AR6 选项 A）。需求文档 1.55 版在它第 5.2 节的 PR 3 和 PR 5 两行各加一个子句，第 6 节不加新行。Troy 已于 2026-11-22 批准这两个子句。
 
+R26 来自 tstack #147，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 [v0.2 之后的计划](plan-after-v0.2.zh-CN.md)的第 S2 步批准，它修改第 6.1 节，以及入口技能的“Running a role”和“Local checks”两节。F07 没有为它另作决定：计划第 4.2 节定下了哪些任务、`main_checks`，以及没有时间时的任务简报。
+
 F05 的 D231（F05 设计第 6.1 节），Troy 已于 2026-11-21 批准，改动第 6.2 和 7 节以及入口技能的"Running a role"一节，并在需求文档 1.52 版的 F07 一行加上一个分句（F05 设计第 15 节）。F07 不为它另作决定。
 
 需求文档 1.20 版记录了批准的改动：
@@ -751,3 +764,4 @@ F05 的 D231（F05 设计第 6.1 节），Troy 已于 2026-11-21 批准，改动
 | 1.22 | 2026-11-26 | F18 第 2 部分的构建（F18 设计 D176 到 D179）：抽查。`status` 给出 `spot`、每个 PR 1 和 PR 2 的 `spot` 和 `risky`，以及 `spot_evidence`（第 3 节）；有风险标记的 PR 等 Troy，推翻让抽查关闭期间，后续的每个 PR 1 和 PR 2 都等，动作为 `spot-off`（第 8.1 和 8.6 节）；评论标题 `Spot check for Troy: review after the merge` 和 `Test Manager ruling, real run`，以及审查评论里 AR2 的 `Risky:` 一行（第 8.4 节）；D62 的问题多了开启抽查这个回答（第 8.6 节）。 |
 | 1.23 | 2026-11-26 | F17 第 1 步（F17 设计 D162，插件 0.20.0）：`brief` 读卡片表 `troyflow/cards.py`，对有行的任务，把每张卡片的绝对路径加进 Read first，把它那一行固定的话加进 Task 字段；插件里缺少卡片时以 `card` 问题拒绝（第 6.1 节）。在 F17 后面的步骤之前，这张表是空的。 |
 | 1.24 | 2026-11-30 | v0.2 之后计划的第 S1 步（D301，tstack #145 的第 1 个问题，插件 0.21.1）：评论标题 `Answer from Troy: <trigger>`，Troy 在聊天里一回答升级上报，主会话就把它发在那次升级上报所在的地方，它结束等待；写明某个 PR 的延续等待，在那个 PR 不再开着或有了回答时结束，写明 bug 的 issue 的，在那个 issue 有了回答时结束；只在聊天里发出的升级上报用 `status --waiting ""` 清掉（第 8.4 和 9 节）。 |
+| 1.25 | 2026-11-30 | v0.2 之后计划的第 S2 步（R26，tstack #147，插件 0.22.0）：代码任务的任务简报读 `reports/junit.xml` 里上一次完整运行的时间，团队读主检出里的；超过 100 秒时，它的检查只跑这个 PR 的测试，按名字开头的编号和分支改动的测试文件来选，写入 `reports/junit-pr.xml`，`troy-check code` 不带 `--coverage`；报告的 `main_checks` 存放完整测试，供主会话做本地检查，时间上限 10 分钟，或放到后台；没有这个文件时，任务简报照旧，并附一条说明（第 6.1 节）。 |

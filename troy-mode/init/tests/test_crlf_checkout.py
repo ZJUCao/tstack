@@ -15,7 +15,7 @@ from init_helpers import (
 )
 from lang_helpers import lang_project, run_lang
 from rules_helpers import (
-    NEW_VERSION, P_ROWS, R25, UPGRADE_STAGE, add_p_rows, apply_upgrade_changes,
+    NEW_R_ID, NEW_RULE, NEW_VERSION, P_ROWS, UPGRADE_STAGE, add_p_rows, apply_upgrade_changes,
     change_log_rows, front_matter, rule_rows,
 )
 
@@ -102,7 +102,7 @@ class UpgradeCrlfTest(CrlfCase):
                 self.assertEqual((fields["version"], fields["updated"]), ("1.1", UPGRADE_DATE))
 
     def test_upgrade_in_a_crlf_checkout_replaces_r_rows_and_keeps_p_rows(self):
-        """R25 arrives with the upgrade date, R03 gets its new wording, P rows stay last."""
+        """The fake R27 arrives with the upgrade date, R03 gets its new wording, P rows stay last."""
         self.report()
         wording = {"docs/rules.md": "changes at most 400 lines",
                    "docs/rules.zh-CN.md": "最多改动 400 行"}
@@ -110,7 +110,8 @@ class UpgradeCrlfTest(CrlfCase):
             with self.subTest(path=path):
                 rows = rule_rows(self.project.read(path))
                 by_id = {row[2:5]: row for row in rows}
-                self.assertEqual(by_id["R25"], R25[path].replace("{{init-date}}", UPGRADE_DATE))
+                self.assertEqual(by_id[NEW_R_ID],
+                                 NEW_RULE[path].replace("{{init-date}}", UPGRADE_DATE))
                 self.assertIn(wording[path], by_id["R03"])
                 self.assertEqual(rows[-2:], P_ROWS[path])
 
