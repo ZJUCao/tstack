@@ -9,7 +9,7 @@ mirror-of: "rules.md"
 
 # {{project-name}} 规则
 
-<!-- template: troy-init 填写 {{project-name}} 和 {{init-date}}。R01 到 R26 来自 troy-mode，R25 除外，它在以后的版本加入。本项目自己的规则通过规则变更流程（troy-mode 需求文档 5.8）加在它们后面，编号为 P01、P02，依此类推。没有内容的章节、字段或表格写“无”。文档合入前，删除所有 template 注释和所有 {{标记}}。 -->
+<!-- template: troy-init 填写 {{project-name}} 和 {{init-date}}。R01 到 R26 来自 troy-mode。本项目自己的规则通过规则变更流程（troy-mode 需求文档 5.8）加在它们后面，编号为 P01、P02，依此类推。没有内容的章节、字段或表格写“无”。文档合入前，删除所有 template 注释和所有 {{标记}}。 -->
 
 ## 1. 规则类型
 
@@ -46,6 +46,7 @@ mirror-of: "rules.md"
 | R22 | 每个接口设计、测试计划、需求和架构 PR 的描述都以给 Troy 的摘要开头，先中文后英文：对 Troy 有什么变化、需要 Troy 决定的每一件事及推荐，以及风险。每种语言最多 2,000 个字符（`.troy-mode/config.toml` 里的 `[summary] max_chars`），不含内部编号。 | 硬 | CI | troy-mode | {{init-date}} |
 | R23 | 在 troy-mode 运行的命令里，Python 永远不从标准输入读取程序：不用 `python -`，不用 `python -i`，也不在没有脚本、`-c` 或 `-m` 的情况下运行 `python`，无论标准输入来自 heredoc、管道、`/dev/null`，还是什么都没有。这样的运行可能卡在 Python 的交互提示符上。把脚本写到 scratchpad 里的一个文件中，再用项目的 Python 运行这个文件。 | 硬 | Hook（命令启动前就拒绝） | troy-mode | {{init-date}} |
 | R24 | 只有当 PR 的分支包含最新的 `origin/main`、并且检查在这个头提交上通过时，PR 才能合并。推送之后 `main` 变了的话，troy-mode 先 rebase、推送，再等一遍检查，这样两个各自通过的 PR 合在一起也不会弄坏 `main`。 | 流程 | troy-mode | troy-mode | {{init-date}} |
+| R25 | 审查把留给以后 PR 的工作列在 `Outside this PR:` 下，不放进审查意见：每项一行，写明要做的修改、文件和行号或章节，以及由哪个角色来做。每一行是一个后续事项。troy-mode 从那条评论起把它记为未完成，直到某个已合并的 PR 在描述的 `Follow-ups:` 行里点名它、一条给后续功能的备注接手它，或者 troy-mode 写明理由放弃它。`status`、进度文件和回顾列出所有未完成的后续事项。 | 流程 | troy-mode：审查报告的字段和读取它的引擎 | troy-mode | {{init-date}} |
 | R26 | 上一次完整测试运行超过 100 秒时（以 `reports/junit.xml` 里记的时间为准），要跑代码检查的角色，brief 只给它这个 PR 的测试：名字以 PR 的功能编号或 bug 编号开头的测试，以及 PR 改动的测试文件；brief 还说明完整测试、覆盖率和 `troy-check code` 由主会话来跑。角色的命令运行超过两分钟就会转到后台，角色拿不到结果就交了报告。还没有完整运行的时间时，brief 照常给出完整测试。 | 流程 | troy-mode：引擎的 brief | troy-mode | {{init-date}} |
 
 <!-- template: troy-mode 的规则变更流程把本项目自己的规则加在这里，放在 R 行之后，每条一行，用下一个空闲编号（P01、P02，依此类推），适用范围填 "project"。示例行：| P01 | {{rule}} | {{type}} | {{enforced-by}} | project | {{YYYY-MM-DD}} |。停用的规则保留它的行：规则一栏以“已于 <日期> 停用。”开头，由什么保证一栏写“无”，它的编号不再使用。已有代码违反新检查时，工具的配置为每个违规文件写一行豁免，带注释 baseline: P01，直到清理 PR 修好该文件并删掉这一行。 -->
@@ -54,4 +55,4 @@ mirror-of: "rules.md"
 
 | 版本 | 日期 | 修改 |
 | --- | --- | --- |
-| 1.0 | {{init-date}} | 初始化，包含来自 troy-mode 的 R01 到 R26，不含 R25。 |
+| 1.0 | {{init-date}} | 初始化，包含来自 troy-mode 的 R01 到 R26。 |

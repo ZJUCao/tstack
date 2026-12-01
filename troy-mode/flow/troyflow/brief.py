@@ -9,7 +9,10 @@ the notes that earlier work left for the feature (6.6). --title names the PR whe
 cannot: a bug PR, a side PR, the redo of a stage after a requirement change,
 or a fix of a version's tests. F18 adds AR8, the Architect's ruling at a
 review loop's round 3, and --premise, an author's fourth attempt that tests
-the premise first (F18 design 5 and 6).
+the premise first (F18 design 5 and 6). Each review's Task asks for the work
+it leaves to a later PR as follow-ups (R25, tstack #146); the follow-ups
+already recorded on a PR reach its later rounds through Input, from the main
+session, so that this module reads no PR comment (F07 design 6.7).
 """
 
 import re
@@ -65,6 +68,15 @@ VERSION_TESTS_TITLE = "[{version} tests] End-to-end and stress tests"
 REAL_RUN_TASKS = ("TM8",)
 # A release's security review, on its review branch (F08 design 5.9).
 SECURITY_TASKS = ("CR2",)
+# R25: each review, in every context, lists the work it leaves to a later PR apart from its
+# findings, and checks the follow-ups that the PR does (tstack #146). The words live here, not
+# in the agent files, so only these tasks' briefs change (plan after v0.2, 4.3 and D297).
+FOLLOW_UP_TASKS = ("AR2", "AR8", "CR1", "CR2", "TM2")
+FOLLOW_UP_SENTENCE = (
+    "List the work that you leave to a later PR under `Outside this PR:` after your findings, "
+    "one line each with the change, the file and line or the section, and the role that makes "
+    "it; never as a finding. For each follow-up that Input names as done by this PR, check that "
+    "it is done; one that is not is a blocking finding.")
 
 _SENTENCES = {
     "AR7": "check the design of {item} in {folder}/design.md against the batch plan and the "
@@ -582,6 +594,8 @@ def _fill(report: dict, args, repo, config, features, subjects, text, target: Ta
         sentence += " " + checksteps.PLATFORM_SKIP
     if slow:
         sentence += " " + checksteps.pr_sentence(slow[0], item, slow[1])
+    if task in FOLLOW_UP_TASKS:
+        sentence += " " + FOLLOW_UP_SENTENCE
     item_text = f"{item}, {title}" if item and title else (item or title)
     shown = [teambrief.absolute(team, p) if team else p for p in report["read_first"]]
     shown = [s if p != "docs/requirements.md" or (feature is None and version is None)

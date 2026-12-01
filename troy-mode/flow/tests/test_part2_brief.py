@@ -311,10 +311,12 @@ class AllowedTasksTests(FlowCase):
         self.each_allowed(check)
 
     def test_bug_reads_rules_requirements_and_architecture(self):
-        """A bug's Read first, and its requirements line names no feature's row."""
+        """A bug's Read first, then the cards of the task's rows in the card table, such as
+        TM2's and TE3's since F17 step 3; its requirements line names no feature's row."""
         def check(label, item, task, stage, want_title, report):
             """Asserts a bug brief's Read first."""
-            self.assertEqual(report["read_first"], [RULES, REQUIREMENTS, ARCHITECTURE])
+            self.assertEqual(report["read_first"],
+                             [RULES, REQUIREMENTS, ARCHITECTURE] + cards_of(task))
             line = line_of(report, f"- {REQUIREMENTS}")
             self.assertNotEqual(line, "", report["prompt"])
             self.assertIsNone(re.search(r"F\d{2,3}", line), line)

@@ -136,9 +136,10 @@ class UpgradeChangesTest(InitCase):
                 self.assertIn(text, rows["R03"])
 
     def test_upgrade_keeps_p_rows_after_the_r_rows_in_order(self):
-        """P01 and P02 stay in both tables, right after the fake R27, in their order."""
+        """P01 and P02 stay in both tables, right after the fake R27, in their order; the R rows
+        before it are R01 to R26 (R01 to R24 and R26 until step S4 added R25)."""
         self.report()
-        expected_ids = [f"R{n:02d}" for n in range(1, 25)] + ["R26", NEW_R_ID, "P01", "P02"]
+        expected_ids = [f"R{n:02d}" for n in range(1, 27)] + [NEW_R_ID, "P01", "P02"]
         for path in RULES:
             with self.subTest(path=path):
                 rows = rule_rows(self.project.read(path))

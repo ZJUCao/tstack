@@ -62,6 +62,7 @@ from flow_helpers import (
     release_step, rework, run_engine, stages, subject_commits, version_tests_step, write_file,
 )
 from rule_helpers import rules_step
+from stops_helpers import without_follow_ups
 from test_mock_notes_brief import CR1_PR3_CPP, CR1_PR3_PY, CR1_PR5
 
 # ---------------------------------------------------------------- the sentences
@@ -107,8 +108,10 @@ def signs(*parts: str) -> str:
 
 
 def task_line(prompt: str) -> str:
-    """The prompt's ``Task:`` line, or "" when there is none."""
-    return next((line for line in prompt.split("\n") if line.startswith("Task: ")), "")
+    """The prompt's ``Task:`` line, or "" when there is none, without R25's sentence, which ends
+    every CR1 and CR2 Task since step S4 and which test_review_followups checks."""
+    return without_follow_ups(
+        next((line for line in prompt.split("\n") if line.startswith("Task: ")), ""))
 
 
 def security_sentence(line: str) -> Optional[str]:

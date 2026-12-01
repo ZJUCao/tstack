@@ -17,6 +17,7 @@ from flow_helpers import (
 from rule_helpers import (
     DEFAULT_LOG, P01, P02, P03, PYPROJECT, WORKFLOW, log_row, rules_step,
 )
+from stops_helpers import engine_module
 
 D69 = ("A test that the test plan runs only on another platform is skipped here, and "
        "troy-check code reports it under R09 or R10; CI checks it, so name it in your report "
@@ -303,10 +304,14 @@ class ReadFirstTests(FlowCase):
 
     def test_cleanup_tasks_read_the_files_with_baseline_lines(self):
         """DV5, CR1, AR5, TE6, and TM2 on P01: the rule documents, then the workflow and
-        pyproject.toml, which hold P01's lines, sorted; TE6 on P02: the workflow only."""
+        pyproject.toml, which hold P01's lines, sorted, then the task's cards (TM2's since F17
+        step 3); TE6 on P02: the workflow only."""
+        cards = engine_module("cards")
         for name in ("DV5", "CR1 on the refactor", "AR5 on the refactor", "TE6", "TM2"):
             with self.subTest(case=name):
-                self.assertEqual(self.read_first(name), RULE_READ + [WORKFLOW, PYPROJECT])
+                task = self.cases[name][3]
+                self.assertEqual(self.read_first(name), RULE_READ + [WORKFLOW, PYPROJECT]
+                                 + [cards.absolute(row) for row in cards.rows_for(task)])
         self.assertEqual(self.read_first("TE6 on P02"), RULE_READ + [WORKFLOW])
 
 

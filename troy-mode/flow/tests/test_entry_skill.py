@@ -507,5 +507,73 @@ class NotesSkillTests(unittest.TestCase):
                 self.assertNotRegex(text, r"(?i)\bnotes?\b")
 
 
+def numbered_item(text: str, number: int) -> str:
+    """One item of a section's numbered list, up to the next item or heading.
+
+    Args:
+        text: The section.
+        number: The item's number.
+
+    Returns:
+        The item's lines, its number included, or "" when the list has no such item.
+    """
+    lines = text.split("\n")
+    start = next((i for i, line in enumerate(lines) if line.startswith(f"{number}. ")), None)
+    if start is None:
+        return ""
+    end = next((i for i in range(start + 1, len(lines))
+                if re.match(r"^(\d+\. |#)", lines[i])), len(lines))
+    return "\n".join(lines[start:end])
+
+
+class RecordedFollowUpsSkillTests(unittest.TestCase):
+    """Step S4 (the step S4 contract, section 3; plan after v0.2, 4.3; tstack #146, "How"):
+    later rounds get the PR's recorded follow-ups in Input, marked "already recorded".
+
+    Written from the step S4 contract before the change. The section "Follow-ups", item 1
+    ("Recording"), tells the main session to give each reviewer of the PR, from round 2 on, the
+    entries of ``follow_ups.open`` whose ``pr`` is this PR, one ``- #<PR>.<n>: <text>`` line
+    each, under the line ``Follow-ups already recorded:``; the section "One stage", step 6
+    ("Reviews"), names the same Input line for rounds from 2 on and points to section
+    "Follow-ups". Planted bug "the 'already recorded' mark missing" (contract 6):
+    ``test_recording_names_the_input_line`` and ``test_reviews_name_the_input_line``. On
+    ``origin/main`` (``f5ffcb8``) all three tests fail: neither place names the line.
+    """
+
+    LINE = "`Follow-ups already recorded:`"
+    LATER_ROUNDS = re.compile(r"(?i)\brounds? 2\b|\brounds? from 2\b|\blater rounds?\b|"
+                              r"\bsecond round\b|\bround two\b")
+
+    @classmethod
+    def setUpClass(cls):
+        """Cuts item 1 of "Follow-ups" and step 6 of "One stage" out of SKILL.md."""
+        text = SKILL.read_bytes().decode("utf-8") if SKILL.is_file() else ""
+        body = split_skill(text)[1]
+        cls.recording = numbered_item(section(body, "## Follow-ups"), 1)
+        cls.reviews = numbered_item(section(body, "### One stage"), 6)
+
+    def test_recording_names_the_input_line(self):
+        """Item 1 of "Follow-ups" ("Recording") holds the line ``Follow-ups already
+        recorded:``."""
+        self.assertTrue(self.recording.startswith("1. **Recording.**"), self.recording[:200])
+        self.assertIn(self.LINE, self.recording)
+
+    def test_recording_ties_it_to_later_rounds_input_and_the_open_list(self):
+        """Item 1 gives the line to the reviewers in Input from round 2 on, with one
+        ``- #<PR>.<n>: <text>`` line for each entry of ``follow_ups.open`` on this PR."""
+        self.assertRegex(self.recording, self.LATER_ROUNDS)
+        self.assertRegex(self.recording, r"\bInput\b")
+        self.assertIn("`follow_ups.open`", self.recording)
+        self.assertIn("- #<PR>.<n>: <text>", self.recording)
+
+    def test_reviews_name_the_input_line(self):
+        """Step 6 of "One stage" ("Reviews") names the line for rounds from 2 on and points to
+        section "Follow-ups"."""
+        self.assertTrue(self.reviews.startswith("6. **Reviews.**"), self.reviews[:200])
+        self.assertIn(self.LINE, self.reviews)
+        self.assertRegex(self.reviews, self.LATER_ROUNDS)
+        self.assertIn('"Follow-ups"', self.reviews)
+
+
 if __name__ == "__main__":
     unittest.main()
