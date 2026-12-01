@@ -76,6 +76,10 @@ troy-mode 把每次审查、每次失败的尝试、每次升级上报，以及�
 | `Release test by Troy, run <n>: accepted`、`failed` 或 `not accepted` | 你对发布的回复，附上你的原话。 |
 | `Bug deferred by Troy: #<n>` | 你把一个未关闭的 bug 推迟到这次发布之后时。 |
 | `Retrospective: <tag>` | 复盘，它结束这次发布。 |
+| `Follow-up dropped: #<PR>.<n>` | troy-mode 放弃了一个后续事项，下一行是理由。 |
+| `Follow-ups recorded: <它们来自哪里>` | troy-mode 把以前留下的工作记为后续事项，每项一行 `- `。 |
+
+审查把工作留给以后的 PR 时，在审查意见之后的 `Outside this PR:` 下列出，每项一行 `- `。每一行是一个后续事项，编号 `#<PR>.<n>`，直到某个已合并的 PR 在描述的 `Follow-ups:` 行里点名它、一条给后续功能的备注接手它，或者 troy-mode 放弃它，才结束（[F07 设计第 6.7 节](../design/F07-entry-skill.zh-CN.md#67-后续事项r25tstack-146)）。
 
 在 issue 上，troy-mode 的评论以 `Idea: requirement change`、`Idea: bug`、`Idea: rule`、`Idea: answered`、`Idea: later`、`Idea: in the requirements`、`Waiting for Troy: <问题>`、`Reply to Troy` 或 `Device test, run <n>: ready` 开头，用你写的语言。引擎命令 `troy_flow.py issues` 算出每个进度 issue 和清单；标签是 `idea`、`progress` 和 `device-test`（[第 7.6 节](07-taking-part.zh-CN.md#76-在手机上)）。
 

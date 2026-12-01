@@ -36,7 +36,7 @@ troy-mode 在 `troy-mode/v0.1-test-plan` 上开出 `[docs] Add the v0.1 test pla
 | 1. 就绪 | 开着的 PR 先合并。未关闭的 bug 先修好，除非你推迟它。 | 无 | 如果你愿意，推迟一个 bug |
 | 2. 版本测试 | 测试工程师为 troy-mode 运行的每个场景写一个测试，放在 `version-tests/` 里 | `[v0.1 tests] End-to-end and stress tests` | |
 | 3. 发布 PR | 产品经理在 `CHANGELOG.md` 及其镜像里加上这个版本的一节 | `troy-mode/release-v0.1.0` 上的 `[docs] Release v0.1.0` | |
-| 4. 发布测试 | 在你的电脑上运行回归测试和版本测试，然后 `real-run --all` 像你打字那样跑一遍每个已验收功能的原型。有一处不一致，发布测试就失败。报告发到发布 PR 上。 | 无 | |
+| 4. 发布测试 | 先由 troy-mode 处理每个未完成的后续事项，即审查留给以后 PR 的工作：一个完成它的旁支 PR、一条给后续功能的备注，或者带理由地放弃；留着不做的，在发布 PR 上写明原因（[F07 设计第 6.7 节](../design/F07-entry-skill.zh-CN.md#67-后续事项r25tstack-146)）。然后在你的电脑上运行回归测试和版本测试，然后 `real-run --all` 像你打字那样跑一遍每个已验收功能的原型。有一处不一致，发布测试就失败。报告发到发布 PR 上。 | 无 | |
 | 5. 你的测试 | 你在自己的设备上运行你的场景，然后回复 | 无 | 测试并回复 |
 | 6. 验收 | 每个功能的状态改为“在 Troy 的设备上可用”，发布 PR 合并 | 发布 PR | |
 | 7. 标签 | 在发布 PR 的合并 commit 上创建 GitHub release `v0.1.0`，说明取自 changelog 的这一节 | 无 | |
@@ -104,7 +104,7 @@ troy-mode 把每次回复记录到发布 PR 上，标题为 `Release test by Tro
 
 ## 5.8 复盘
 
-打标签之后，troy-mode 把这个版本各个 PR 的证据分组：按规则分组的审查意见、失败的尝试、升级上报、bug，以及 hook 日志行。hook 日志只保留最近一天的行，所以版本早些时候的拦截到不了复盘里（[issue #66](https://github.com/ZJUCao/troy-pstack/issues/66)）。对出现在两个或更多 PR 里的每个问题，它按 pstack 的 `correct` 技能提出一条规则，并选用可行的最强执行方式。它给你发一条消息，写明这些问题、它们的 PR 链接和它的建议，并把同一份报告以 `Retrospective: v0.1.0` 为标题发到发布 PR 上，这次发布到此结束。
+打标签之后，troy-mode 把这个版本各个 PR 的证据分组：按规则分组的审查意见、失败的尝试、升级上报、bug、hook 日志行，以及记下、完成、放弃和还未完成的后续事项，还有把工作推到以后却没有记下的审查行。hook 日志只保留最近一天的行，所以版本早些时候的拦截到不了复盘里（[issue #66](https://github.com/ZJUCao/troy-pstack/issues/66)）。对出现在两个或更多 PR 里的每个问题，它按 pstack 的 `correct` 技能提出一条规则，并选用可行的最强执行方式。它给你发一条消息，写明这些问题、它们的 PR 链接和它的建议，并把同一份报告以 `Retrospective: v0.1.0` 为标题发到发布 PR 上，这次发布到此结束。
 
 你挑选的每条规则随后逐条走规则变更流程（[第 6 节](06-rules.zh-CN.md)）。下面摘自试运行的发布 PR [#27](https://github.com/ZJUCao/troy-mode-trial/pull/27)，经过缩短。这条评论也是英文的：
 

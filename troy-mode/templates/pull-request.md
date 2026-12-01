@@ -14,12 +14,15 @@ template: PR title is [<ID> <stage>] <summary>, or [<kind>] <summary> for a PR t
   [refactor]           source
 Each PR has exactly one commit (R01) and holds one stage's output only (R02).
 A design, test plan, requirements, or architecture PR starts with the author's summary for Troy, from .troy-mode/templates/summary-for-troy.md, before Why (R22). Other PRs start with Why.
+A PR that does follow-ups names them on the Follow-ups line of Why, such as "Follow-ups: #105.1, #99.2"; its merge closes them (R25). A PR that does none drops the line.
 Remove this comment and every {{marker}} before opening the PR.
 -->
 
 ## Why
 
 {{goal, in one or two sentences}}
+
+Follow-ups: {{the follow-ups this PR does, such as #105.1, #99.2}}
 
 ## What
 

@@ -79,12 +79,14 @@ REPO_URL = f"https://github.com/{LOGIN}/{PROJECT}"
 ALL_ISSUES_ARGS = ["issue", "list", "--state", "all", "--limit", "300", "--json",
                    "number,title,labels,body,comments,url,createdAt,state,stateReason"]
 # tstack #67 (late notes, F07 D287) adds createdAt: a stage PR's opening.
+# tstack #146 (R25, F07 design 6.7) adds mergedAt, body, and comments: the follow-ups.
 ALL_PRS_ARGS = ["pr", "list", "--state", "all", "--limit", "300", "--json",
-                "number,title,state,url,createdAt"]
+                "number,title,state,url,createdAt,mergedAt,body,comments"]
 LABEL_ARGS = ["label", "list", "--limit", "100", "--json", "name"]
 REPO_ARGS = ["repo", "view", "--json", "url,hasIssuesEnabled"]
+# tstack #146 (R25, F07 design 6.7) adds Follow-ups after Waiting on Troy.
 PROGRESS_FIELDS = ("Current version", "Current feature", "Stage", "Open PRs", "Waiting on Troy",
-                   "Open issues", "Next action", "Last updated")
+                   "Follow-ups", "Open issues", "Next action", "Last updated")
 ANY = object()
 
 _DROPPED_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",

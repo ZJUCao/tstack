@@ -45,10 +45,11 @@ class ProgressShapeTests(FlowCase):
         self.assertEqual(report["progress"], {"path": PROGRESS, "written": True, "rebuilt": True})
 
     def test_lines_follow_the_template(self):
-        """A ``# Progress`` heading and the template's eight fields, in its order."""
+        """A ``# Progress`` heading and the template's nine fields, in its order, with R25's
+        ``Follow-ups`` (F07 design 6.7)."""
         lines = self.text.split("\n")
         self.assertEqual(lines[0], "# Progress", self.text)
-        found = [m.group(1) for m in (re.match(r"^- ([A-Za-z ]+):", line) for line in lines) if m]
+        found = [m.group(1) for m in (re.match(r"^- ([A-Za-z -]+):", line) for line in lines) if m]
         self.assertEqual(found, list(PROGRESS_FIELDS), self.text)
 
     def test_file_is_english_with_lf_and_no_marker(self):

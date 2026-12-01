@@ -5,6 +5,10 @@ and gives the `gh issue comment` command; the skill checks the text and
 posts it (F07 design 6.6, D284 and D285). `status` lists each feature's
 notes and marks a late one (D287), and the target's progress issue counts
 them (F15 design 4.2). This module is not imported by brief.
+
+tstack #146: a note whose source starts with a follow-up's ID, such as
+`#105.1, Code Reviewer, round 1`, takes that follow-up over; `note` refuses
+one that is not open (R25, F07 design 6.7).
 """
 
 import secrets
@@ -13,7 +17,7 @@ from pathlib import Path
 
 from troycheck.titles import parse_title
 
-from . import issuedata, notes
+from . import followups, issuedata, notes
 from . import repo as git
 from .errors import FlowError
 from .repo import MAIN
@@ -34,8 +38,14 @@ def _issue_of(found: dict[str, list[issuedata.Issue]], fid: str | None) -> int |
 
 
 def _source_feature(prs: list[dict], source: str) -> str | None:
-    """The feature that a "#<n>, ..." source's PR is about, from its title, or None."""
+    """The feature that a "#<n>, ..." source's PR is about, from its title, or None.
+
+    A follow-up's ID, "#<n>.<k>, ...", names PR <n> the same way.
+    """
     head = source.split(",", 1)[0].strip()
+    taken = followups.taken_id(head)
+    if taken:
+        head = taken.split(".", 1)[0]
     if not head.startswith("#") or not head[1:].isdigit():
         return None
     pr = next((p for p in prs if int(p.get("number", 0)) == int(head[1:])), None)
@@ -68,7 +78,7 @@ def run_note(args) -> tuple[dict, int]:
     """
     repo = git.need_repo(args.repo)
     report = {"command": "note", "ok": False, "notes": [], "problems": [],
-              "target": args.for_id, "source": (args.source or "").strip()}
+              "target": args.for_id, "source": (args.source or "").strip(), "follow_up": None}
     try:
         text = Path(args.file).read_text(encoding="utf-8").replace("\r\n", "\n").strip()
     except (OSError, UnicodeDecodeError) as exc:
@@ -102,6 +112,11 @@ def run_note(args) -> tuple[dict, int]:
         raise FlowError(f"cannot read the issues: {issues.error}")
     found = issues.marked(issuedata.PROGRESS)
     prs = issuedata.read_prs(repo)
+    report["follow_up"] = followups.taken_id(source)
+    problem = _follow_up_problem(repo, issues, prs, report["follow_up"])
+    if problem:
+        report["problems"].append(problem)
+        return report, 1
     order = parse_order(requirements) or ids
     candidates = [_source_feature(prs, source), args.for_id, _next_feature(order, merged)]
     number = next((n for n in (_issue_of(found, c) for c in candidates if c) if n), None)
@@ -118,6 +133,22 @@ def run_note(args) -> tuple[dict, int]:
     report.update(ok=True, issue=number, file=str(path),
                   gh=f"gh issue comment {number} --body-file {shlex.quote(str(path))}")
     return report, 0
+
+
+def _follow_up_problem(repo, issues, prs: list[dict], fid: str | None) -> str | None:
+    """Why a note cannot take the follow-up its source names over, or None (R25)."""
+    if fid is None:
+        return None
+    ledger = followups.read(repo, issues, prs)
+    if ledger.error:
+        raise FlowError(f"cannot read the follow-ups: {ledger.error}")
+    found = ledger.find(fid)
+    if found is None:
+        return f"{fid} is no follow-up: no review comment of PR {fid.split('.')[0]} lists it."
+    if found.state != followups.OPEN:
+        return (f"{fid} is no open follow-up: it is {found.state}. A note takes over only an "
+                "open one.")
+    return None
 
 
 # --------------------------------------------------------------------------- status and issues

@@ -21,7 +21,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 from flow_helpers import (
-    F01, F02, LOGIN, PROJECT, SCRATCH, Fakes, FlowCase, Project, accepted_plan_files,
+    ALL_PRS_ARGS, F01, F02, LOGIN, PROJECT, SCRATCH, Fakes, FlowCase, Project, accepted_plan_files,
     base_files, base_step, bug_step, comments, commit_time, hooks_line, issue, merged_pr,
     new_dir, parallel, run_engine, stages, step, subject_commits, version_tests_step,
     release_step, write_file,
@@ -236,8 +236,9 @@ class RetroTests(FlowCase):
                 # F18 part 1 (contract 9) reads the progress issues for their overturns.
                 self.assertIn(argv[:2], (["pr", "list"], ["pr", "view"], ["issue", "view"],
                                          ["run", "list"], ["issue", "list"]))
+                # R25 (F07 design 6.7) reads every PR for the version's follow-ups.
                 if argv[:2] == ["pr", "list"]:
-                    self.assertEqual(argv, MERGED_ARGS)
+                    self.assertIn(argv, (MERGED_ARGS, ALL_PRS_ARGS))
         after = (self.project.status_lines(), self.project.head(),
                  (self.project.git_dir() / "troy-mode/hooks.log").read_bytes())
         self.assertEqual(after, self.before)

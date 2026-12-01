@@ -61,6 +61,8 @@ class State:
             lines (F09 design 3.2).
         issues: Every issue, read by status for F15, or None when not read.
         all_prs: Every PR, open, merged, and closed, read with the issues.
+        follow_ups: The follow-ups read from all_prs and the notes, once
+            status has read them (F07 design 6.7), else None.
         notes: Notes for the report, such as CI runs that could not be read.
     """
 
@@ -92,6 +94,7 @@ class State:
     rules: list[dict] = field(default_factory=list)
     issues: object = None
     all_prs: list[dict] | None = None
+    follow_ups: object = None
     notes: list[str] = field(default_factory=list)
 
     def feature(self, fid: str | None) -> Feature | None:

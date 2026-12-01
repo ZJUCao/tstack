@@ -9,7 +9,7 @@ ideas. troy-mode's comments start with a fixed English heading (design 8.4).
 import re
 from dataclasses import dataclass, field
 
-from . import github, notes
+from . import github
 from .errors import FlowError
 from .repo import Repo
 from .versions import SCENARIO_ID
@@ -21,7 +21,8 @@ PROGRESS, CHECKLIST, IDEA = "progress", "device-test", "idea"
 _NOT_IDEA = frozenset({"bug", PROGRESS, CHECKLIST})
 TURNED_OFF = "issues are turned off"
 ISSUE_FIELDS = "number,title,labels,body,comments,url,createdAt,state,stateReason"
-PR_FIELDS = "number,title,state,url,createdAt"
+# tstack #146 (R25) adds mergedAt, body, and comments: the follow-ups live on the PRs.
+PR_FIELDS = "number,title,state,url,createdAt,mergedAt,body,comments"
 _BOX = re.compile(r"^- \[([ xX])\] \*\*(.+?)\*\*")
 _RUN = re.compile(r"第 ([1-9][0-9]*) 轮")
 _ACCEPT = "我接受 "
@@ -176,11 +177,12 @@ def by_troy_mode(body: str) -> bool:
 def troy_since(comments: list[str]) -> list[str]:
     """Troy's comments after troy-mode's last comment, oldest first; all when it never wrote.
 
-    A note for a later feature is neither (F07 design 6.6, F15 design 3.3).
+    A note for a later feature is neither (F07 design 6.6, F15 design 3.3), and
+    neither is a follow-up record (F07 design 6.7).
     """
     found: list[str] = []
     for body in comments:
-        if notes.is_note(body):
+        if github.is_aside(body):
             continue
         found = [] if by_troy_mode(body) else found + [body]
     return found

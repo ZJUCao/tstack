@@ -34,7 +34,7 @@ After the version's last feature is accepted, type:
 | 1. Ready | Open PRs merge first. Open bugs are fixed first, unless you defer them. | None | Defer a bug, if you want |
 | 2. Version tests | The Test Engineer writes one test per scenario troy-mode runs, in `version-tests/` | `[v0.1 tests] End-to-end and stress tests` | |
 | 3. Release PR | The Product Manager adds the version's section to `CHANGELOG.md` and its mirror | `[docs] Release v0.1.0` on `troy-mode/release-v0.1.0` | |
-| 4. Release test | The regression tests and the version tests run on your PC, then `real-run --all` runs the prototypes of every accepted feature the way you type them. A mismatch fails the release test. The report goes on the release PR. | None | |
+| 4. Release test | First troy-mode resolves each open follow-up, work a review left to a later PR: a side PR that does it, a note for a later feature, or a drop with a reason; one it leaves open is listed with why on the release PR ([F07 design section 6.7](../design/F07-entry-skill.md#67-follow-ups-r25-tstack-146)). Then the regression tests and the version tests run on your PC, then `real-run --all` runs the prototypes of every accepted feature the way you type them. A mismatch fails the release test. The report goes on the release PR. | None | |
 | 5. Your test | You run your scenarios on your devices and reply | None | Test and reply |
 | 6. Acceptance | Each feature's status becomes "Usable on Troy's devices", and the release PR merges | The release PR | |
 | 7. Tag | A GitHub release `v0.1.0` on the release PR's merge commit, with the changelog section as its notes | None | |
@@ -102,7 +102,7 @@ A patch is possible only while no code of a later version's feature has merged s
 
 ## 5.8 The retrospective
 
-After the tag, troy-mode groups the evidence of the version's PRs: review findings by rule, failed attempts, escalations, bugs, and hook log lines. The hook log keeps only the last day's lines, so blocks from earlier in the version do not reach it ([issue #66](https://github.com/ZJUCao/troy-pstack/issues/66)). For each problem seen in two or more PRs, it proposes a rule, with the strongest enforcement that works, following pstack's `correct` skill. It sends you one message with the problems, their PR links, and its recommendations, and posts the same report on the release PR as `Retrospective: v0.1.0`, which ends the release.
+After the tag, troy-mode groups the evidence of the version's PRs: review findings by rule, failed attempts, escalations, bugs, hook log lines, and the follow-ups opened, done, dropped, and still open, with review lines that left work to later without recording it. The hook log keeps only the last day's lines, so blocks from earlier in the version do not reach it ([issue #66](https://github.com/ZJUCao/troy-pstack/issues/66)). For each problem seen in two or more PRs, it proposes a rule, with the strongest enforcement that works, following pstack's `correct` skill. It sends you one message with the problems, their PR links, and its recommendations, and posts the same report on the release PR as `Retrospective: v0.1.0`, which ends the release.
 
 Each rule you pick then goes through the rule change flow, one at a time ([section 6](06-rules.md)). From the trial's release PR [#27](https://github.com/ZJUCao/troy-mode-trial/pull/27), shortened:
 

@@ -8,13 +8,14 @@ F18 adds the wait IDs, the rulings at round 3, the premise attempt, and
 Troy's overturns (F18 design 4.2, 5, 6, and 8), and spot checks: the sample,
 risky marks, the overturn that turns them off, and the evidence (F18 design 7).
 tstack #145 ends a carried wait whose PR is no longer open, or that Troy's
-answer in chat ended (D301).
+answer in chat ended (D301). tstack #146 adds the follow-ups and their line in
+the progress file (R25, F07 design 6.7).
 """
 
 import re
 
-from . import github, issuesync, nextstep, notecmd, progress, releases, spot, stops, teamstate, \
-    waits
+from . import followups, github, issuesync, nextstep, notecmd, progress, releases, spot, \
+    stops, teamstate, waits
 from .nextentry import STILL_FAILS, make
 from .progress import View
 from .requirements import approved
@@ -40,6 +41,9 @@ _STEPS = {
     "release-pr": "open {title} with the changelog section (PM4).",
     "security-review": "make the review branch {branch}, run CR2's security review there, and "
                        "post its report on PR #{pr}.",
+    "follow-ups": "resolve the open follow-ups in release.follow_ups before the release test: "
+                  "a side PR that names each, a note for a later feature, or Follow-up dropped "
+                  "with a reason; one left open gets its line on PR #{pr}.",
     "release-test": "run the release test on Troy's PC and post its report on PR #{pr}.",
     "troy-test": "Troy tests the version on Troy's devices and accepts it (PR #{pr}).",
     "accept": "Troy accepted. Set the statuses (PM4), run accept-version, and merge PR #{pr}.",
@@ -170,6 +174,7 @@ def build_view(state: State, entry: dict, prs: list[dict], waiting: str | None,
         "Stage": _stage_text(entry, prs, state.spot_off),
         "Open PRs": open_prs,
         "Waiting on Troy": waiting or "Nothing",
+        "Follow-ups": followups.progress_text(state),
         "Next action": action_text(entry, state.spot_off),
     })
     if part and part["mode"]:
@@ -330,6 +335,7 @@ def run_status(args) -> tuple[dict, int]:
     if state.repo is not None and state.origin:
         issuesync.load(state)
         spot.load(state, state.notes)
+    followups.load(state)
     found = stops.overturns(state)
     part = teamstate.compute(state)
     if part["mode"]:
@@ -368,6 +374,7 @@ def run_status(args) -> tuple[dict, int]:
     if report["release"] is not None and entry.get("step") == "release-test":
         report["release"]["checks"] = releases.release_checks(state, entry["title"], notes)
     report["feature_notes"] = notecmd.feature_notes(state, notes)
+    report["follow_ups"] = followups.status_part(state, notes)
     if report["release"] is not None and entry.get("step") == "security-review":
         found = releases.target(state)
         report["release"]["review"] = releases.review_entry(state, found[0], found[1])
