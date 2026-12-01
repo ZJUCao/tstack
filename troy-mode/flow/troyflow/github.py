@@ -6,7 +6,8 @@ F18 adds a wait's ID, the rulings at a review loop's round 3, and Troy's
 overturns (F18 design 4.2 and 5.3), and for spot checks the comment after a
 sampled PR's merge, the Architect's Risky line, and TM8's rulings on a real
 run (F18 design 7). tstack #145 adds the answer to an escalation that Troy
-gave in chat (D301).
+gave in chat (D301). tstack #146 adds the follow-ups' two headings, which, like a
+note, say nothing about the PR they are on (R25, F07 design 6.7).
 
 The engine only reads GitHub. Every call here is read-only.
 """
@@ -33,6 +34,10 @@ WAITING = re.compile(r"^Waiting for Troy: .+$")
 # The main session's record of Troy's answer in chat, where the escalation was
 # posted; it ends the wait (tstack #145, D301).
 ANSWER = re.compile(r"^Answer from Troy: .+$")
+# R25's comments (F07 design 6.7): older deferred work recorded as follow-ups
+# (tstack #146, D3), and a follow-up dropped with its reason.
+RECORDED = re.compile(r"^Follow-ups recorded: (.+)$")
+DROPPED = re.compile(r"^Follow-up dropped: (.+)$")
 # F08's comments on a release PR (F08 design 5.5 to 5.8 and 7).
 RELEASE_RUN = re.compile(r"^Release test, run ([1-9][0-9]*): (passed|failed)$")
 TROY_RUN = re.compile(r"^Release test by Troy, run ([1-9][0-9]*): "
@@ -63,7 +68,7 @@ RISKY = re.compile(r"^\s*Risky:\s*(.*?)\s*$")
 _COMMIT = re.compile(r"^Commit tested: ([0-9a-f]{7,40})\s*$", re.M)
 _OWN = (REVIEW, ATTEMPT, ESCALATION, WAITING, ANSWER, RELEASE_RUN, TROY_RUN, RETROSPECTIVE,
         DEFERRED, SECURITY, IDEA, REPLY, DEVICE_RUN, RULING, OVERTURN_DONE, OVERTURN, SPOT,
-        TM_RULING)
+        TM_RULING, RECORDED, DROPPED)
 
 
 @dataclass
@@ -149,6 +154,15 @@ def is_f07(body: str) -> bool:
     return any(p.match(first) for p in _OWN)
 
 
+def is_aside(body: str) -> bool:
+    """Tells whether a comment says nothing about its PR: a note, or a follow-up record (R25).
+
+    Such a comment is neither Troy's nor F07's last comment, so it ends no wait.
+    """
+    first = heading(body)
+    return notes.is_note(body) or bool(RECORDED.match(first) or DROPPED.match(first))
+
+
 def attempt_number(text: str) -> int:
     """Returns the attempt number of an attempt heading, or 0 for any other text."""
     match = ATTEMPT.match(heading(text))
@@ -211,7 +225,7 @@ def read_comments(bodies: list[str], urls: list[str | None] | None = None) -> Co
     marks = {"review": {}, "attempt": -1, "escalation": -1, "ruling": []}
     for index, body in enumerate(bodies):
         first = heading(body)
-        if notes.is_note(body):
+        if is_aside(body):
             continue
         if not is_f07(body):
             result.troy.append(body)

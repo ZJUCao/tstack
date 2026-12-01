@@ -5,6 +5,7 @@ F07 D264 to D267 add costs, a feature's or a version's role runs and their cost.
 F20 adds team start and team end, a feature team's worktree.
 tstack #67 adds note, a note for a later feature (F07 design 6.6).
 F18 adds status --wait and brief --premise (F18 design 4.2 and 6).
+tstack #146 adds the follow-ups to status's and note's text (R25, F07 design 6.7).
 """
 
 import argparse
@@ -137,7 +138,8 @@ def build_parser() -> argparse.ArgumentParser:
     cmd = sub.add_parser("note", help="a note for a later feature, for a progress issue (F07)")
     cmd.add_argument("--for", dest="for_id", required=True, help="the feature, for example F12")
     cmd.add_argument("--from", dest="source", required=True,
-                     help='where it comes from, such as "#57, Code Reviewer, round 1"')
+                     help='where it comes from, such as "#57, Code Reviewer, round 1"; a '
+                          'follow-up ID first, such as "#57.2, ...", takes it over (R25)')
     cmd.add_argument("--file", required=True, help="the file with the note's text")
     for name in ("status", "brief", "snapshot", "check-run", "approve", "check-text",
                  "check-skips", "series", "release-test", "accept-version", "release-notes",
@@ -156,6 +158,10 @@ def _text(report: dict) -> str:
     if report["command"] == "status":
         off = (report.get("spot") or {}).get("off_due")
         lines.append(f"next      {status.action_text(report['next'], off)}")
+        found = report.get("follow_ups")
+        if found and not found.get("error"):
+            ids = [item["id"] for item in found["open"]]
+            lines.append(f"follow-ups {len(ids)} open" + (f": {', '.join(ids)}" if ids else ""))
     if report["command"] == "rule-id" and report.get("ok"):
         lines.append(f"next      {report['next_id']}")
         lines += [f"rule      {r['id']}{' (retired)' if r['retired'] else ''}: "
@@ -176,6 +182,8 @@ def _text(report: dict) -> str:
         lines.append(f"result    {report['result']}")
     if report["command"] == "note" and report.get("ok"):
         lines += [f"issue     #{report['issue']}", f"post      {report['gh']}"]
+        if report.get("follow_up"):
+            lines.append(f"takes     {report['follow_up']}")
     if report["command"] == "team" and report.get("worktree"):
         lines.append(f"worktree  {report['worktree']}")
     if report["command"] == "issues":

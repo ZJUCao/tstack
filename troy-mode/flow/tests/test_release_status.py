@@ -268,14 +268,15 @@ class ReleaseTests(FlowCase):
                          branch="troy-mode/v0.1-tests", merged_by="f07")
 
     def test_release_object_when_ready(self):
-        """Every key of ``release`` for a version that is ready (note 3.3)."""
+        """Every key of ``release`` for a version that is ready (note 3.3), with R25's
+        ``follow_ups`` and ``left_open`` (F07 design 6.7)."""
         self.assertEqual(self.report("ready")["release"], {
             "version": "v0.1", "tag": TAG, "patch": False, "features": ["F01", "F02"],
             "accepted": True, "plan": PLAN1, "plan_features": ["F01", "F02"],
             "plan_matches": True, "claude_scenarios": ["v0.1-S01", "v0.1-S03"],
             "troy_scenarios": ["v0.1-S02"], "tests_merged": False, "pr": None, "runs": [],
             "deferred": [], "open_bugs": [], "checks": [], "problems": [], "security": [],
-            "review": None})
+            "review": None, "follow_ups": [], "left_open": []})
 
     def test_release_pr_after_the_version_tests(self):
         """A ``[v0.1 tests]`` commit on origin/main: PM4 opens the release PR next."""

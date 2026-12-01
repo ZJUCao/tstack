@@ -4,9 +4,13 @@ The state stays in git and on GitHub (F07 D58): the features' versions and the
 version test plans on origin/main, the release commits "[docs] Release
 vX.Y.Z", the open release PR and F08's comments on it, GitHub's releases, and
 the open bug issues.
+
+tstack #146 adds the step `follow-ups` before each release test while an open
+follow-up is neither resolved nor left open on the release PR (R25, D2, F07
+design 6.7).
 """
 
-from . import checksteps, github, risks
+from . import checksteps, followups, github, risks
 from . import repo as git
 from .nextentry import make
 from .repo import MAIN
@@ -194,6 +198,7 @@ def release_entry(state: State) -> dict | None:
     is_accepted = accepted(state, version)
     bugs = _bugs(state) if is_accepted or pr is not None else []
     deferred = list(notes.deferred) if notes else []
+    resolve, left = followups.release_part(state, pr)
     entry = {
         "version": version, "tag": tag, "patch": is_patch(tag),
         "features": list(state.versions.get(version, [])), "accepted": is_accepted,
@@ -206,7 +211,7 @@ def release_entry(state: State) -> dict | None:
         "pr": int(pr.get("number", 0)) if pr else None,
         "runs": list(notes.runs) if notes else [], "deferred": deferred,
         "security": list(notes.security) if notes else [], "review": None,
-        "open_bugs": bugs, "checks": [],
+        "open_bugs": bugs, "checks": [], "follow_ups": resolve, "left_open": left,
         "problems": _release_problems(state, tag, pr, bugs, deferred)}
     return entry
 
@@ -324,7 +329,7 @@ def _step(state: State, tag: str, pr: dict | None) -> tuple[str, dict]:
         return "security-review", dict(keys, task="CR2", branch=risks.review_branch(tag))
     last = notes.runs[-1] if notes.runs else None
     if last is None:
-        return "release-test", keys
+        return _before_test(state, pr), keys
     if last["by"] == "claude" and last["result"] == "passed":
         return "troy-test", keys
     if last["by"] == "troy" and last["result"] == "accepted":
@@ -332,7 +337,12 @@ def _step(state: State, tag: str, pr: dict | None) -> tuple[str, dict]:
     left = [b for b in _bugs(state) if b["number"] not in notes.deferred]
     if left:
         return "bugs", dict(keys, item=f"B{left[0]['number']}", task="TM5")
-    return "release-test", keys
+    return _before_test(state, pr), keys
+
+
+def _before_test(state: State, pr: dict) -> str:
+    """`follow-ups` while an open follow-up is not resolved or left open, else `release-test`."""
+    return "follow-ups" if followups.release_part(state, pr)[0] else "release-test"
 
 
 def release_rule(state: State, release_pr_first: bool) -> dict | None:

@@ -74,6 +74,10 @@ troy-mode posts every review, failed attempt, escalation, and request to you as 
 | `Release test by Troy, run <n>: accepted`, `failed`, or `not accepted` | Your reply to the release, with your words. |
 | `Bug deferred by Troy: #<n>` | You deferred an open bug past the release. |
 | `Retrospective: <tag>` | The retrospective, which ends the release. |
+| `Follow-up dropped: #<PR>.<n>` | troy-mode dropped a follow-up, with the reason on the next line. |
+| `Follow-ups recorded: <where they come from>` | troy-mode recorded older deferred work as follow-ups, one `- ` line each. |
+
+A review that leaves work to a later PR lists it after its findings under `Outside this PR:`, one `- ` line each. Each line is a follow-up, `#<PR>.<n>`, open until a merged PR names it on the `Follow-ups:` line of its description, a note for a later feature takes it over, or troy-mode drops it ([F07 design section 6.7](../design/F07-entry-skill.md#67-follow-ups-r25-tstack-146)).
 
 On issues, troy-mode's comments start with `Idea: requirement change`, `Idea: bug`, `Idea: rule`, `Idea: answered`, `Idea: later`, `Idea: in the requirements`, `Waiting for Troy: <question>`, `Reply to Troy`, or `Device test, run <n>: ready`, in the language you wrote in. The engine command `troy_flow.py issues` works out each progress issue and checklist; the labels are `idea`, `progress`, and `device-test` ([section 7.6](07-taking-part.md#76-from-your-phone)).
 

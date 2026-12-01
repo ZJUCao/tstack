@@ -12,6 +12,10 @@ F18 adds the waits by ID with how long each waited, the waits without a
 listed ID, the rulings at round 3, the premise attempts, and Troy's
 overturns (F18 design 4.2 and 8). A wait's hours end at the comment that
 ends it in status, such as the answer from Troy (tstack #145, D301).
+
+tstack #146 adds the version's follow-ups, opened, closed, dropped, taken over,
+and open, and the lines that defer work in free words outside a block; a
+review's findings stop at its block (R25, F07 design 6.7).
 """
 
 import datetime
@@ -21,11 +25,10 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import ci, github, issuedata, stops, teams, waits
+from . import ci, followups, github, issuedata, stops, teams, waits
 from . import repo as git
 from .errors import FlowError
 from .nextstep import title_task
-from .notes import is_note
 from .repo import MAIN, Repo
 from .stages import feature_stage, parse_subject, plain
 from .versions import is_patch, parse_tag, release_tag
@@ -86,7 +89,7 @@ def comment_entries(body: str) -> tuple[list[dict], list[str]]:
     review = github.REVIEW.match(first)
     if review and review.group(3) == "changes-requested":
         entries, loose = [], []
-        for line in rest:
+        for line in followups.split(rest)[0]:
             match = FINDING.match(line)
             if not match:
                 continue
@@ -231,10 +234,13 @@ def run_retro(args) -> tuple[dict, int]:
     runs = _ci_runs(repo, [merged[p["number"]] for p in prs], report["notes"]) if prs else None
     ci_attempts, ci_other = [], []
     found = {"waits": [], "rulings": [], "premise_attempts": []}
+    deferrals = []
     for pr in prs:
         timed = github.timed_comments(repo, pr["number"])
         for _, body in timed:
             heading = github.heading(body)
+            deferrals += [{"pr": pr["number"], "url": pr.get("url"), "heading": heading,
+                           "line": line} for line in followups.deferrals(body)]
             entries, unkeyed = comment_entries(body)
             for entry in entries:
                 _group(groups, entry, pr, heading)
@@ -244,6 +250,9 @@ def run_retro(args) -> tuple[dict, int]:
             _ci_evidence(repo, pr, merged[pr["number"]], runs, timed, groups,
                          (ci_attempts, ci_other), report["notes"])
     since = _commit_time(repo, previous_sha) if previous_sha else None
+    issues = issuedata.read_issues(repo)
+    follow_ups = _follow_ups(repo, issues, since, _commit_time(repo, commits[0][0]),
+                             report["notes"])
     for line in _hooks(repo, since):
         _group(groups, {"key": f"hooks.log: {line['rule']}", "kind": "hooks",
                         "text": json.dumps(line, ensure_ascii=False)}, None, "hooks.log")
@@ -253,8 +262,23 @@ def run_retro(args) -> tuple[dict, int]:
                   bugs=_bugs(repo, [s for _, s in commits]), ci_attempts=ci_attempts,
                   ci_other=ci_other, **_wait_totals(found["waits"]),
                   rulings=found["rulings"], premise_attempts=found["premise_attempts"],
-                  overturns=_overturns(repo, prs, report["notes"]))
+                  overturns=_overturns(issues, prs, report["notes"]), follow_ups=follow_ups,
+                  deferrals=deferrals)
     return report, 0
+
+
+def _follow_ups(repo: Repo, issues, since, until, notes: list[str]) -> dict | None:
+    """The version's follow-ups, or None with a note when they cannot be read (F07 6.7)."""
+    try:
+        prs = issuedata.read_prs(repo) if issues.readable else None
+    except FlowError as exc:
+        notes.append(f"The PRs could not be read ({exc}); follow-ups are not listed.")
+        return None
+    ledger = followups.read(repo, issues, prs)
+    if ledger.error:
+        notes.append(f"The follow-ups could not be read ({ledger.error}); they are not listed.")
+        return None
+    return followups.retro_part(ledger.items, since, until)
 
 
 def _hours(start: str, end: str | None) -> float | None:
@@ -269,14 +293,15 @@ def _stops(pr: dict, merged: dict, timed: list[tuple[str, str]], found: dict) ->
     """Adds one merged PR's waits, rulings, and premise attempt (F18 design 8).
 
     A wait ends where status ends it: at the next comment that is not a note
-    for a later feature, Troy's or troy-mode's, the answer from Troy included
-    (D301), else at the merge.
+    for a later feature or a follow-up record, Troy's or troy-mode's, the
+    answer from Troy included (D301), else at the merge.
     """
     attempts = []
     for index, (moment, body) in enumerate(timed):
         wait = waits.wait_of(body)
         if wait is not None:
-            end = next((when for when, later in timed[index + 1:] if not is_note(later)),
+            end = next((when for when, later in timed[index + 1:]
+                        if not github.is_aside(later)),
                        merged.get("mergedAt"))
             found["waits"].append({"wait": wait, "pr": pr["number"], "url": pr.get("url"),
                                    "heading": github.heading(body), "hours": _hours(moment, end)})
@@ -329,13 +354,12 @@ def _wait_totals(entries: list[dict]) -> dict:
     return {"waits": ordered, "unlisted": unlisted}
 
 
-def _overturns(repo: Repo, prs: list[dict], notes: list[str]) -> list[dict]:
+def _overturns(issues, prs: list[dict], notes: list[str]) -> list[dict]:
     """Troy's overturns on the progress issues of the features the range's stage PRs built."""
     features = {found[0] for found in (feature_stage(str(pr.get("title") or "")) for pr in prs)
                 if found}
     if not features:
         return []
-    issues = issuedata.read_issues(repo)
     if not issues.readable:
         notes.append(f"The issues could not be read ({issues.error or issuedata.TURNED_OFF}); "
                      "overturns are not listed.")

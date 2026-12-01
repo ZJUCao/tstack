@@ -7,6 +7,7 @@
 - Stage: {{1 to 6, or bug A or B}}. {{what is happening now}}
 - Open PRs: {{links, or None}}
 - Waiting on Troy: {{item, or Nothing}}
+- Follow-ups: {{number}} open ({{their IDs, such as #105.1}}), or not read
 - Open issues: {{issues, or None}}
 - Next action: {{next step}}
 - Last updated: {{YYYY-MM-DD HH:MM}}

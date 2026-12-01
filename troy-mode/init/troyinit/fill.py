@@ -123,6 +123,8 @@ def progress_values(date: str, has_requirements: bool) -> dict[str, str]:
         "Stage": "setup. troy-init set up troy-mode in this project.",
         "Open PRs": "None",
         "Waiting on Troy": "Nothing",
+        # R25 (tstack #146): no PR exists yet, so no follow-up is open.
+        "Follow-ups": "0 open",
         "Open issues": "None",
         "Next action": next_action,
         "Last updated": date,

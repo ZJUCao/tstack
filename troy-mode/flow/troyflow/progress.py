@@ -2,7 +2,8 @@
 
 It is local, git-ignored, and in English. Losing it loses only the notes and
 the attempts counted before their PR existed, which it carries from one
-rewrite to the next while the feature and stage stay the same.
+rewrite to the next while the feature and stage stay the same. tstack #146
+adds the Follow-ups line, a view of the follow-ups on GitHub (F07 design 6.7).
 """
 
 import time
@@ -11,12 +12,12 @@ from pathlib import Path
 
 PATH = ".troy-mode/progress.md"
 FIELDS = ("Current version", "Current feature", "Stage", "Open PRs", "Waiting on Troy",
-          "Open issues", "Next action", "Last updated")
+          "Follow-ups", "Open issues", "Next action", "Last updated")
 # The lines that say where the project stands. When one differs from the
 # state, the file is out of date and is rebuilt. What waits on Troy counts:
 # F07's comments on the open PR are part of the state (design 5.1).
 STATE_FIELDS = ("Current version", "Current feature", "Stage", "Open PRs", "Waiting on Troy",
-                "Next action")
+                "Follow-ups", "Next action")
 # With feature teams, the lines after Current version (F20 design 3.12, Prototype E).
 TEAM_FIELDS = ("Teams", "May start", "Needs a plan")
 
