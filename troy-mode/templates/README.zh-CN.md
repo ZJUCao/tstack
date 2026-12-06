@@ -1,11 +1,11 @@
 # troy-mode 模板
 
-> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.1（2026-11-05）。两者如有出入，以英文版为准。
+> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.2（2026-12-06）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
-| 版本 | 1.1 |
-| 日期 | 2026-11-05 |
+| 版本 | 1.2 |
+| 日期 | 2026-12-06 |
 | 事实来源 | 英文版 [`README.md`](README.md)。本文件是中文镜像。 |
 
 `troy-init` 把这些模板复制到项目里，由 troy-mode 的各个角色填写。本 README 是各角色工作时查阅的参考。[F01 设计](../../docs/troy-mode/design/F01-templates.zh-CN.md)记录了每个选择的理由。
@@ -102,4 +102,4 @@ PR 标题为 `[<编号> <阶段>] <概要>`；不属于任何功能或 bug 的 P
 | 规则变更 | `[rules] Add P01, no global state` | 规则表和检查配置 |
 | 重构 | `[refactor] Split storage.py`，或规则清理：`[refactor] Apply P01 to storage` | 源码 |
 
-描述分四部分：Why、What、Checks、Soft-limit reason。设计、测试计划、需求和架构 PR 在它们之前先放给 Troy 的摘要，先中文后英文（R22）。
+描述分四部分：Why、What、Checks、Soft-limit reason。bug 的测试 PR 在 Soft-limit reason 之前多一部分 Model fix：测试工程师的 `reports/model-fix.patch`，放在一个 diff 代码块里，CI 打上它后把测试再跑一遍（R27）。设计、测试计划、需求和架构 PR 在它们之前先放给 Troy 的摘要，先中文后英文（R22）。

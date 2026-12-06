@@ -74,6 +74,42 @@
       - name: Doc comments
         if: steps.code.outputs.found == 'true'
         run: doxygen .troy-mode/lang/cpp/Doxyfile
+      - name: Tests with the model fix
+        if: steps.code.outputs.found == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        # Only a bug's test PR carries a model fix, in its description (R27).
+        # troy-check writes it to a patch, which is applied, built, tested into
+        # reports/model-junit.xml, and reversed before troy-check code runs.
+        # The coverage report and the doc comments come before it, so the fix
+        # counts in neither. The checker runs from the base commit when it
+        # exists there. A patch that troy-check refuses, that does not apply,
+        # or that does not build gives no report, and troy-check code's R27
+        # fails.
+        run: |
+          bug_test='^\[B[1-9][0-9]* A/B test\] '
+          if [[ "$PR_TITLE" =~ $bug_test ]]; then
+            checks=.troy-mode/checks
+            if git cat-file -e "$BASE_SHA:$checks/troy_check.py" 2>/dev/null; then
+              mkdir -p "$RUNNER_TEMP/base"
+              git archive "$BASE_SHA" "$checks" | tar -x -C "$RUNNER_TEMP/base"
+              checks="$RUNNER_TEMP/base/$checks"
+            fi
+            printf '%s' "$PR_BODY" > "$RUNNER_TEMP/model-body.md"
+            patch="$RUNNER_TEMP/model-fix.patch"
+            if python "$checks/troy_check.py" model-fix --base "$BASE_SHA" --head "$HEAD_SHA" \
+                --body-file "$RUNNER_TEMP/model-body.md" --out "$patch" && git apply "$patch"; then
+              if cmake --build --preset coverage; then
+                ctest --preset coverage --output-junit "$PWD/reports/model-junit.xml" || true
+              fi
+              git apply -R "$patch"
+            else
+              echo "No run with the model fix: the lines above say why."
+            fi
+          fi
       - name: Run troy-check code
         if: steps.code.outputs.found == 'true'
         env:
@@ -83,7 +119,8 @@
           PR_BODY: ${{ github.event.pull_request.body }}
         # As in the troy-check job: the title and description reach the shell
         # only through environment variables, and the checker runs from the
-        # base commit when it exists there.
+        # base commit when it exists there. The run with the model fix is
+        # passed only when it wrote its report (R27).
         run: |
           checks=.troy-mode/checks
           if git cat-file -e "$BASE_SHA:$checks/troy_check.py" 2>/dev/null; then
@@ -91,8 +128,12 @@
             git archive "$BASE_SHA" "$checks" | tar -x -C "$RUNNER_TEMP/base"
             checks="$RUNNER_TEMP/base/$checks"
           fi
+          model=()
+          if [ -f reports/model-junit.xml ]; then
+            model=(--model-junit reports/model-junit.xml)
+          fi
           printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
           python "$checks/troy_check.py" code --base "$BASE_SHA" --head "$HEAD_SHA" \
             --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr-body.md" \
             --junit reports/junit.xml --coverage reports/coverage.xml \
-            --doc-warnings reports/doxygen.log
+            --doc-warnings reports/doxygen.log "${model[@]}"

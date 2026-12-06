@@ -5,6 +5,8 @@ of code and tests also check their own work with `troy-check code --worktree`
 (D60), because they cannot commit. uv gets troy-init's cache folder when
 UV_CACHE_DIR is not set (F06 design 5.4, D213, D289). When the full suite is
 slow, a role runs only its PR's tests and the main session the full suite (R26).
+In a bug's test PR, TE2, TM2, and CR1 also run the tests with the model fix, in
+a copy outside the repository, and troy-check code checks that run (R27).
 """
 
 import os
@@ -14,6 +16,7 @@ import shutil
 from pathlib import Path, PurePosixPath
 
 from troycheck.globs import matches_any
+from troycheck.titles import parse_title
 from troyinit.env import uv_cache_dir
 
 from . import repo as git
@@ -80,6 +83,15 @@ SLOW_SENTENCE = ("The last full test run took {seconds:.1f} seconds, more than 1
 _SOME = ("only this PR's tests: {which}, into reports/junit-pr.xml, and troy-check code without "
          "coverage")
 _NONE = "no test: this PR has no ID and changes no test file yet"
+# R27: in a bug's test PR these tasks run the tests with the model fix, applied in a copy
+# outside the repository that the brief calls <copy>, and troy-check code checks that run.
+MODEL_TASKS = ("TE2", "TM2", "CR1")
+_MODEL_PYTHON = "PYTHONPATH=<copy>/src {run} pytest{select} --junitxml=reports/model-junit.xml " \
+                "|| true"
+_MODEL_CPP = ("(cd <copy> && {run} cmake --preset coverage && {run} cmake --build --preset "
+              "coverage && {run} ctest --preset coverage{select} --output-junit "
+              "\"$OLDPWD/reports/model-junit.xml\") || true")
+_MODEL_REPORTS = " --model-fix reports/model-fix.patch --model-junit reports/model-junit.xml"
 # Steps whose exit code is ignored: troy-check decides which failures are
 # allowed, and a failing version test is a finding of the release test.
 _IGNORE_EXIT = ("coverage run -m pytest", "ctest ", "pytest version-tests", "pytest -k ")
@@ -237,6 +249,30 @@ def _pack(lang: str | None, selection: str | None) -> tuple[str, ...]:
     return tuple(kept)
 
 
+def model_run(task: str, lang: str | None, title: str, run: str,
+              selection: str | None) -> str | None:
+    """The line that runs the tests with a bug's model fix, or None outside bug PR A (R27).
+
+    Args:
+        task: The task ID; only TE2, TM2, and CR1 run it.
+        lang: The config's [lang] name.
+        title: The PR title: only a bug's test PR, "[B<n> A/B test] ...", has a model fix.
+        run: The `<mamba> run ...` prefix.
+        selection: R26's selection of the PR's tests, or None for the full suite.
+
+    Returns:
+        Python: the tests from the checkout with the copy's src first on
+        PYTHONPATH. C/C++: the copy built with the coverage preset, then
+        ctest. Either writes reports/model-junit.xml in the checkout.
+    """
+    parsed = parse_title(title) if title else None
+    if task not in MODEL_TASKS or parsed is None or parsed.kind != "test":
+        return None
+    python = lang == "python"
+    select = f" {'-k' if python else '-R'} {shlex.quote(selection)}" if selection else ""
+    return (_MODEL_PYTHON if python else _MODEL_CPP).format(run=run, select=select)
+
+
 def steps(task: str, config, title: str, subjects: list[str], folder_name: str,
           notes: list[str], version_tests: bool = False,
           selection: str | None = None) -> list[str]:
@@ -273,6 +309,10 @@ def steps(task: str, config, title: str, subjects: list[str], folder_name: str,
         rules += " --doc-warnings reports/doxygen.log"
     if task in WORKTREE_TASKS:
         rules += " --worktree"
+    model = model_run(task, lang, title, run, selection)
+    if model:
+        commands.append(model)
+        rules += _MODEL_REPORTS
     commands.append(f"{run} {rules}")
     if version_tests:
         commands += release_command(config, folder_name, [])

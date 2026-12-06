@@ -2,6 +2,8 @@
 
 Usage:
     python troy_check.py pr --base <ref> --title <text> [options]
+    python troy_check.py code --base <ref> --title <text> [options]
+    python troy_check.py model-fix --base <ref> --body-file <path> --out <path>
     python troy_check.py commit --message-file <path> [options]
 
 See docs/troy-mode/design/F02-checks.md in tstack for the full design.

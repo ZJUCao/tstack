@@ -1,11 +1,11 @@
 # troy-mode Python 语言包
 
-> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.2（2026-11-18）。两者如有出入，以英文版为准。
+> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.3（2026-12-06）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
-| 版本 | 1.2 |
-| 日期 | 2026-11-18 |
+| 版本 | 1.3 |
+| 日期 | 2026-12-06 |
 | 事实来源 | 英文版 [`README.md`](README.md)。本文件是中文镜像。 |
 
 Python 语言包让 troy-check 的语言相关规则在 Python 项目里运行：R04 到 R07 检查代码，R09 到 R11 检查测试结果。`troy-init`（F06）把它复制到项目里。[F03 设计](../../../docs/troy-mode/design/F03-language-packs.zh-CN.md)第 8 节记录了每个选择的理由。
@@ -51,6 +51,7 @@ uv pip install -e . --no-deps
 | 类型检查 | `mypy` |
 | 测试 | `coverage run -m pytest --junitxml=reports/junit.xml`。测试失败不会让任务停下：哪些失败是允许的，由 troy-check 判断。 |
 | 覆盖率报告 | `coverage xml -o reports/coverage.xml` |
+| 带模型修复的测试 | 只在 bug 的测试 PR `[B<n> A/B test]` 里运行（R27）：`troy_check.py model-fix` 从描述的 `## Model fix` 一节写出补丁，`git apply` 打上它，`pytest --junitxml=reports/model-junit.xml` 跑测试，再用 `git apply -R` 撤掉它。之后规则检查加上 `--model-junit reports/model-junit.xml`。 |
 | 规则检查 | `python .troy-mode/checks/troy_check.py code --base <ref> --title <标题> --junit reports/junit.xml --coverage reports/coverage.xml` |
 | 发布命令（版本测试，只在发布时运行） | `pytest version-tests --junitxml=reports/version-junit.xml`。版本测试失败不会让它停下：发布测试会报告它。 |
 
@@ -65,15 +66,16 @@ uv pip install -e . --no-deps
 
 ## 5. CI 任务
 
-这个任务检出 PR 及其完整历史，然后用 `git ls-files` 查看 PR 的最新提交里 `src/` 下有没有文件。第一个 mock PR 之前没有，所以后面的步骤全部跳过，任务通过，摘要里写着“No code yet”（F06 设计 D50）。有代码时，它用固定到某个提交的 `mamba-org/setup-micromamba` 创建环境，按锁文件安装，然后运行第 3 节的步骤。和 F02 的 troy-check 任务一样，PR 的标题和描述只通过环境变量传给 shell；基准提交里有 troy-check 时，就用基准提交里的那份运行，所以 PR 改不了评判它的代码。
+这个任务检出 PR 及其完整历史，然后用 `git ls-files` 查看 PR 的最新提交里 `src/` 下有没有文件。第一个 mock PR 之前没有，所以后面的步骤全部跳过，任务通过，摘要里写着“No code yet”（F06 设计 D50）。有代码时，它用固定到某个提交的 `mamba-org/setup-micromamba` 创建环境，按锁文件安装，然后运行第 3 节的步骤。和 F02 的 troy-check 任务一样，PR 的标题和描述只通过环境变量传给 shell；基准提交里有 troy-check 时，就用基准提交里的那份运行，所以 PR 改不了评判它的代码。在 bug 的测试 PR 里，“Tests with the model fix”这一步打上描述里的模型修复，把测试再跑一遍；它在覆盖率报告之后运行，所以模型修复不会算进覆盖率。troy-check 拒绝的补丁，或打不上的补丁，不会产生报告，troy-check code 的 R27 就让这个 PR 失败。
 
 ## 6. 示例项目
 
-[`troy-mode/samples/python`](../../samples/python) 里是 textstats，一个很小的项目，它的功能 F01 依次经过设计、测试计划、mock、测试和实现。[`build_sample.py`](../../dev/build_sample.py) 用 `troy-init` 自己的初始化和语言步骤建出它的 git 仓库。然后 tstack 的工作流 `troy-python-sample.yml` 在三个 PR 上运行第 5 节的步骤：
+[`troy-mode/samples/python`](../../samples/python) 里是 textstats，一个很小的项目，它的功能 F01 依次经过设计、测试计划、mock、测试和实现。[`build_sample.py`](../../dev/build_sample.py) 用 `troy-init` 自己的初始化和语言步骤建出它的 git 仓库。然后 tstack 的工作流 `troy-python-sample.yml` 在四个 PR 上运行第 5 节的步骤：
 
 - 设计 PR：最新提交里还没有代码，所以跳过代码步骤；
 - 测试 PR：每个新测试都必须在 mock 上失败（R09）；
-- 实现 PR：所有测试都通过，改动的代码行都被测试覆盖（R11）。
+- 实现 PR：所有测试都通过，改动的代码行都被测试覆盖（R11）；
+- bug B1 的测试 PR：它的测试在现有代码上失败，打上描述里的模型修复后通过（R27）。
 
 `troy-mode/dev/tests/test_python_pack.py` 检查示例的工作流和 `workflow-job.yml` 运行的是同样的步骤。自己构建示例：
 

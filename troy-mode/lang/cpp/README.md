@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 1.1 |
-| Date | 2026-11-07 |
+| Version | 1.2 |
+| Date | 2026-12-06 |
 | Source of truth | This English file. [`README.zh-CN.md`](README.zh-CN.md) is the Chinese mirror. |
 
 The C/C++ pack makes troy-check's language rules run in a C or C++ project: R04 to R07 on the code, and R09 to R11 on the test run. `troy-init` (F06) copies it into a project. [The F03 design](../../../docs/troy-mode/design/F03-language-packs.md), section 9, records why each choice was made.
@@ -61,6 +61,7 @@ Run them in the activated environment, or as `mamba run -n <environment> <comman
 | Tests | `ctest --preset coverage --output-junit <absolute path>/reports/junit.xml`. Failing tests do not stop the job: troy-check decides which failures are allowed. CTest reads a relative path from the build folder. |
 | Coverage report | `gcovr --root . --filter 'include/' --filter 'src/' --exclude-throw-branches --exclude-unreachable-branches --cobertura reports/coverage.xml build/coverage` |
 | Doc comments | `doxygen .troy-mode/lang/cpp/Doxyfile`, which writes `reports/doxygen.log` |
+| Tests with the model fix | Only in a bug's test PR, `[B<n> A/B test]` (R27): `troy_check.py model-fix` writes the patch from the description's `## Model fix` section, `git apply` applies it, `cmake --build --preset coverage` rebuilds, `ctest --preset coverage --output-junit <absolute path>/reports/model-junit.xml` runs the tests, and `git apply -R` reverses it. The Rules step then gets `--model-junit reports/model-junit.xml`. |
 | Rules | `python .troy-mode/checks/troy_check.py code --base <ref> --title <title> --junit reports/junit.xml --coverage reports/coverage.xml --doc-warnings reports/doxygen.log` |
 | Release command (version tests, at release only) | `cmake --preset coverage -DTROY_VERSION_TESTS=ON`, `cmake --build --preset coverage`, then `ctest --preset coverage -L version --output-junit <absolute path>/reports/version-junit.xml`. A failing version test does not stop it: the release test reports it. |
 
@@ -78,11 +79,11 @@ troy-check needs lizard in a C/C++ project, so it runs with the environment's Py
 
 ## 5. CI job
 
-The job checks out the PR with its full history and asks `git ls-files` whether the PR's head has any file under `src/`, or under `include/` other than `include/troy/`. Until the first mock PR it has none, so every later step is skipped and the job passes with "No code yet" in its summary (F06 design D50). With code, it creates the environment with `mamba-org/setup-micromamba` pinned to a commit, and installs from the lock. Then it runs the steps of section 3 on Linux. As in the troy-check job from F02, the PR's title and description reach the shell only through environment variables, and troy-check runs from the base commit when it exists there.
+The job checks out the PR with its full history and asks `git ls-files` whether the PR's head has any file under `src/`, or under `include/` other than `include/troy/`. Until the first mock PR it has none, so every later step is skipped and the job passes with "No code yet" in its summary (F06 design D50). With code, it creates the environment with `mamba-org/setup-micromamba` pinned to a commit, and installs from the lock. Then it runs the steps of section 3 on Linux. As in the troy-check job from F02, the PR's title and description reach the shell only through environment variables, and troy-check runs from the base commit when it exists there. In a bug's test PR, the step Tests with the model fix runs the tests a second time with the description's model fix applied, after the coverage report and the doc comments, so the fix never counts in coverage; a patch that troy-check refuses or that does not apply gives no report, and troy-check code's R27 fails the PR.
 
 ## 6. Sample project
 
-[`troy-mode/samples/cpp`](../../samples/cpp) holds textstats in C++, with the same F01 as the Python sample plus one case for a file that cannot be read. tstack's workflow `troy-cpp-sample.yml` builds it with [`build_sample.py`](../../dev/build_sample.py), through `troy-init`'s own setup and language step, and runs the steps of section 5 on its design PR, which has no code yet and skips the code steps, its tests PR, and its implementation PR. `troy-mode/dev/tests/test_cpp_pack.py` checks that the sample's workflow runs the same steps as `workflow-job.yml`. To build the sample yourself:
+[`troy-mode/samples/cpp`](../../samples/cpp) holds textstats in C++, with the same F01 as the Python sample plus one case for a file that cannot be read. tstack's workflow `troy-cpp-sample.yml` builds it with [`build_sample.py`](../../dev/build_sample.py), through `troy-init`'s own setup and language step, and runs the steps of section 5 on its design PR, which has no code yet and skips the code steps, its tests PR, its implementation PR, and the test PR of bug B1, whose test fails on the code and passes with the model fix in its description (R27). `troy-mode/dev/tests/test_cpp_pack.py` checks that the sample's workflow runs the same steps as `workflow-job.yml`. To build the sample yourself:
 
 ```text
 python troy-mode/dev/build_sample.py build cpp --pr impl --out <empty folder>

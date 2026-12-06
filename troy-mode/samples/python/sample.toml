@@ -35,10 +35,19 @@ folder = "stages/3-mock"
 title = "[F01 4/6 tests] Count words in a text"
 folder = "stages/4-tests"
 pr = "tests"
-expected = { R04 = "pass", R05 = "pass", R06 = "skip", R07 = "pass", R09 = "pass", R10 = "pass", R11 = "skip" }
+expected = { R04 = "pass", R05 = "pass", R06 = "skip", R07 = "pass", R09 = "pass", R10 = "pass", R11 = "skip", R27 = "skip" }
 
 [[commits]]
 title = "[F01 5/6 impl] Count words in a text"
 folder = "stages/5-impl"
 pr = "impl"
-expected = { R04 = "pass", R05 = "pass", R06 = "pass", R07 = "pass", R09 = "skip", R10 = "pass", R11 = "pass" }
+expected = { R04 = "pass", R05 = "pass", R06 = "pass", R07 = "pass", R09 = "skip", R10 = "pass", R11 = "pass", R27 = "skip" }
+
+[[commits]]
+title = "[B1 A/B test] Keep a word whole at a curly apostrophe"
+folder = "stages/6-bug-test"
+pr = "bug"
+# A bug's test PR: its description, read from body, carries the model fix, which CI applies
+# before it runs the tests a second time (R27).
+body = "bodies/bug.md"
+expected = { R04 = "pass", R05 = "pass", R06 = "skip", R07 = "pass", R09 = "pass", R10 = "pass", R11 = "skip", R27 = "pass" }

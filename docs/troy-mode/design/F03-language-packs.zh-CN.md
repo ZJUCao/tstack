@@ -1,13 +1,13 @@
 # F03 设计：语言包
 
-> 本文件是 [`F03-language-packs.md`](F03-language-packs.md) 的中文镜像，同步自英文版 1.7（2026-11-30）。两者如有出入，以英文版为准。
+> 本文件是 [`F03-language-packs.md`](F03-language-packs.md) 的中文镜像，同步自英文版 1.8（2026-12-06）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.6](../requirements.zh-CN.md#72-功能列表) 中的 F03 |
-| 版本 | 1.7 |
-| 日期 | 2026-11-30 |
-| 状态 | Troy 已于 2026-11-05 批准，含 D15 到 D24。1.1 版加入 Troy 于 2026-11-06 决定的 D25 和 D26。1.2 版记录 F06 已批准设计带来的修改（D49、D50）。1.6 版加入 D214，由 Troy 于 2026-11-18 作为 tstack issue #51 批准。1.7 版加入 R26 里测试很慢时角色运行的命令，来自 tstack #147，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 8.3 和 9.4 节）。 |
+| 版本 | 1.8 |
+| 日期 | 2026-12-06 |
+| 状态 | Troy 已于 2026-11-05 批准，含 D15 到 D24。1.1 版加入 Troy 于 2026-11-06 决定的 D25 和 D26。1.2 版记录 F06 已批准设计带来的修改（D49、D50）。1.6 版加入 D214，由 Troy 于 2026-11-18 作为 tstack issue #51 批准。1.7 版加入 R26 里测试很慢时角色运行的命令，来自 tstack #147，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 8.3 和 9.4 节）。1.8 版加入 R27 的模型修复，来自 tstack #148，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 4.3 节）。 |
 | 事实来源 | 英文版 [`F03-language-packs.md`](F03-language-packs.md)。本文件是中文镜像。 |
 
 ## 1. 范围
@@ -64,7 +64,7 @@ troy-mode/
 ## 3. 命令行接口：`troy-check code`
 
 ```text
-python .troy-mode/checks/troy_check.py code --base <ref> [--head <ref> | --worktree] --title <text> [--body-file <path>] [--junit <path>]... [--coverage <path>]... [--doc-warnings <path>] [--repo <path>] [--json]
+python .troy-mode/checks/troy_check.py code --base <ref> [--head <ref> | --worktree] --title <text> [--body-file <path>] [--junit <path>]... [--coverage <path>]... [--doc-warnings <path>] [--model-fix <path>] [--model-junit <path>] [--repo <path>] [--json]
 ```
 
 | 选项 | 含义 |
@@ -73,9 +73,11 @@ python .troy-mode/checks/troy_check.py code --base <ref> [--head <ref> | --workt
 | `--junit` | 测试运行输出的 JUnit XML 文件，可以给多个。不提供时，R09 和 R10 为 `skip`。 |
 | `--coverage` | 覆盖率工具输出的 Cobertura XML 文件，可以给多个。不提供时，R11 为 `skip`。 |
 | `--doc-warnings` | 仅用于 C/C++：Doxygen 的警告日志，供 R05 使用（第 9.3 节）。 |
+| `--model-fix` | 一个装着 bug 测试 PR 的模型修复的文件，代替描述里 `## Model fix` 的代码块（第 4.3 节）。 |
+| `--model-junit` | 打上模型修复后那次测试运行的 JUnit XML 文件。没有它，R27 让 bug 的测试 PR 失败（第 4.3 节）。 |
 | `--worktree` | 代替 `--head`，把工作区当作已提交来检查。troy-check 用工作区之外的一个临时索引构建一个 commit 对象，以 `HEAD` 为父 commit，再把它当作 `--head` 检查。新文件算在内，被忽略的文件不算。它不移动任何引用，也不改索引和工作区，只写入没有引用指向的 git 对象。角色不能提交，所以作者用这种方式检查自己的工作（F07 设计 D60）。 |
 
-报告格式和退出码同 F02 设计第 3.3 节。结果按 R04、R05、R06、R07、R09、R10、R11 的顺序给出。CI 总会传 `--junit` 和 `--coverage`，所以 CI 里出现 `skip` 说明工作流坏了，而不是规则通过了。
+报告格式和退出码同 F02 设计第 3.3 节。结果按 R04、R05、R06、R07、R09、R10、R11、R27 的顺序给出。CI 总会传 `--junit` 和 `--coverage`，所以 CI 里出现 `skip` 说明工作流坏了，而不是规则通过了。
 
 `.troy-mode/config.toml` 里的 `[lang] name` 选择适配器：`"python"` 或 `"cpp"`。和其他配置一样，它从合并基点那个 commit 读取。
 
@@ -119,6 +121,20 @@ F03 还修改 F02 的 `pr` 子命令：R01 还要检查 commit 的标题行等�
 - JUnit 里的 failure 和 error 都算失败。被跳过的测试算作没有通过，所以跳过既藏不住必须通过的测试，也冒充不了必须失败的测试。
 - 没有 JUnit 文件，或者 JUnit 文件报告了收集错误或构建错误，R10 失败。
 - mock 的函数体只负责表明"尚未实现"（Python 里是 `raise NotImplementedError`，C++ 里是 `throw troy::NotImplemented{}`）。所以新接口的每个测试在 mock 上都会失败，正如 R09 要求的那样。
+
+### 4.3 模型修复（R27）
+
+bug 的测试 PR `[B12 A/B test]` 带一个模型修复：测试工程师在仓库之外的一份拷贝里修好这个 bug，存成 `reports/model-fix.patch`，放进描述里 `## Model fix` 一节的一个 ```diff 代码块（F07 设计 11.1）。它永远不合并。它说明这个 PR 的测试在一个设计允许的修复下能通过，然后开发者才在 PR B 里写真正的修复。
+
+```text
+python .troy-mode/checks/troy_check.py model-fix --base <ref> [--head <ref>] --body-file <path> --out <path> [--repo <path>]
+```
+
+- `model-fix` 把这个代码块写到 `--out`，退出码 0。以下情况退出码 1，原因写到 stderr，`--out` 处不留文件：描述里没有这样的代码块、有不止一个、代码块没有闭合或是空的；补丁里的路径是绝对路径、含 `..` 或反斜杠、或在 `.git` 下；补丁改了 `source` 和 `dependencies` 两类以外的文件，而修复 PR 只能改这两类（F02 设计第 5 节，配置从合并基点读）。用法错误退出码 2。
+- 在 bug 的测试 PR 上，`troy-check code` 在 R11 之后检查 R27。以下情况 R27 失败：没有模型修复；模型修复是 `model-fix` 会拒绝的那种；没有给 `--model-junit` 或读不了它；打上模型修复后没有这个 bug 的测试运行；这个 bug 的某个测试，或某个必须通过的测试（第 4.2 节），打上模型修复后没有通过。在其他所有 PR 上，R27 是 `skip`。
+- `--model-fix <path>` 从文件读补丁，供作者在 PR 打开之前自查（F07 设计 6.1）。不给它时，R27 读描述里的代码块。
+- R20 跳过那个代码块的各行（F02 设计 6.7），所以补丁里含有标记花括号的一行不会让任何检查失败。
+- CI 任务里的“Tests with the model fix”这一步（第 8.5 和 9.6 节）运行 `model-fix`，用 `git apply` 打上补丁，把测试跑进 `reports/model-junit.xml`，再用 `git apply -R` 撤掉补丁。它在覆盖率报告之后运行，所以模型修复不算进其他任何规则。`model-fix` 拒绝的补丁，或打不上的补丁，不会产生报告，R27 就失败。
 
 ## 5. 覆盖率（R11）
 
@@ -252,7 +268,7 @@ lock = ["requirements*.lock"]
 
 ### 8.5 CI 任务
 
-`workflow-job.yml` 往 F02 的项目工作流里加一个任务 `troy-mode code checks`。它检出完整历史，用固定到 commit SHA 的 `mamba-org/setup-micromamba` 创建环境，按锁文件安装，然后用 PR 的基点、head、标题和描述运行第 8.3 节的各个步骤。检出之后的第一步用 `git ls-files` 查看 PR 的 head 里 `src/` 下有没有文件。第一个 mock PR 之前没有，所以后面的步骤全部跳过，任务通过，摘要里写着“No code yet”（F06 设计 D50）。
+`workflow-job.yml` 往 F02 的项目工作流里加一个任务 `troy-mode code checks`。它检出完整历史，用固定到 commit SHA 的 `mamba-org/setup-micromamba` 创建环境，按锁文件安装，然后用 PR 的基点、head、标题和描述运行第 8.3 节的各个步骤。检出之后的第一步用 `git ls-files` 查看 PR 的 head 里 `src/` 下有没有文件。第一个 mock PR 之前没有，所以后面的步骤全部跳过，任务通过，摘要里写着“No code yet”（F06 设计 D50）。在 bug 的测试 PR 里，覆盖率报告之后的“Tests with the model fix”这一步打上描述里的模型修复，把测试再跑一遍（第 4.3 节）。
 
 ## 9. C/C++ 语言包
 
@@ -322,7 +338,7 @@ CMake 文件算作依赖文件，因为添加库就是在这些文件里做的�
 
 ### 9.6 CI 任务
 
-和第 8.5 节类似，多一个配置和构建步骤。只在 Linux 上运行。它查看有没有代码时，看 `src/` 下，以及 `include/` 下除 `include/troy/` 以外的地方；`include/troy/` 里是语言包自己的头文件。
+和第 8.5 节类似，多一个配置和构建步骤。只在 Linux 上运行。它查看有没有代码时，看 `src/` 下，以及 `include/` 下除 `include/troy/` 以外的地方；`include/troy/` 里是语言包自己的头文件。它的“Tests with the model fix”这一步在文档注释检查之后运行，先重新构建再跑 ctest；构建不了的模型修复不会产生报告。
 
 ## 10. F03 怎么开发和测试
 
@@ -334,6 +350,8 @@ F03 分四个 PR 合入，每个 PR 一个 commit，都先写测试（D15）：
 4. **C/C++ 语言包。** C/C++ 适配器和第 9 节的文件，加上一个小的 C++ 示例项目，由 CI 带着它走完语言包。
 
 troy-pstack 的 CI 在 Linux 和 Windows 上跑单元测试，在 Linux 上跑示例项目。在 Troy 的电脑上，用 troy-pstack 自己的环境 `troy-pstack` 来跑（D26）。
+
+每个示例项目还有一个 bug PR `[B1 A/B test]`：它的测试在现有代码上失败，打上描述里的模型修复后通过（R27，第 4.3 节）。
 
 PR 4 合并后，F03 的状态改为"已编写"。两个示例项目都在 CI 里跑通后，改为"在示例项目上跑通"。
 
@@ -387,3 +405,4 @@ Troy 已于 2026-11-05 批准全部十项提议，其中 D20 修改过一次。2
 | 1.5 | 2026-11-08 | 来自 F09 设计第 8 节：项目规则的测试清理 PR `[P01 test-fix] ...` 对 R09 和 R10 来说是“其他任何类型”（第 4.2 节），R10 不为它找功能的测试方案。 |
 | 1.6 | 2026-11-18 | D214，来自 tstack issue #51，由 Troy 于 2026-11-18 批准：Python 语言包的 ruff 不检查 `docs/`，所以设计里的代码示例不再在 CI 里做格式检查。已有项目通过升级报告拿到它，Python 示例项目的设计在 CI 里展示这一点（第 8.2 和 12 节）。 |
 | 1.7 | 2026-11-30 | R26，来自 tstack #147 和 v0.2 之后计划的第 S2 步，由 Troy 于 2026-11-30 批准：上一次完整运行超过 100 秒时，角色的任务简报只跑这个 PR 的测试，写入 `reports/junit-pr.xml`（`pytest -k`、`ctest -R`），`troy-check code` 不带 `--coverage`；第 8.3 和 9.4 节的步骤由主会话来跑（F07 设计 6.1）。 |
+| 1.8 | 2026-12-06 | R27，来自 tstack #148 和 v0.2 之后计划的第 S6 步，由 Troy 于 2026-11-30 批准：模型修复。`troy-check model-fix` 把 bug 测试 PR 里 `## Model fix` 的代码块写成补丁，或拒绝它；`troy-check code` 新增 `--model-fix` 和 `--model-junit`，在 R11 之后检查 R27；两个语言包的 CI 任务新增“Tests with the model fix”这一步，两个样例项目各新增一个 bug PR（第 3、4.3、8.5、9.6 和 10 节）。 |

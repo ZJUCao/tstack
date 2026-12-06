@@ -9,7 +9,7 @@ mirror: "rules.zh-CN.md"
 
 # {{project-name}} rules
 
-<!-- template: troy-init fills in {{project-name}} and {{init-date}}. Rules R01 to R31 come from troy-mode, except R27 to R29, which a later version adds. This project's own rules are added below them as P01, P02, and so on, through the rule change flow (troy-mode requirements 5.8). Write None for a section, field, or table that has nothing to hold. Remove every template comment and every {{marker}} before the document merges. -->
+<!-- template: troy-init fills in {{project-name}} and {{init-date}}. Rules R01 to R31 come from troy-mode, except R28 and R29, which a later version adds. This project's own rules are added below them as P01, P02, and so on, through the rule change flow (troy-mode requirements 5.8). Write None for a section, field, or table that has nothing to hold. Remove every template comment and every {{marker}} before the document merges. -->
 
 ## 1. Rule types
 
@@ -48,6 +48,7 @@ mirror: "rules.zh-CN.md"
 | R24 | A PR merges only when its branch holds the latest `origin/main` and its checks passed on that head commit. When `main` has moved since the push, troy-mode rebases, pushes, and waits for the checks again, so two PRs that pass alone never break `main` together. | Process | troy-mode | troy-mode | {{init-date}} |
 | R25 | A review lists the work that it leaves to a later PR under `Outside this PR:`, apart from its findings: one line each, with the change, the file and line or the section, and the role that makes it. Each line is a follow-up. troy-mode keeps it open from that comment until a merged PR names it on the `Follow-ups:` line of its description, a note for a later feature takes it over, or troy-mode drops it with a reason. `status`, the progress file, and the retrospective list every open follow-up. | Process | troy-mode: the reviewers' report field and the engine that reads it | troy-mode | {{init-date}} |
 | R26 | When the last full test run took more than 100 seconds, by the time in `reports/junit.xml`, the brief of a role that runs code checks names only the PR's tests: the tests whose names start with the PR's feature or bug ID, and the test files the PR changes. The brief says that the main session runs the full suite, coverage, and `troy-check code`. A role's command that runs past two minutes moves to the background, and the role reports without its result. When no full run's time exists, the brief names the full suite. | Process | troy-mode: the engine's brief | troy-mode | {{init-date}} |
+| R27 | A bug's test PR (`[B<n> A/B test]`) carries a model fix in its description: one patch that fixes the bug as the design and the Test Manager's triage say, and changes only files that a fix PR may change. With the patch applied, every test of the bug passes, and every other test that must pass still passes. The model fix never merges: the Developer writes the fix in PR B. | Hard | CI; the Test Manager and the Code Reviewer review the patch | troy-mode | {{init-date}} |
 | R30 | When a bug's fix needs an approved architecture, ADR, interface design, or test plan to change, such as a security finding against a risk Troy accepted, the Architect plans every document and test change in one run, and one `[docs]` PR holds all the document changes, ahead of PR A. Troy decides once, on that PR, when it changes the architecture or a point Troy decided. PR A then holds the reproduction test with the changes to existing tests, and PR B the fix. | Process | troy-mode: the engine keeps the order | troy-mode | {{init-date}} |
 | R31 | When a role finds a test wrong after its feature's tests have merged, the Test Manager rules on it before the test or the code changes, at stage 5, at stage 6, or after acceptance; the Product Manager never decides it. A wrong test is fixed in the feature's test-fix PR, whose description opens with the ruling. Wrong code goes back to the Developer before the implementation merges, and to the bug flow after it has merged. | Process | troy-mode | troy-mode | {{init-date}} |
 
@@ -57,4 +58,4 @@ mirror: "rules.zh-CN.md"
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | {{init-date}} | Seeded with R01 to R31 from troy-mode, without R27 to R29. |
+| 1.0 | {{init-date}} | Seeded with R01 to R31 from troy-mode, without R28 and R29. |

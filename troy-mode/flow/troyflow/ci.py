@@ -22,8 +22,9 @@ RUN_FIELDS = ("databaseId,headBranch,headSha,status,conclusion,createdAt,updated
 # the lock" (F03). Any other failed step lies outside the author's files.
 CHECK_STEPS = frozenset({
     "Run troy-check",
-    "Lint and format", "Types", "Tests", "Coverage report", "Run troy-check code",
-    "Configure and build", "Format and lint changed files", "Doc comments",
+    "Lint and format", "Types", "Tests", "Coverage report", "Tests with the model fix",
+    "Run troy-check code", "Configure and build", "Format and lint changed files",
+    "Doc comments",
 })
 # troy-mode's own jobs: troy-check's (F02) and the language pack's (F03). A step
 # of any other job, such as one of a workflow troy-mode did not write, is not a

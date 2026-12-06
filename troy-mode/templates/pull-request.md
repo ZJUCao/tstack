@@ -15,6 +15,7 @@ template: PR title is [<ID> <stage>] <summary>, or [<kind>] <summary> for a PR t
 Each PR has exactly one commit (R01) and holds one stage's output only (R02).
 A design, test plan, requirements, or architecture PR starts with the author's summary for Troy, from .troy-mode/templates/summary-for-troy.md, before Why (R22). Other PRs start with Why.
 A PR that does follow-ups names them on the Follow-ups line of Why, such as "Follow-ups: #105.1, #99.2"; its merge closes them (R25). A PR that does none drops the line.
+A bug's test PR ([B12 A/B test]) carries its model fix under Model fix: the Test Engineer's reports/model-fix.patch in one ```diff block, refreshed each round; CI applies it and runs the tests again (R27). Other PRs drop the section.
 Remove this comment and every {{marker}} before opening the PR.
 -->
 
@@ -31,6 +32,10 @@ Follow-ups: {{the follow-ups this PR does, such as #105.1, #99.2}}
 ## Checks
 
 {{what ran and the result}}
+
+## Model fix
+
+{{a bug's test PR only: reports/model-fix.patch in one diff block}}
 
 ## Soft-limit reason
 

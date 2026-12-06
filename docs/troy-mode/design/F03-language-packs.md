@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F03 in [requirements 1.6](../requirements.md#72-feature-list) |
-| Version | 1.7 |
-| Date | 2026-11-30 |
-| Status | Approved by Troy on 2026-11-05, with D15 to D24. Version 1.1 adds D25 and D26, which Troy chose on 2026-11-06. Version 1.2 records the changes of F06's approved design (D49, D50). Version 1.6 adds D214, which Troy approved on 2026-11-18 as tstack issue #51. Version 1.7 adds R26's commands for a role on a slow suite, from tstack #147, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (sections 8.3 and 9.4). |
+| Version | 1.8 |
+| Date | 2026-12-06 |
+| Status | Approved by Troy on 2026-11-05, with D15 to D24. Version 1.1 adds D25 and D26, which Troy chose on 2026-11-06. Version 1.2 records the changes of F06's approved design (D49, D50). Version 1.6 adds D214, which Troy approved on 2026-11-18 as tstack issue #51. Version 1.7 adds R26's commands for a role on a slow suite, from tstack #147, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (sections 8.3 and 9.4). Version 1.8 adds R27's model fix, from tstack #148, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (section 4.3). |
 | Source of truth | This English file. [`F03-language-packs.zh-CN.md`](F03-language-packs.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -62,7 +62,7 @@ Each pack README lists its files, where they land in a project, and the commands
 ## 3. Command-line interface: `troy-check code`
 
 ```text
-python .troy-mode/checks/troy_check.py code --base <ref> [--head <ref> | --worktree] --title <text> [--body-file <path>] [--junit <path>]... [--coverage <path>]... [--doc-warnings <path>] [--repo <path>] [--json]
+python .troy-mode/checks/troy_check.py code --base <ref> [--head <ref> | --worktree] --title <text> [--body-file <path>] [--junit <path>]... [--coverage <path>]... [--doc-warnings <path>] [--model-fix <path>] [--model-junit <path>] [--repo <path>] [--json]
 ```
 
 | Option | Meaning |
@@ -71,9 +71,11 @@ python .troy-mode/checks/troy_check.py code --base <ref> [--head <ref> | --workt
 | `--junit` | A JUnit XML file from the test run. It may be given more than once. Without it, R09 and R10 are `skip`. |
 | `--coverage` | A Cobertura XML file from the coverage tool. It may be given more than once. Without it, R11 is `skip`. |
 | `--doc-warnings` | C/C++ only: Doxygen's warning log, used by R05 (section 9.3). |
+| `--model-fix` | A file that holds a bug's test PR's model fix, in place of the description's `## Model fix` block (section 4.3). |
+| `--model-junit` | The JUnit XML file of the test run with the model fix applied. Without it, R27 fails a bug's test PR (section 4.3). |
 | `--worktree` | Check the working tree as if it were committed, in place of `--head`. troy-check builds a commit object from a temporary index outside the working tree, with `HEAD` as its parent, and checks that commit as `--head`. New files count and ignored files do not. It moves no ref and changes neither the index nor the working tree; it writes only git objects that no ref points to. Roles cannot commit, so an author checks its own work this way (F07 design D60). |
 
-The report and exit codes are those of F02 design section 3.3. Results come in the order R04, R05, R06, R07, R09, R10, R11. CI always passes `--junit` and `--coverage`, so a `skip` there means a broken workflow, not a passed rule.
+The report and exit codes are those of F02 design section 3.3. Results come in the order R04, R05, R06, R07, R09, R10, R11, R27. CI always passes `--junit` and `--coverage`, so a `skip` there means a broken workflow, not a passed rule.
 
 `[lang] name` in `.troy-mode/config.toml` selects the adapter: `"python"` or `"cpp"`. Like the rest of the config, it is read from the merge-base commit.
 
@@ -117,6 +119,20 @@ This works because each PR has one commit (R01), and F03 makes R01 also require 
 - A JUnit failure or error counts as failing. A skipped test counts as not passing, so a skip cannot hide a must-pass test, and it cannot stand in for a must-fail test either.
 - A missing JUnit file, or one that reports a collection or build error, fails R10.
 - A mock's function bodies only signal that they are not implemented (`raise NotImplementedError` in Python, `throw troy::NotImplemented{}` in C++). So every test of a new interface fails against the mock, as R09 expects.
+
+### 4.3 The model fix (R27)
+
+A bug's test PR, `[B12 A/B test]`, carries a model fix: the Test Engineer's `reports/model-fix.patch`, a fix of the bug made in a copy outside the repository, in one ```diff block under `## Model fix` in the description (F07 design 11.1). It never merges. It shows that the PR's tests pass with a fix that the design allows, before the Developer writes the real one in PR B.
+
+```text
+python .troy-mode/checks/troy_check.py model-fix --base <ref> [--head <ref>] --body-file <path> --out <path> [--repo <path>]
+```
+
+- `model-fix` writes the block to `--out` and exits 0. It exits 1, with the reason on stderr and no file left at `--out`, when the description has no such block, more than one, or an unclosed or empty one; when a path in the patch is absolute, holds `..` or a backslash, or lies under `.git`; and when the patch changes a file outside the `source` and `dependencies` classes, the only ones a fix PR may change (F02 design section 5, with the config read from the merge base). Usage errors exit 2.
+- On a bug's test PR, `troy-check code` checks R27 after R11. R27 fails when there is no model fix, when the model fix is one that `model-fix` refuses, when `--model-junit` is missing or cannot be read, when no test of the bug ran with the model fix, or when a test of the bug, or a test that must pass (section 4.2), does not pass with it. On every other PR, R27 is `skip`.
+- `--model-fix <path>` reads the patch from a file, for an author's check before the PR is open (F07 design 6.1). Without it, R27 reads the description's block.
+- R20 skips the lines of that block (F02 design 6.7), so a patch line that holds a marker's braces fails nothing.
+- The CI job's step "Tests with the model fix" (sections 8.5 and 9.6) runs `model-fix`, applies the patch with `git apply`, runs the tests into `reports/model-junit.xml`, and reverses the patch with `git apply -R`. It runs after the coverage report, so the model fix counts in no other rule. A patch that `model-fix` refuses, or that does not apply, gives no report, and R27 fails.
 
 ## 5. Coverage (R11)
 
@@ -250,7 +266,7 @@ lock = ["requirements*.lock"]
 
 ### 8.5 CI job
 
-`workflow-job.yml` adds a job, `troy-mode code checks`, to the project workflow from F02. It checks out the full history, creates the environment with `mamba-org/setup-micromamba` pinned to a commit SHA, installs from the lock file, and runs the steps in section 8.3 with the PR's base, head, title, and description. Its first step after the checkout asks `git ls-files` whether the PR's head has any file under `src/`. Until the first mock PR it has none, so every later step is skipped and the job passes with "No code yet" in its summary (F06 design D50).
+`workflow-job.yml` adds a job, `troy-mode code checks`, to the project workflow from F02. It checks out the full history, creates the environment with `mamba-org/setup-micromamba` pinned to a commit SHA, installs from the lock file, and runs the steps in section 8.3 with the PR's base, head, title, and description. Its first step after the checkout asks `git ls-files` whether the PR's head has any file under `src/`. Until the first mock PR it has none, so every later step is skipped and the job passes with "No code yet" in its summary (F06 design D50). In a bug's test PR, the step "Tests with the model fix" follows the coverage report and runs the tests again with the description's model fix applied (section 4.3).
 
 ## 9. C/C++ pack
 
@@ -320,7 +336,7 @@ CMake files count as dependencies, because adding a library happens there. Depen
 
 ### 9.6 CI job
 
-Like section 8.5, plus a configure and build step. Linux only. Its no-code check looks under `src/`, and under `include/` other than `include/troy/`, which holds the pack's own header.
+Like section 8.5, plus a configure and build step. Linux only. Its no-code check looks under `src/`, and under `include/` other than `include/troy/`, which holds the pack's own header. Its step "Tests with the model fix" follows the doc comments and builds again before ctest runs; a model fix that does not build gives no report.
 
 ## 10. How F03 is built and tested
 
@@ -332,6 +348,8 @@ F03 lands in four PRs, each with one commit and its tests written first (D15):
 4. **C/C++ pack.** The C/C++ adapter and the files in section 9, plus a small sample C++ project that CI takes through the pack.
 
 troy-pstack's CI runs the unit tests on Linux and Windows and the sample projects on Linux. On Troy's PC, troy-pstack's own environment, `troy-pstack`, runs them (D26).
+
+Each sample also has a bug PR, `[B1 A/B test]`, whose test fails on the code and passes with the model fix in its description (R27, section 4.3).
 
 F03's status becomes "Written" when PR 4 merges. It becomes "Runs on a sample project" once both sample projects pass in CI.
 
@@ -385,3 +403,4 @@ The architecture template's section 3 guidance changes with requirements 1.6 (D1
 | 1.5 | 2026-11-08 | From F09 design section 8: a project rule's test cleanup PR, `[P01 test-fix] ...`, is "any other kind" for R09 and R10 (section 4.2), and R10 looks for no feature test plan for it. |
 | 1.6 | 2026-11-18 | D214, from tstack issue #51, approved by Troy on 2026-11-18: the Python pack's ruff leaves out `docs/`, so design code examples are no longer format-checked in CI. Existing projects take it through upgrade's report, and the Python sample's design shows it in CI (sections 8.2 and 12). |
 | 1.7 | 2026-11-30 | R26, from tstack #147 and step S2 of the plan after v0.2, approved by Troy on 2026-11-30: when the last full run took more than 100 seconds, a role's brief runs only the PR's tests into `reports/junit-pr.xml` (`pytest -k`, `ctest -R`), and `troy-check code` without `--coverage`; the main session runs the steps of sections 8.3 and 9.4 (F07 design 6.1). |
+| 1.8 | 2026-12-06 | R27, from tstack #148 and step S6 of the plan after v0.2, approved by Troy on 2026-11-30: the model fix. `troy-check model-fix` writes a bug's test PR's `## Model fix` block to a patch, or refuses it; `troy-check code` gains `--model-fix` and `--model-junit` and checks R27 after R11; both packs' CI jobs gain the step "Tests with the model fix", and both samples a bug PR (sections 3, 4.3, 8.5, 9.6, and 10). |

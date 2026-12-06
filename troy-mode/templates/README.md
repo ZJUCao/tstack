@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 1.1 |
-| Date | 2026-11-05 |
+| Version | 1.2 |
+| Date | 2026-12-06 |
 | Source of truth | This English file. [`README.zh-CN.md`](README.zh-CN.md) is the Chinese mirror. |
 
 `troy-init` copies these templates into a project, and troy-mode's roles fill them in. This README is the reference roles use while they work. [The F01 design](../../docs/troy-mode/design/F01-templates.md) records why each choice was made.
@@ -100,4 +100,4 @@ The PR title is `[<ID> <stage>] <summary>`, or `[<kind>] <summary>` for a PR tha
 | Rule change | `[rules] Add P01, no global state` | Rules table and check config |
 | Refactor | `[refactor] Split storage.py`, or a rule's cleanup: `[refactor] Apply P01 to storage` | Source |
 
-The description has four sections: Why, What, Checks, and Soft-limit reason. A design, test plan, requirements, or architecture PR opens with the summary for Troy before them, in Chinese and then English (R22).
+The description has four sections: Why, What, Checks, and Soft-limit reason. A bug's test PR adds a fifth, Model fix, before Soft-limit reason: the Test Engineer's `reports/model-fix.patch` in one diff block, which CI applies before it runs the tests again (R27). A design, test plan, requirements, or architecture PR opens with the summary for Troy before them, in Chinese and then English (R22).

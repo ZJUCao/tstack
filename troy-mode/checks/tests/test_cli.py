@@ -140,6 +140,38 @@ class ExitCodeTwoTests(CheckTestCase):
         self.assert_exit(out, 2)
 
 
+class ModelFixParserTests(CheckTestCase):
+    """The parser knows ``model-fix`` and ``code``'s two new options (step S6 contracts 2 and 3;
+    tstack #148). Written before the code; on ``origin/main`` (``b498ad4``) each test fails,
+    because neither the subcommand nor the options exist."""
+
+    def help_of(self, *args):
+        """Runs ``troy_check.py <args> --help`` and returns the outcome."""
+        with tempfile.TemporaryDirectory(prefix="troycheck-help-") as folder:
+            return run_checker([*args, "--help"], Path(folder))
+
+    def test_top_level_help_lists_model_fix(self):
+        """``--help`` lists the subcommands pr, code, commit, and model-fix."""
+        out = self.help_of()
+        self.assert_exit(out, 0)
+        for command in ("pr", "code", "commit", "model-fix"):
+            self.assertIn(command, out.stdout)
+
+    def test_model_fix_takes_its_options(self):
+        """``model-fix --help`` names --base, --head, --body-file, --out, and --repo."""
+        out = self.help_of("model-fix")
+        self.assert_exit(out, 0)
+        for option in ("--base", "--head", "--body-file", "--out", "--repo"):
+            self.assertIn(option, out.stdout)
+
+    def test_code_takes_model_fix_and_model_junit(self):
+        """``code --help`` names --model-fix and --model-junit beside --junit."""
+        out = self.help_of("code")
+        self.assert_exit(out, 0)
+        for option in ("--junit", "--model-fix", "--model-junit"):
+            self.assertIn(option, out.stdout)
+
+
 INVALID_CONFIGS = {
     "unknown key in identity": '[identity]\ncommit_email = "a@b.test"\nnmae = "x"\n',
     "unknown key in limits": "[limits]\nsource_lnes = 5\n",

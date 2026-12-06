@@ -93,6 +93,10 @@ PY_FULL_TEST = ("coverage", "run", "-m", "pytest", "--junitxml=reports/junit.xml
 PY_COVERAGE = ("coverage", "xml", "-o", "reports/coverage.xml")
 CPP_FULL_TEST = ("ctest", "--preset", "coverage", "--output-junit", "$PWD/reports/junit.xml",
                  "||", "true")
+# Step S6 contract 8 (tstack #148, R27): a bug's PR A runs its tests with the model fix too,
+# into reports/model-junit.xml; above the limit that run takes the PR's selection.
+MODEL_JUNIT = "--junitxml=reports/model-junit.xml"
+PY_MODEL_TEST = ("pytest", MODEL_JUNIT, "||", "true")
 REPORT_KEYS = ("checks", "prompt", "notes", "main_checks")
 SKILL = PLUGIN_ROOT / "skills/troy-mode/SKILL.md"
 TEMPLATES = PLUGIN_ROOT / "troy-mode/templates"
@@ -487,7 +491,8 @@ def role_shapes(full_checks: Sequence[str], lang: str, selection: Optional[str])
 
     The pack's steps stay, in order, except the test and coverage steps, which become
     one run of the PR's tests (none without a selection); troy-check reads
-    ``reports/junit-pr.xml`` without ``--coverage``.
+    ``reports/junit-pr.xml`` without ``--coverage``. In a bug's PR A, the run with the model
+    fix takes the same selection, and stays the full run without one (step S6 contract 8).
 
     Args:
         full_checks: The brief's checks at the limit.
@@ -505,6 +510,9 @@ def role_shapes(full_checks: Sequence[str], lang: str, selection: Optional[str])
                 found.append((prefix, program, target, pr_test(lang, selection)))
         elif words == PY_COVERAGE or words[:1] == ("gcovr",):
             continue
+        elif words == PY_MODEL_TEST and selection is not None:
+            found.append((prefix, program, target,
+                          ("pytest", "-k", selection, MODEL_JUNIT, "||", "true")))
         elif TROY_CHECK in words:
             found.append(normal((prefix, program, target, role_troy_check(words, selection))))
         else:

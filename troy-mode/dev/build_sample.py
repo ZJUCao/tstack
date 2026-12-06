@@ -11,7 +11,9 @@ without the environment, on top of the sample's base folder. It does not
 turn the git hooks on. Then it makes one commit per stage up to the PR's
 commit, which goes on a branch named pr. It prints BASE_SHA, HEAD_SHA,
 PR_TITLE, and PR_BODY, the values a pull_request event gives the pack's CI
-job, and writes them to the file named by GITHUB_ENV when that is set.
+job, and writes them to the file named by GITHUB_ENV when that is set. PR_BODY
+is a fixed description, or the file that the PR's commit names with body: a
+bug's test PR carries its model fix there (R27).
 
 verify compares a troy-check --json report with the results the sample
 expects for that PR. With --no-code, it checks instead that the sample
@@ -191,8 +193,22 @@ def build(lang: str, pr: str, out: Path) -> dict[str, str]:
         "BASE_SHA": git(out, "rev-parse", "main"),
         "HEAD_SHA": git(out, "rev-parse", "HEAD"),
         "PR_TITLE": sample["commits"][last]["title"],
-        "PR_BODY": PR_BODY,
+        "PR_BODY": pr_body(folder, sample["commits"][last]),
     }
+
+
+def pr_body(folder: Path, commit: dict) -> str:
+    """The PR's description: the commit's body file with LF line ends, or the fixed one.
+
+    Raises:
+        SampleError: The body file cannot be read.
+    """
+    if "body" not in commit:
+        return PR_BODY
+    try:
+        return (folder / commit["body"]).read_bytes().decode("utf-8").replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SampleError(f"cannot read the PR body {commit['body']}: {exc}") from exc
 
 
 def write_env(values: dict[str, str], path: Path) -> None:
