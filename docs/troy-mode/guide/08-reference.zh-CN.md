@@ -148,7 +148,7 @@ troy-mode 把每次审查、每次失败的尝试、每次升级上报，以及�
 | **角色报告之后，它的一条命令还在运行。** `check-run` 或 `snapshot` 因 `running` 问题停下，并点名一个代理。 | 通常什么都不用做。一条命令超过 shell 工具的时间上限后会转到后台，角色自己停不掉它。从插件 0.10.0 起，troy-mode 的 hook 会记录这样的命令，troy-mode 在检查这次运行或开始下一次运行之前，用 `TaskStop` 结束点名的代理（[F05 设计第 6.1 节](../design/F05-hooks.zh-CN.md#61-角色留在后台运行的工作d231d232)）。在那之前，试点中这样的一条命令晚了 11.5 小时才写下它的旧改动，那时另一个角色正在运行（[issue #49](https://github.com/ZJUCao/troy-pstack/issues/49)）。如果权限拒绝了 `TaskStop`，troy-mode 会点名这个代理并等待：你自己停掉它，然后输入 `continue`。 |
 | **CI 检查在产出方的文件之外失败了**，比如运行器上的下载错误，或者检出步骤里的 “Repository not found”。 | troy-mode 停下来告诉你；它自己不重新运行 CI。运行器上的下载错误通常在第二次运行时就能通过：你可以自己重新运行失败的任务，比如用 `gh run rerun <run ID> --failed`，然后输入“继续”。试点中，“Repository not found” 来自 GitHub 那边，下一次推送时就消失了。 |
 
-## 8.7 规则 R01 到 R24 以及 R26
+## 8.7 规则 R01 到 R26
 
 完整的规则文字在[规则模板](../../../troy-mode/templates/rules.zh-CN.md)里，每个项目都把它复制成 `docs/rules.md`；也在[需求文档第 6 节](../requirements.zh-CN.md#6-规则)里。硬规则不满足就不能合并，软规则要在 PR 描述里写明原因，审查由某个角色检查，流程由 troy-mode 自己遵守。
 
@@ -178,4 +178,5 @@ troy-mode 把每次审查、每次失败的尝试、每次升级上报，以及�
 | R22 | 设计、测试计划、需求和架构 PR 以给你的中英文摘要开头 | 硬 |
 | R23 | Python 永远不从标准输入读取程序：不用 `python -`、`python -i`，也不运行没有脚本的 Python | 硬 |
 | R24 | 只有分支包含最新的 `main`、并且检查在那里通过时，PR 才合并；`main` 变了，troy-mode 会 rebase 并再等一次检查 | 流程 |
+| R25 | 审查把留给以后 PR 的工作列在 `Outside this PR:` 下，每项一行；troy-mode 把每一项记为后续事项，直到某个已合并的 PR 点名它、一条备注接手它，或者 troy-mode 写明理由放弃它 | 流程 |
 | R26 | 上一次完整测试运行超过 100 秒时，角色只跑这个 PR 的测试，完整测试、覆盖率和 `troy-check code` 由 troy-mode 来跑 | 流程 |

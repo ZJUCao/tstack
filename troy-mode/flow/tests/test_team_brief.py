@@ -358,8 +358,16 @@ def with_team(line: str, path: str) -> str:
     return line[:at] + " " + sentence(path) + line[at:]
 
 
+def is_card(line: str) -> bool:
+    """Whether a Read first line names a card, whose path is already absolute in the plugin."""
+    return os.path.isabs(line[2:].partition(" ")[0])
+
+
 def absolute_line(line: str, wt: str) -> str:
-    """A Read first line with its path made absolute in the worktree, the rest kept."""
+    """A Read first line with its path made absolute in the worktree, the rest kept. A card's
+    line, such as TE1's and TM2's since F17 step 3, keeps the plugin's path (F17 design 12.5)."""
+    if is_card(line):
+        return line
     path, space, rest = line[2:].partition(" ")
     return f"- {wt}{SEP}{path.replace('/', SEP)}{space}{rest}"
 
@@ -508,7 +516,8 @@ class ReadFirstTests(TeamBriefCase):
                 self.assertTrue(old_lines, old["prompt"])
                 self.assertEqual(new_lines, [absolute_line(line, fx.wt) for line in old_lines])
                 for line in new_lines:
-                    self.assertTrue(line.startswith(f"- {fx.wt}{SEP}"), line)
+                    if not is_card(line):
+                        self.assertTrue(line.startswith(f"- {fx.wt}{SEP}"), line)
 
     def test_annotation_after_the_path_is_kept(self):
         """The requirements keep ``(the F08 row in section 4)`` or the version's text.

@@ -50,12 +50,27 @@ design 12.2 (PR 2) caught here:
 
 - "The card given to AR8 or AR5": ``ArchitectCardTests.test_only_ar2_names_the_card`` and
   ``EmptyTableBriefTests.test_briefs_equal_an_empty_table``.
-- "the line missing": ``ArchitectCardTests.test_table_is_the_contracts_one_row`` and
+- "the line missing": ``ArchitectCardTests.test_ar2s_row_is_the_contracts`` (named
+  ``test_table_is_the_contracts_one_row`` before step S4) and
   ``test_sentence_ends_the_task_field_once``; both also fail on a row that keeps H2's sentence
   without H3's.
 
 On step 1's code (``5b92ff4``, ``ROWS`` empty) every test of ``ArchitectCardTests`` fails
 because AR2 has no row.
+
+Step S4 (the step S4 contract, sections 1 and 5), changed before its code. This repository's
+table gains rows for TE1, TE3, TE4, and TM2 (``test_behavior_card`` checks them), so a brief of
+its engine is no longer the brief without rows for those tasks. ``CardBriefTests`` therefore
+compares the copy holding ``TEST_ROWS`` with ``empty_copy()``, a copy of this repository's
+engine whose table is empty, instead of with this repository's engine, as step 2 moved its
+comparison from AR2 to AR5: each brief with rows is still compared with the same brief without
+them, and TE3, which ``TEST_ROWS`` gives no row, stays among the unchanged briefs.
+``ArchitectCardTests.test_ar2s_row_is_the_contracts`` replaces
+``test_table_is_the_contracts_one_row``: it checks that AR2's row is the table's first and
+AR2's only one, word for word, and leaves the four new rows to ``test_behavior_card``. On
+``origin/main`` (``f5ffcb8``) both changed classes pass, as they keep their intent; with step
+S4's ``rule_helpers``, ``EmptyTableBriefTests`` errors there, since ``rules_project()`` asks the
+rules template for R01 to R26.
 """
 
 import ast
@@ -118,7 +133,9 @@ CARD_BRIEFS = {
     "TM1": ("briefs", "TM1", "F03", None, False),
     "AR5": ("briefs", "AR5", "F01", None, False),
 }
-# Tasks without a row in TEST_ROWS or in this repository's table (AR2 has one since step 2).
+# Tasks without a row in TEST_ROWS. CardBriefTests compares the copy with an empty table, so
+# the rows of this repository's table (AR2's since step 2; TE1, TE3, TE4, and TM2 since S4) do
+# not count.
 NO_ROWS = ("DV2", "DV2 premise", "TE3", "TM1", "AR5")
 # Every author and reviewer brief of the premise tests, and two with --premise, for the
 # comparison with an empty table.
@@ -396,17 +413,26 @@ class CardsModuleTests(CardsCase):
 
 class CardBriefTests(FlowCase):
     """Briefs of a plugin copy whose table holds TEST_ROWS, against the same briefs without them
-    (contract 2)."""
+    (contract 2).
+
+    Since step S4 the briefs without rows come from ``empty_copy()``, a copy of this
+    repository's engine whose table is empty, not from this repository's engine, whose table
+    now gives TE1, TE3, TE4, and TM2 a card (step S4 contract 5). Both copies' reports are read
+    with this repository's paths (``as_real``), so a card or the premise card is named by its
+    path in this repository.
+    """
 
     @classmethod
     def setUpClass(cls):
-        """Builds the copy, sets its rows, and runs each brief with the copy and with this
-        repository's engine, side by side; a team brief of TE1 too."""
+        """Builds both copies, sets the first one's rows, and runs each brief with the two
+        copies, side by side; a team brief of TE1 too."""
         brief_project()
         cls.root = plugin_copy()
+        cls.empty = empty_copy()
         cls.missing = set_rows(cls.root, TEST_ROWS)
-        real = real_runs(CARD_BRIEFS.values())
-        cls.real = {name: real[spec] for name, spec in CARD_BRIEFS.items()}
+        base = cls.empty / ENGINE
+        cls.base = dict(zip(CARD_BRIEFS, parallel(lambda s: run_spec(base, s),
+                                                  list(CARD_BRIEFS.values()))))
         cls.copy, cls.team = {}, {}
         if cls.missing is not None:
             return
@@ -416,9 +442,8 @@ class CardBriefTests(FlowCase):
         project = Project(brief_steps())
         tree = add_team(project, "F05")
         spec = ("briefs", "TE1", "F05", None, False)
-        cls.team = dict(zip(("copy", "real"), parallel(
-            lambda e: run_with(e, brief_args(spec, tree), project.tmp),
-            [engine, PLUGIN_ROOT / ENGINE])))
+        cls.team = dict(zip(("copy", "base"), parallel(
+            lambda e: run_with(e, brief_args(spec, tree), project.tmp), [engine, base])))
 
     def need_rows(self) -> None:
         """Fails the test when the copy's table could not be set."""
@@ -426,25 +451,26 @@ class CardBriefTests(FlowCase):
             self.fail(self.missing)
 
     def reports(self, name: str, code: int = 0) -> tuple:
-        """The copy's and this repository's reports of one brief, both checked."""
+        """The copy's and the empty table's reports of one brief, both checked, with this
+        repository's paths."""
         self.need_rows()
-        return (self.report_of(self.copy[name], code, "brief"),
-                self.report_of(self.real[name], 0, "brief"))
+        return (as_real(self.report_of(self.copy[name], code, "brief"), self.root),
+                as_real(self.report_of(self.base[name], 0, "brief"), self.empty))
 
     def card(self, rel: str) -> str:
-        """A card's absolute POSIX path in the copy."""
-        return (self.root / rel).as_posix()
+        """A card's absolute POSIX path, as the reports name it."""
+        return posix(PLUGIN_ROOT / rel)
 
     def test_cards_follow_the_briefs_own_entries(self):
         """TE1, CR1, DV1, TM2: the brief's own Read first, then each card's absolute POSIX path,
         in the report and in the prompt."""
         for name in ("TE1", "CR1", "DV1", "TM2"):
             with self.subTest(task=name):
-                copy, real = self.reports(name)
+                copy, base = self.reports(name)
                 cards = [self.card(path) for path, _ in rows_of(name)]
-                self.assertEqual(copy["read_first"], real["read_first"] + cards)
+                self.assertEqual(copy["read_first"], base["read_first"] + cards)
                 self.assertEqual(read_first_items(copy["prompt"]),
-                                 read_first_items(real["prompt"]) + cards)
+                                 read_first_items(base["prompt"]) + cards)
                 for path in cards:
                     self.assertNotIn("\\", path)
                     self.assertTrue(os.path.isabs(path), path)
@@ -452,34 +478,34 @@ class CardBriefTests(FlowCase):
     def test_cards_come_before_the_premise_card(self):
         """TE1 with ``--premise``: the cards after the brief's own entries, the premise card
         still last."""
-        copy, real = self.reports("TE1 premise")
+        copy, base = self.reports("TE1 premise")
         cards = [self.card(path) for path, _ in rows_of("TE1")]
         premise = self.card(PREMISE_CARD)
-        self.assertTrue(same_path(real["read_first"][-1], PLUGIN_ROOT / PREMISE_CARD),
-                        real["read_first"])
-        self.assertEqual(copy["read_first"], real["read_first"][:-1] + cards + [premise])
+        self.assertTrue(same_path(base["read_first"][-1], PLUGIN_ROOT / PREMISE_CARD),
+                        base["read_first"])
+        self.assertEqual(copy["read_first"], base["read_first"][:-1] + cards + [premise])
         self.assertEqual(read_first_items(copy["prompt"]),
-                         read_first_items(real["prompt"])[:-1] + cards + [premise])
+                         read_first_items(base["prompt"])[:-1] + cards + [premise])
 
     def test_sentences_follow_todays_text(self):
         """TE1, CR1 (after its risks and the platform skip), DV1 (after the mock notes), and
         TM2: the Task field is today's, then `` Apply `<name>`: <line>`` for each row, once."""
         for name in ("TE1", "CR1", "DV1", "TM2"):
             with self.subTest(task=name):
-                copy, real = self.reports(name)
+                copy, base = self.reports(name)
                 added = "".join(" " + apply(path, line) for path, line in rows_of(name))
-                self.assertEqual(task_field(copy["prompt"]), task_field(real["prompt"]) + added)
+                self.assertEqual(task_field(copy["prompt"]), task_field(base["prompt"]) + added)
                 for path, line in rows_of(name):
                     self.assertEqual(copy["prompt"].count(apply(path, line)), 1)
 
     def test_sentences_come_before_the_premise_text(self):
         """TE1 with ``--premise``: today's Task text, the two sentences, then the premise text,
         which stays last."""
-        copy, real = self.reports("TE1 premise")
+        copy, base = self.reports("TE1 premise")
         _, plain = self.reports("TE1")
         text = engine_module("premise").TEXT
         added = "".join(" " + apply(path, line) for path, line in rows_of("TE1"))
-        self.assertEqual(task_field(real["prompt"]), task_field(plain["prompt"]) + " " + text)
+        self.assertEqual(task_field(base["prompt"]), task_field(plain["prompt"]) + " " + text)
         self.assertEqual(task_field(copy["prompt"]),
                          task_field(plain["prompt"]) + added + " " + text)
 
@@ -498,12 +524,12 @@ class CardBriefTests(FlowCase):
             self.assertEqual(field.count(sentence), 1)
 
     def test_other_tasks_are_unchanged(self):
-        """DV2 (with and without ``--premise``), TE3, TM1, and AR5 have no row: the copy's
-        report, its prompt included, equals this repository's."""
+        """DV2 (with and without ``--premise``), TE3, TM1, and AR5 have no row in TEST_ROWS:
+        the copy's report, its prompt included, equals the empty table's."""
         for name in NO_ROWS:
             with self.subTest(brief=name):
-                copy, real = self.reports(name)
-                self.assertEqual(as_real(copy, self.root), real)
+                copy, base = self.reports(name)
+                self.assertEqual(copy, base)
 
     def test_a_missing_card_is_refused(self):
         """IF1's second card is not in the copy: exit 1, ``ok`` false, and one problem that
@@ -517,19 +543,19 @@ class CardBriefTests(FlowCase):
         self.assertTrue(problem.startswith("card: "), problem)
         self.assertIn(MISSING, problem)
         self.assertNotIn(ALPHA, problem)
-        self.report_of(self.real["IF1"], 0, "brief")
+        self.report_of(self.base["IF1"], 0, "brief")
 
     def test_team_brief_keeps_the_plugin_path(self):
         """In F05's team worktree, TE1's Read first is the team's own entries, then the cards at
         the plugin's absolute POSIX paths, not rewritten into the worktree."""
         self.need_rows()
-        copy = self.report_of(self.team["copy"], 0, "brief")
-        real = self.report_of(self.team["real"], 0, "brief")
-        self.assertIn("team", real)
+        copy = as_real(self.report_of(self.team["copy"], 0, "brief"), self.root)
+        base = as_real(self.report_of(self.team["base"], 0, "brief"), self.empty)
+        self.assertIn("team", base)
         cards = [self.card(path) for path, _ in rows_of("TE1")]
-        self.assertEqual(copy["read_first"], real["read_first"] + cards)
+        self.assertEqual(copy["read_first"], base["read_first"] + cards)
         self.assertEqual(read_first_items(copy["prompt"]),
-                         read_first_items(real["prompt"]) + cards)
+                         read_first_items(base["prompt"]) + cards)
 
 
 # ------------------------------------------------------------------ the real table
@@ -651,9 +677,9 @@ def with_card(prompt: str, card: str, sentence: str) -> str:
 
 
 class ArchitectCardTests(CardsCase):
-    """This repository's table as the step 2 contract fixes it: one row, which gives AR2
-    ``principle-prove-it-works`` with H2's and H3's sentences as its line (design 7.2 H2,
-    12.2 PR 2; step 2 contract 2, 2a, 3).
+    """AR2's row as the step 2 contract fixes it, which gives AR2 ``principle-prove-it-works``
+    with H2's and H3's sentences as its line (design 7.2 H2, 12.2 PR 2; step 2 contract 2, 2a,
+    3). Since step S4 the table holds four more rows after it (step S4 contract 1).
 
     AR2, AR5, and AR8 are briefed on ``brief_project()`` by this repository's engine and by a
     copy of it whose table is empty, so each brief is compared with the one it had before.
@@ -686,11 +712,18 @@ class ArchitectCardTests(CardsCase):
         """The empty-table copy's report of one brief, checked, with this repository's paths."""
         return as_real(self.report_of(self.old[name], 0, "brief"), self.empty)
 
-    def test_table_is_the_contracts_one_row(self):
-        """ROWS is exactly one Row: AR2, ``skills/principle-prove-it-works/SKILL.md``, and the
-        contract's whole line, both sentences, word for word."""
+    def test_ar2s_row_is_the_contracts(self):
+        """ROWS starts with one Row for AR2: ``skills/principle-prove-it-works/SKILL.md`` and the
+        contract's whole line, both sentences, word for word, and AR2 has no other row.
+
+        Until step S4 this test pinned ROWS to that one row. The step S4 contract (section 1)
+        adds rows for TE1, TE3, TE4, and TM2 after it, which ``test_behavior_card.TableTests``
+        pins, so this test keeps its intent for AR2's row alone.
+        """
         cards = self.cards()
-        self.assertEqual(cards.ROWS, (cards.Row(task="AR2", path=PROVE, line=PROVE_LINE),))
+        row = cards.Row(task="AR2", path=PROVE, line=PROVE_LINE)
+        self.assertEqual(cards.ROWS[:1], (row,))
+        self.assertEqual(cards.rows_for("AR2"), [row])
 
     def test_the_rows_card_is_in_the_plugin(self):
         """AR2's one row names a ``SKILL.md`` that tstack ships, so AR2 has no ``card:``

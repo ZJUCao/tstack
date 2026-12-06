@@ -31,7 +31,7 @@ from flow_helpers import (
 from stops_helpers import (
     BUG_A, BUG_TEST_FIX, DOCS_UPDATE, FIX_FINDINGS, FIXED_FINDINGS, MERGE_FINDINGS,
     NOT_FIXED_FINDINGS, REFACTOR, TEST_FIX, attempt, brief_project, escalation, finding,
-    in_order, rules_project, ruling, task_field, three_rounds,
+    in_order, rules_project, ruling, task_field, three_rounds, without_follow_ups,
 )
 from teams2_helpers import SIX, TeamFakes, TeamsCase, add_team
 
@@ -339,11 +339,11 @@ class Ar8BriefTests(FlowCase):
 
     def test_task_sentence(self):
         """The Task field starts ``AR8, rule on each open finding of round 3`` and ends
-        ``Change no file.``"""
+        ``Change no file.``, then R25's sentence, which test_review_followups checks."""
         for name in AR8_ALLOWED:
             with self.subTest(case=name):
                 report = self.report_of(self.outs[("AR8", name)], 0, "brief")
-                task = task_field(report["prompt"])
+                task = without_follow_ups(task_field(report["prompt"]))
                 self.assertTrue(task.startswith("AR8, rule on each open finding of round 3"), task)
                 self.assertTrue(task.endswith("Change no file."), task)
 

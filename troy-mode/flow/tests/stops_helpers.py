@@ -226,6 +226,20 @@ RULE_TEST_FIX = "[P01 test-fix] Apply P01 to tests"
 
 # ------------------------------------------------------------------ prompts
 
+# R25's sentence, which every review's Task (AR2, AR8, CR1, CR2, TM2) holds since step S4 of
+# the plan after v0.2, after the engine's other sentences and before a card's (tstack #146).
+# test_review_followups checks where it goes; tests of the sentences before it leave it off.
+FOLLOW_UPS = ("List the work that you leave to a later PR under `Outside this PR:` after your "
+              "findings, one line each with the change, the file and line or the section, and "
+              "the role that makes it; never as a finding. For each follow-up that Input names "
+              "as done by this PR, check that it is done; one that is not is a blocking finding.")
+
+
+def without_follow_ups(text: str) -> str:
+    """A Task line or field with R25's closing sentence left off, when it ends with it."""
+    return text.removesuffix(" " + FOLLOW_UPS)
+
+
 def task_field(prompt: str) -> str:
     """A brief prompt's Task field: the text after ``Task: `` up to the ``Item:`` line."""
     if not prompt.startswith("Task: ") or "\nItem: " not in prompt:

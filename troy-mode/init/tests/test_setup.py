@@ -219,12 +219,14 @@ class SetupWithHooksTest(InitCase):
                          if line.startswith("# ")) for path in RULES]
         self.assertEqual(headings, [f"# {PROJECT} rules", f"# {PROJECT} 规则"])
 
-    def test_setup_rules_rows_are_r01_to_r24_and_r26_since_the_setup_date(self):
-        """Both tables hold R01 to R24 and R26 (R26 from tstack #147), each with the setup date."""
+    def test_setup_rules_rows_are_r01_to_r26_since_the_setup_date(self):
+        """Both tables hold R01 to R26 (R26 from tstack #147, R25 from tstack #146), each with the
+        setup date. Until step S4 the tables held R01 to R24 and R26; step S4 adds R25 to the
+        templates (step S4 contract 4)."""
         for path in RULES:
             with self.subTest(path=path):
                 rows = rule_rows(self.project.read(path))
-                self.assertEqual([row[2:5] for row in rows], [f"R{n:02d}" for n in range(1, 25)] + ["R26"])
+                self.assertEqual([row[2:5] for row in rows], [f"R{n:02d}" for n in range(1, 27)])
                 self.assertEqual({row_since(row) for row in rows}, {DATE})
 
     def test_setup_creates_gitignore_with_the_progress_line(self):

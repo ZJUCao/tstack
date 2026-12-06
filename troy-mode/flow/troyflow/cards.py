@@ -27,6 +27,15 @@ class Row:
     line: str
 
 
+# The test-behavior card for the Test Engineer's tests and the Test Manager's test review
+# (F17 design 6.1, D164). TE4's line is TE1's.
+BEHAVIOR = "skills/principle-test-behavior-not-implementation/SKILL.md"
+_WRITTEN_TESTS = (
+    "to each test you write, with its plan case's expected result as the contract. In"
+    " troy-mode, the design's and the prototypes' texts are the contract: check your case's"
+    " own texts exactly, and nothing that another feature adds or owns."
+)
+
 ROWS: tuple[Row, ...] = (
     Row(
         task="AR2",
@@ -38,6 +47,28 @@ ROWS: tuple[Row, ...] = (
             " Run them on the working tree as it is, with no git command that changes"
             " anything, in the project or in a copy of it; a check that needs a commit,"
             " such as troy-check's `pr`, runs in CI on the PR."
+        ),
+    ),
+    Row(task="TE1", path=BEHAVIOR, line=_WRITTEN_TESTS),
+    Row(
+        task="TE3",
+        path=BEHAVIOR,
+        line=(
+            "to each test the ruling changes, with its plan case's expected result as the"
+            " contract. In troy-mode, the design's and the prototypes' texts are the"
+            " contract: check your case's own texts exactly, and nothing that another"
+            " feature adds or owns."
+        ),
+    ),
+    Row(task="TE4", path=BEHAVIOR, line=_WRITTEN_TESTS),
+    Row(
+        task="TM2",
+        path=BEHAVIOR,
+        line=(
+            "to each test of the diff: a test that still passes when its case's expected"
+            " result breaks, or that checks a text, a line, or an order its case does not"
+            " expect, is a finding. In troy-mode, the design's and the prototypes' texts"
+            " are the contract."
         ),
     ),
 )
@@ -59,8 +90,13 @@ def absolute(row: Row) -> str:
 
 
 def sentence(row: Row) -> str:
-    """The text the Task field gains for one card."""
-    return f"Apply `{name(row)}`: {row.line}"
+    """The text the Task field gains for one card.
+
+    A line that starts with "to" names what the card applies to and follows the card's name
+    with no colon, so the sentence reads as F17 design 6.1 writes it.
+    """
+    joint = " " if row.line.startswith("to ") else ": "
+    return f"Apply `{name(row)}`{joint}{row.line}"
 
 
 def problems(task: str, rows: tuple[Row, ...] | None = None) -> list[str]:

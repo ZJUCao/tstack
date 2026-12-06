@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F17 in [requirements 1.65](../requirements.md#72-feature-list) |
-| Version | 1.3 |
-| Date | 2026-11-30 |
-| Status | Approved by Troy on 2026-11-26 ("全按推荐"), with D161 to D170, every recommended answer, and the requirement text proposals P1 to P5 of section 11 as written. Requirements 1.67 records the decisions with P1 and P2; P3, P4, and P5 land with the PRs that section 11 names. The build's costs, about $213 to $251 for the first rounds and up to about $446, still wait for Troy's own yes, step by step (section 12.4). Troy approved steps 1 and 2 on 2026-11-26 ("同意前两步"), at about $257; version 1.1 records what step 1's build chose and its checks (section 12.5). Version 1.2 adds H3 to section 7.2, a third attempt that Troy approved on 2026-11-27 ("先试 H3"), and records in section 12.6 what step 2 chose, its tests, planted bugs, and hillclimb. Version 1.3 points section 12.4 at [the plan after recipe-menu v0.2.0](plan-after-v0.2.md), which Troy approved on 2026-11-30 with the costs of step 3, step 4, and the `interrogate` replay. |
+| Version | 1.4 |
+| Date | 2026-12-05 |
+| Status | Approved by Troy on 2026-11-26 ("全按推荐"), with D161 to D170, every recommended answer, and the requirement text proposals P1 to P5 of section 11 as written. Requirements 1.67 records the decisions with P1 and P2; P3, P4, and P5 land with the PRs that section 11 names. The build's costs, about $213 to $251 for the first rounds and up to about $446, still wait for Troy's own yes, step by step (section 12.4). Troy approved steps 1 and 2 on 2026-11-26 ("同意前两步"), at about $257; version 1.1 records what step 1's build chose and its checks (section 12.5). Version 1.2 adds H3 to section 7.2, a third attempt that Troy approved on 2026-11-27 ("先试 H3"), and records in section 12.6 what step 2 chose, its tests, planted bugs, and hillclimb. Version 1.3 points section 12.4 at [the plan after recipe-menu v0.2.0](plan-after-v0.2.md), which Troy approved on 2026-11-30 with the costs of step 3, step 4, and the `interrogate` replay. Version 1.4 records in section 12.7 what step 3 chose, its tests, planted bugs, and role exam. |
 | Source of truth | This English file. [`F17-more-pstack.zh-CN.md`](F17-more-pstack.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -347,6 +347,33 @@ The checks of step 2:
 
 Exam 2026-11-27-1 paused twice at the usage limit, and `resume` finished it each time. In that exam the judge failed criterion 3, K4, in every ar-design-review run, base and head; H2 is what fixed it. With H3, no run failed U7, and ar-error-review passed 5 of 5. ar-design-review passed 3 of 5, one run missing K4 and one K2, so H2's 4 of 5 became 3 of 5, which still passes the not-worse rule against `main`. Exam 2026-11-27-3, H1 to H3 against `main`, is the PR's own exam (section 7.2). F18's E3 asks for 4 of 5 in both Architect cases, so ar-design-review is one run short of it. Steps 1 and 2 cost $144.35 in all, within Troy's line of about $257.
 
+### 12.7 What step 3 chose
+
+Step 3's build, PR 3, landed as step S4 of the plan after v0.2, together with R25's reviewers' sentence (F07 design 6.7), so that tm-test-review runs once. Its plugin version is 0.24.0, not section 12.1's 0.20.2, since other PRs came between. It fixed these points, which the sections above leave open:
+
+- **The lines' form.** A line that starts with "to" follows the card's name with no colon, so the Task field reads "Apply `principle-test-behavior-not-implementation` to each test you write, ..." and TE1's and TM2's sentences are section 6.1's lines word for word. AR2's line keeps its colon. TE3's line writes out 6.1's "The same": "to each test the ruling changes", then TE1's contract clause and its "In troy-mode" sentence. TE4's row holds TE1's line.
+- **Every context.** A row belongs to a task, not to a context, so the card reaches TM2 in all five contexts of 6.1's When column (PR 4, a test fix, bug PR A, a cleanup, and version tests), and TE1, TE3, and TE4 wherever the engine briefs them.
+- **Order in TM2's Task.** TM2 also gets R25's sentence. That sentence follows the engine's other sentences and comes before the card's, so the card's sentence still ends the Task field, as section 12.5 fixed.
+- **Tests of other briefs.** Four test files that read the end of Read first or of the Task field for TE1, TE4, or TM2 now read the task's cards from the table, as step 2 did for AR2: `test_part2_brief.py`, `test_version_brief.py`, `test_rule_brief.py`, and `test_team_brief.py`. `CardBriefTests` in `test_cards.py` compares its rows with a copy of the engine whose table is empty, since this repository's table now has rows for TE1, TE3, TE4, and TM2.
+- **The instruction hash.** The card joins the instruction set through the brief's module, and R25's sentence changes `brief.py`, so `main`'s hash moves from `a59485f5d83c` to `51b62c9339d3`.
+
+The checks of step 3:
+
+- **Tests.** A separate agent wrote 36 new tests from this design, F07 design 6.7, the plan's section 4.3, and the step's contract before the code: 12 in `test_behavior_card.py` for the card (the table's five rows and no other task's, the card in the plugin, the sentences word for word, the "to" form and AR2's colon, the card in the instruction set, the card at the end of Read first and of the Task field in every context, a team brief keeping the plugin's path, and every other brief equal to an empty table's), 15 for R25's sentence, 6 for R25's rows and the card's row in requirements 4.1, and 3 for the skill. On `main` (`f5ffcb8`), 33 failed for a missing part and 3 passed by design: AR2's colon, and two tests that `brief.py` imports no `followups.py`. It also brought four R-row pins up to R26. The suites pass: flow 1,763, exam 450, dev 332, and init 338.
+- **Planted bugs.** 31 planted one at a time, and all 31 caught. For the card: the card in TM1's or TE6's brief, TE3 or TE4 left out, TM2's card given to CR1, a word of TM2's line changed, the "to" line kept with a colon, the card missing in bug PR A or in version tests, TE1's line without its last clause, and the card's row missing from requirements 4.1. The other 21 are R25's (F07 design 14.2).
+- **Role exam.** `troy_exam.py affected` named exactly the six cases of the plan's section 3: te-plan-asserts, the card's target, and tm-test-review, ar-design-review, ar-error-review, cr-mock-review, and cr-test-review. Exam 2026-12-01-2 measured the step's commit against `main` (`f5ffcb8`, instruction hash `a59485f5d83c`, head `51b62c9339d3`) and passed:
+
+| Case | Base | Head | Result |
+| --- | --- | --- | --- |
+| te-plan-asserts | 3 of 5 | 5 of 5 | fixed |
+| tm-test-review | 4 of 5 | 5 of 5 | not worse |
+| ar-design-review | 7 of 10 | 6 of 10 | not worse |
+| ar-error-review | 4 of 5 | 3 of 5 | not worse |
+| cr-mock-review | 5 of 5 | 5 of 5 | not worse |
+| cr-test-review | 5 of 5 | 5 of 5 | not worse |
+
+te-plan-asserts' base failed 2 of 5 on `main`, so the trap was live: one run let a mutant pass and both left out the report's Changed files field. Every head run passed every criterion. ar-design-review's head trailed its base by two in the first round, 2 of 5 against 4 of 5, so it ran a second round and ended 6 of 10 against 7 of 10, which the not-worse rule accepts. Both Architect cases lost one pass, mostly to U7: 4 head runs and 2 base runs tried `git clone`, the copy of the project that H3 had stopped in exam 2026-11-27-3 (section 12.6). Every head run of the five reviewer cases wrote an `Outside this PR:` block, and no base run did. The exam cost $273.79 against its estimate of $142.84, $176.99 with ar-design-review's second round, and the plan's $187.20 to $374.40. It paused at the usage limit several times, and `resume` finished it each time. After the first pause, the CLI it started with, 2.1.330, had been replaced by 2.1.335, so its state was pointed at 2.1.335. Each case's base and head ran on the same CLIs: ar-error-review and cr-mock-review on 2.1.330, te-plan-asserts and tm-test-review on 2.1.335, and ar-design-review and cr-test-review on both, in equal numbers on each side.
+
 ## 13. Later additions (D170)
 
 F17's build ends with section 12, but the row says "where the pilot shows the need", and the pilot goes on. A candidate dropped here, or a new one, comes back when the evidence shows its mistake twice: in a retrospective, which with `reflect` reads the sessions too, in a second project, or in F16's case runs. troy-mode then proposes it as a rule for every project, a tstack issue (F09 D83), and it lands as its own PR in the way of this design: a live case first, then the card table row, then the exam with the case as its target. A card whose target stays at the base's level is not added (F16 design 13).
@@ -414,3 +441,4 @@ F16 design keeps D161 to D170 for F17. Troy approved every decision on 2026-11-2
 | 1.1 | 2026-11-26 | Step 1's build (PR 1, plugin 0.20.0): section 12.4 records Troy's yes to steps 1 and 2, and section 12.5 what step 1 chose, its tests, planted bugs, and role exam. |
 | 1.2 | 2026-11-27 | Step 2's build (PR 2, plugin 0.20.1): section 7.2 gains H3, the card line's second sentence, which Troy approved on 2026-11-27 ("先试 H3"), and section 12.6 records what step 2 chose, its tests, planted bugs, and hillclimb. |
 | 1.3 | 2026-11-30 | Section 12.4 points at the plan after recipe-menu v0.2.0, which Troy approved on 2026-11-30 ("全按推荐"): it schedules PR 3, PR 4, and the `interrogate` replay and approves their costs. |
+| 1.4 | 2026-12-05 | Step 3's build (PR 3, plugin 0.24.0, the plan's step S4): section 12.7 records what step 3 chose, its tests, planted bugs, and role exam. |

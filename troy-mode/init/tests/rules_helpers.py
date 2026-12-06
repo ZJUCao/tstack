@@ -37,7 +37,7 @@ UPGRADE_STAGE = sorted([
     ".troy-mode/templates/rules.md", ".troy-mode/templates/rules.zh-CN.md", RECORD, *RULES,
 ])
 # The fake new rule of the next plugin version goes after the template's last real R row,
-# R26 (from tstack #147; R25 comes later, with tstack #146).
+# R26 (from tstack #147; R25, from tstack #146, sits before it since step S4).
 LAST_R_ID = "R26"
 NEW_R_ID = "R27"
 NEW_RULE = {

@@ -14,6 +14,7 @@ from flow_helpers import (
     base_step, option_value, pack_words, parallel, plan_title, stages, tests_title,
     troy_check_step, version_plan_files, version_plan_path,
 )
+from stops_helpers import engine_module
 
 F03V2 = replace(F03, version="v0.2")
 THREE = (F01, F02, F03V2)
@@ -142,12 +143,16 @@ class VersionTaskTests(FlowCase):
                 self.assertFalse(report.get("prompt"))
 
     def test_read_first_for_the_version_tests(self):
-        """Rules, requirements, architecture, the plan, then F01's and F02's designs."""
+        """Rules, requirements, architecture, the plan, then F01's and F02's designs, then the
+        cards of the task's rows in the card table (F17 design 4.1), TE3's and TM2's since F17
+        step 3."""
+        cards = engine_module("cards")
         for task in ("TE5", "TE3", "TM2", "CR1", "TM4", "AR5"):
             with self.subTest(task=task):
                 self.assertEqual(self.report(task)["read_first"],
                                  [RULES, REQUIREMENTS, ARCHITECTURE, PLAN1, F01.design,
-                                  F02.design])
+                                  F02.design]
+                                 + [cards.absolute(row) for row in cards.rows_for(task)])
 
     def test_requirements_line_names_the_version_and_its_plan(self):
         """The requirements line names v0.1 and the version plan."""
