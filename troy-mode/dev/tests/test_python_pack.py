@@ -27,7 +27,8 @@ import unittest
 from pathlib import Path
 
 from pack_helpers import (CODE_GUARD, DEV, LOOK_FOR_CODE, PINNED, SAMPLE_EMAIL,
-                          SAMPLE_ONLY_STEPS, TROY_MODE, WORKFLOWS, bash_path, git, git_bytes,
+                          SAMPLE_ONLY_STEPS, TROY_MODE, WORKFLOWS, ModelStepChecks,
+                          SampleBugChecks, apply_patch, bash_path, diff_block_of, git, git_bytes,
                           lf_bytes, pack_patterns, pack_workflow, parse_config, run_build,
                           run_step_script, setup_paths, sha256_lf, step_blocks, steps, uses)
 
@@ -41,6 +42,14 @@ SAMPLE_DESIGN = SAMPLE / "stages" / "1-design" / DESIGN_PATH
 # D214 (F03 design 8.2): what the pack's ruff leaves out. docs/ with its slash
 # is relative to the project root; a bare docs would also leave out src/<pkg>/docs.
 RUFF_EXCLUDES = [".troy-mode", "docs/"]
+# Step S6 contract 6: the PR description every PR but the bug's keeps.
+FIXED_BODY = "## Why\n\nA stage of the sample's F01.\n\n## Soft-limit reason\n\nNone\n"
+CURLY = "Don’t stop"
+CURLY_COUNTS = {"don't": 1, "stop": 1}
+# Counts the words of the curly text with the built sample's src/ (argv[1]) as JSON.
+COUNT_CURLY = ("import json, sys; sys.path.insert(0, sys.argv[1]); "
+               "from textstats.counting import count_words; "
+               "print(json.dumps(count_words('Don\\u2019t stop')))")
 _PYTHON_BLOCK = re.compile(r"(?ms)^```python[ \t]*\n(.*?)^```[ \t]*$")
 _ANY_BLOCK = re.compile(r"(?ms)^```.*?^```[ \t]*$")
 
@@ -177,10 +186,11 @@ class PackFileTests(unittest.TestCase):
         self.assertIn("name: troy-mode code checks", text)
 
     def test_sample_ci_runs_the_same_steps_as_the_pack(self) -> None:
-        """The sample's workflow runs the pack's steps unchanged, plus its own two."""
+        """The sample's workflow runs the pack's steps unchanged, plus its own two: 8 run steps
+        since step S6 added Tests with the model fix (contracts 5 and 6)."""
         pack = steps(PACK / "workflow-job.yml")
         sample = [s for s in steps(SAMPLE_WORKFLOW) if s[0] not in SAMPLE_ONLY_STEPS]
-        self.assertEqual(len(pack), 7)
+        self.assertEqual(len(pack), 8)
         self.assertEqual(pack, sample)
         self.assertEqual(uses(PACK / "workflow-job.yml"), uses(SAMPLE_WORKFLOW))
 
@@ -189,9 +199,10 @@ class NoCodeGuardTests(unittest.TestCase):
     """The pack's job skips its code steps until the PR has code (F06 design 5.6, D50)."""
 
     def test_job_looks_for_code_right_after_checkout(self) -> None:
-        """The first step after checkout is Look for code, with id code and no condition."""
+        """The first step after checkout is Look for code, with id code and no condition; the
+        job has 10 steps since step S6 (contract 5)."""
         blocks = step_blocks(PACK / "workflow-job.yml")
-        self.assertEqual(9, len(blocks))
+        self.assertEqual(10, len(blocks))
         self.assertTrue(blocks[0].get("uses", "").startswith("actions/checkout@"), blocks[0])
         self.assertEqual(LOOK_FOR_CODE, blocks[1].get("name"))
         self.assertEqual("code", blocks[1].get("id"))
@@ -200,7 +211,7 @@ class NoCodeGuardTests(unittest.TestCase):
     def test_every_later_step_of_the_job_needs_code(self) -> None:
         """Each step after Look for code, uses: steps included, runs only when code was found."""
         blocks = step_blocks(PACK / "workflow-job.yml")
-        self.assertEqual(7, len(blocks[2:]))
+        self.assertEqual(8, len(blocks[2:]))
         self.assertTrue(any("uses" in block for block in blocks[2:]))
         for block in blocks[2:]:
             with self.subTest(step=block.get("name") or block.get("uses")):
@@ -223,7 +234,7 @@ class NoCodeGuardTests(unittest.TestCase):
         self.assertEqual("code", blocks[look].get("id"))
         self.assertLess(names.index("Build the sample"), look)
         later = blocks[look + 1:]
-        self.assertEqual(8, len(later))
+        self.assertEqual(9, len(later))
         for block in later:
             with self.subTest(step=block.get("name") or block.get("uses")):
                 if block.get("name") == "Compare with the expected results":
@@ -248,9 +259,10 @@ class NoCodeGuardTests(unittest.TestCase):
                     self.assertNotRegex(block["text"], r"(?m)^\s*exit\b")
 
     def test_sample_matrix_has_the_design_pr(self) -> None:
-        """The sample runs the design PR, without code, and the tests and impl PRs."""
+        """The sample runs the design PR, without code, the tests and impl PRs, and, since
+        step S6 (contract 6), the bug's PR A."""
         text = SAMPLE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertRegex(text, r"(?m)^\s+pr: \[design, tests, impl\]\s*$")
+        self.assertRegex(text, r"(?m)^\s+pr: \[design, tests, impl, bug\]\s*$")
 
     @unittest.skipIf(bash_path() is None, "no bash that runs like a runner's")
     def test_look_for_code_runs_on_a_head_with_and_without_code(self) -> None:
@@ -499,7 +511,12 @@ class BuildSampleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             proc = run_build("build", "python", "--pr", "accept", "--out", str(Path(tmp) / "r"))
         self.assertEqual(2, proc.returncode)
-        self.assertIn("design, tests, impl", proc.stderr)
+        self.assertIn("design, tests, impl, bug", proc.stderr)
+
+    def test_build_keeps_the_fixed_body_for_other_prs(self) -> None:
+        """Every PR but the bug's keeps today's fixed description (step S6 contract 6)."""
+        self.assertEqual(0, self.proc.returncode, self.proc.stderr)
+        self.assertEqual(FIXED_BODY, json.loads(self.proc.stdout)["PR_BODY"])
 
     def test_build_writes_the_values_to_github_env(self) -> None:
         """With GITHUB_ENV set, the values go there, PR_BODY with a delimiter."""
@@ -627,6 +644,73 @@ class VerifyTests(unittest.TestCase):
                 with self.subTest(extra=extra):
                     proc = run_build("verify", "python", "--pr", "design", *extra)
                     self.assertEqual(2, proc.returncode, proc.stdout + proc.stderr)
+
+
+class ModelFixStepTests(ModelStepChecks, unittest.TestCase):
+    """The Python pack's step Tests with the model fix, right after Coverage report, and the
+    --model-junit part of Run troy-check code (step S6 contract 5; tstack #148, R27).
+
+    Written from the step S6 contract (contract 5), tstack issue #148, and the plan after v0.2
+    (section 4.6, section 5.2's row S6) before the step exists. The bash runs use stand-ins
+    for troy_check.py (in the base commit), python, and pytest (``pack_helpers``). Planted bug
+    caught: "the patch applied but not reversed" (``test_bug_pr_runs_the_tests_with_the_fix_
+    and_reverses_it``). On ``origin/main`` (``b498ad4``) every test fails, because the job has
+    no such step and Run troy-check code passes no --model-junit, except the subtest without a
+    report of ``test_run_troy_check_passes_model_junit_only_with_the_report``; the bash runs
+    are skipped without bash.
+    """
+
+    JOB = PACK / "workflow-job.yml"
+    BEFORE = "Coverage report"
+    COMMANDS = ("pytest --junitxml=reports/model-junit.xml",)
+    SOURCE = ("src/textstats/counting.py", "VALUE = 1\n")
+    RUNNERS = ("pytest",)
+
+
+class SampleBugTests(SampleBugChecks, unittest.TestCase):
+    """The Python sample's bug PR, its workflow, and the pack's READMEs (step S6 contracts 5
+    and 6; tstack #148, R27).
+
+    Written from the step S6 contract (contracts 5 and 6) and tstack issue #148 before the
+    code exists. The sample's B1: a curly apostrophe inside a word splits it, so the test of
+    B1 expects ``count_words("Don’t stop") == {"don't": 1, "stop": 1}``, which fails on the
+    sample's code and passes with the model fix. On ``origin/main`` (``b498ad4``)
+    ``test_sample_runs_the_packs_model_step`` fails (no such step), and every other test fails
+    because the sample has no bug PR, its workflow and READMEs no model fix.
+    """
+
+    LANG = "python"
+    SAMPLE_WORKFLOW = SAMPLE_WORKFLOW
+
+    def test_bug_test_is_named_for_b1_and_counts_the_curly_text(self) -> None:
+        """The bug PR adds a test whose name starts with test_b1_ and that counts the words of
+        "Don’t stop"."""
+        texts = self.bug_test_texts()
+        self.assertTrue(any(re.search(r"(?m)^def test_b1_\w+\(", text) for text in texts.values()),
+                        list(texts))
+        self.assertTrue(any(CURLY in text or "Don\\u2019t stop" in text
+                            for text in texts.values()), list(texts))
+
+    def test_model_fix_makes_the_curly_text_count_right(self) -> None:
+        """count_words("Don’t stop") is not {"don't": 1, "stop": 1} on the sample's code, and
+        is with the description's model fix applied."""
+        patch = diff_block_of(self.values()["PR_BODY"])
+
+        def counts() -> dict:
+            """count_words of the curly text in the built repository's src/."""
+            proc = subprocess.run([sys.executable, "-I", "-B", "-c", COUNT_CURLY,
+                                   str(self.repo / "src")], capture_output=True, text=True,
+                                  encoding="utf-8", check=False)
+            self.assertEqual(0, proc.returncode, proc.stderr)
+            return json.loads(proc.stdout)
+        self.assertNotEqual(CURLY_COUNTS, counts())
+        applied = apply_patch(self.repo, patch)
+        self.assertEqual(0, applied.returncode, applied.stderr)
+        try:
+            self.assertEqual(CURLY_COUNTS, counts())
+        finally:
+            reversed_ = apply_patch(self.repo, patch, reverse=True)
+            self.assertEqual(0, reversed_.returncode, reversed_.stderr)
 
 
 if __name__ == "__main__":

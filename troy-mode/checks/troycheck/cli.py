@@ -1,4 +1,4 @@
-"""Command-line interface: option parsing and the pr, code, and commit subcommands."""
+"""Command-line interface: option parsing and the pr, code, model-fix, and commit subcommands."""
 
 import argparse
 import sys
@@ -14,6 +14,7 @@ from .cppadapter import AdapterError
 from .gitio import GitError
 from .modules import check_r07
 from .markers import check_r20
+from .modelfix import PatchError, changed_paths, check_r27, extract, refusal, refused_paths
 from .mirrors import check_r12
 from .pr_rules import check_r01, check_r02, check_r16
 from .report import Result, is_ok, render_json, render_text, write_github_outputs
@@ -62,6 +63,18 @@ def build_parser() -> argparse.ArgumentParser:
     code.add_argument("--doc-warnings", help="C/C++ only: Doxygen's warning log (R05)")
     code.add_argument("--worktree", action="store_true",
                       help="check the working tree as if it were committed on HEAD")
+    code.add_argument("--model-fix",
+                      help="a bug's test PR: the model fix as a patch file, in place of the "
+                           "description's ## Model fix section (R27)")
+    code.add_argument("--model-junit",
+                      help="a bug's test PR: JUnit XML from the tests run with the model fix "
+                           "(R27)")
+    fix = sub.add_parser("model-fix", help="write a bug's model fix from the PR description (R27)")
+    fix.add_argument("--base", required=True, help="target branch or commit, for the config")
+    fix.add_argument("--head", help="the PR's last commit (default HEAD)")
+    fix.add_argument("--body-file", required=True, help="UTF-8 file with the PR description")
+    fix.add_argument("--out", required=True, help="the patch file to write")
+    fix.add_argument("--repo", help="repository root (default: from the current folder)")
     commit = sub.add_parser("commit", help="check one commit before it is made (R19)")
     message = commit.add_mutually_exclusive_group(required=True)
     message.add_argument("--message-file", help="file with the commit message")
@@ -153,16 +166,62 @@ def run_code(args: argparse.Namespace) -> int:
     """
     if args.worktree:
         args.head = worktree_commit(_root(args.repo), args.title)
+    patch = _read_text(args.model_fix) if args.model_fix is not None else None
     ctx = build_pr_context(args)
     files = load_code(ctx)
     run = load_run(ctx, args.junit)
     results = [check_r04(ctx, files), check_r05(ctx, files, args.doc_warnings),
                check_r06(ctx), check_r07(ctx), check_r09(ctx, run), check_r10(ctx, run),
-               check_r11(ctx, args.coverage)]
+               check_r11(ctx, args.coverage), check_r27(ctx, run, patch, args.model_junit)]
     allowed = list(ALLOWED[ctx.title.kind]) if ctx.title else []
     header = [f"troy-check code: {args.title}", describe(ctx.title, allowed)]
     title = ctx.title.to_dict() if ctx.title else None
     return _emit("code", title, header, results, args.json)
+
+
+def _refuse(out: Path, reasons: list[str]) -> int:
+    """Removes a stale patch at --out and prints why the model fix was refused."""
+    out.unlink(missing_ok=True)
+    for reason in reasons:
+        print(f"troy-check model-fix: {reason}", file=sys.stderr)
+    return EXIT_FAIL
+
+
+def run_model_fix(args: argparse.Namespace) -> int:
+    """Writes the model fix of a bug's test PR from its description (R27).
+
+    The config is read from the merge-base commit, as for the PR checks, to
+    tell which paths a fix PR may change.
+
+    Args:
+        args: Parsed options of the model-fix subcommand.
+
+    Returns:
+        0 when the patch was written, 1 when the description has no model fix
+        or the patch changes a path that a fix PR may not change; then any
+        older file at --out is removed, so a stale patch is never applied.
+    """
+    body = _read_text(args.body_file)
+    root = _root(args.repo)
+    head = gitio.resolve(root, args.head or "HEAD")
+    base = gitio.merge_base(root, gitio.resolve(root, args.base), head)
+    config = parse_config(gitio.read_blob(root, base, CONFIG_PATH))
+    out = Path(args.out)
+    try:
+        patch = extract(body)
+        if patch is None:
+            return _refuse(out, ["the description has no ## Model fix section with one ```diff "
+                                 "block"])
+        paths = changed_paths(patch)
+    except PatchError as exc:
+        return _refuse(out, [str(exc)])
+    refused = refused_paths(paths, config.paths)
+    if refused:
+        return _refuse(out, [refusal(path, cls) for path, cls in refused])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(patch.encode("utf-8"))
+    print(f"troy-check model-fix: wrote {out}, which changes {', '.join(paths)}.")
+    return EXIT_OK
 
 
 def run_commit(args: argparse.Namespace) -> int:
@@ -207,7 +266,8 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(args, "worktree", False) and args.head is not None:
         parser.error("--worktree checks the working tree on top of HEAD; leave out --head")
     try:
-        commands = {"pr": run_pr, "code": run_code, "commit": run_commit}
+        commands = {"pr": run_pr, "code": run_code, "model-fix": run_model_fix,
+                    "commit": run_commit}
         return commands[args.command](args)
     except (GitError, ConfigError, UsageError, AdapterError) as exc:
         print(f"troy-check: error: {exc}", file=sys.stderr)

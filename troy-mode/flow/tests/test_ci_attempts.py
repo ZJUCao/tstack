@@ -45,6 +45,11 @@ Planted bugs of F08 design 11.2 (F07 D261 to D263) caught here:
   ``RetroCountTests.test_failure_a_comment_counts_is_not_added``.
 - "a checkout failure grouped as an attempt":
   ``RetroCountTests.test_checkout_failure_is_in_ci_other_only``.
+
+Step S6 (step S6 contract 5; tstack #148) adds each pack's step ``Tests with the model fix``
+right before ``Run troy-check code``, so ``PYTHON_CHECKS`` and ``CPP_CHECKS`` hold it: a failure
+there is the author's, and ``CheckStepsTests`` wants ``troyflow.ci.CHECK_STEPS`` to name it, as
+it names every pack step after ``Install from the lock`` (D262).
 """
 
 import hashlib
@@ -75,9 +80,12 @@ MICROMAMBA = "Run mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8
 FOREIGN_WORKFLOW = "Deploy docs"     # a workflow troy-mode did not write
 FOREIGN_JOB = "deploy"
 FOREIGN_STEPS = ("Set up job", CHECKOUT, "Tests", "Publish", "Complete job")
-PYTHON_CHECKS = ("Lint and format", "Types", "Tests", "Coverage report", "Run troy-check code")
+# Since step S6 (step S6 contract 5; tstack #148) each pack's job has the step "Tests with the
+# model fix" right before "Run troy-check code".
+PYTHON_CHECKS = ("Lint and format", "Types", "Tests", "Coverage report", "Tests with the model fix",
+                 "Run troy-check code")
 CPP_CHECKS = ("Configure and build", "Format and lint changed files", "Tests", "Coverage report",
-              "Doc comments", "Run troy-check code")
+              "Doc comments", "Tests with the model fix", "Run troy-check code")
 _SETUP = ("Set up job", CHECKOUT, "Look for code", MICROMAMBA, "Install from the lock")
 _TEARDOWN = ("Post " + MICROMAMBA, "Post " + CHECKOUT, "Complete job")
 _CHECK_JOB_STEPS = ("Set up job", CHECKOUT, "Run troy-check", "Post " + CHECKOUT, "Complete job")

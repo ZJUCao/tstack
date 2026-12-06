@@ -16,6 +16,8 @@ session, so that this module reads no PR comment (F07 design 6.7). A bug whose
 fix changes approved documents gets one plan PR before PR A, whose tasks get
 their own sentences, and TE2 waits while it is open (R30, tstack #151); TM4
 rules in a feature's test-fix PR once its tests merged (R31, tstack #152).
+A bug's PR A carries a model fix: TM5 says what it must do, TE2 writes it in a
+copy outside the repository, and TM2 and CR1 run it again (R27, tstack #148).
 """
 
 import re
@@ -124,11 +126,14 @@ _SENTENCES = {
     "TM4": "rule on the disputed test in Input: is the test or the code of {item} wrong? Change "
            "no file.",
     "TM5": "triage the bug report in Input: a bug, for which the Test Engineer writes a "
-           "reproduction test; a bug whose fix changes approved documents, such as the "
-           "architecture, an ADR, an interface design, or a test plan, for which the Architect "
-           "plans every document and test change first in one documents PR (R30): name each "
-           "document that changes; or a misunderstood requirement, which goes to the Product "
-           "Manager as a change. Name the features it touches. Change no file.",
+           "reproduction test and a model fix; a bug whose fix changes approved documents, such "
+           "as the architecture, an ADR, an interface design, or a test plan, for which the "
+           "Architect plans every document and test change first in one documents PR (R30): "
+           "name each document that changes; or a misunderstood requirement, which goes to the "
+           "Product Manager as a change. Name the features it touches. For a bug, say what a "
+           "correct fix must do, as the design says, and each choice that the design leaves "
+           "open, so that the model fix and its reviews follow your triage (R27). Change no "
+           "file.",
     "TM6": "approve or reject the written reason for the coverage exclusion in Input (R11). "
            "Change no file.",
     "TM8": "rule on each mismatch of the real run in Input, for {item}: give its kind (bug, "
@@ -170,11 +175,29 @@ _SENTENCES = {
     "CR2": "review the security of {tag}: this branch's one commit holds every change since "
            "{since}. Run `/security-review` on it, judge each finding, and change no file.",
 }
-# A bug has no test plan: its tests are checked against the bug report.
+# R27: a bug's test PR carries a model fix, which TE2 writes in a copy outside the repository
+# and TM2 and CR1 run again (tstack #148). The words live in the briefs of bug PR A, not in the
+# agent files (plan after v0.2, 4.6 and D297).
+MODEL_FIX_TE2 = (
+    "Then fix the bug in a copy of the project outside the repository, as the design and the "
+    "Test Manager's triage say, changing only files that a fix PR may change, and save the fix "
+    "as reports/model-fix.patch, a patch from the project's root that `git apply` takes; <copy> "
+    "in your checks is that copy. With the fix, every test of {item} passes, and every other "
+    "test that must pass still passes (R27). The model fix never merges: the Developer writes "
+    "the fix in PR B.")
+MODEL_FIX_REVIEW = (
+    "The PR's model fix is reports/model-fix.patch, the `## Model fix` of its description: apply "
+    "it with `git apply` in a copy of the project outside the repository, <copy> in your checks, "
+    "run the tests with it, and judge it against the design and the Test Manager's triage. "
+    "Where the design leaves a choice open, try a second fix with the other choice; a test that "
+    "fails a correct fix is a finding (R27).")
+# A bug has no test plan: its tests are checked against the bug report. TE2 and TM2 run only
+# in a bug's PR A here; CR1's model-fix sentence comes with PR A's title (_bug_target).
 _BUG_SENTENCES = {
+    "TE2": _SENTENCES["TE2"] + " " + MODEL_FIX_TE2,
     "TM2": "review the reproduction tests of {item} against the bug report in Input: each test's "
            "name starts with {item}, and each fails on the current code for the reported reason "
-           "(R09, R15).",
+           "(R09, R15). " + MODEL_FIX_REVIEW,
 }
 # A version's tests are checked against the version test plan (F08 design 5.3).
 _VERSION_SENTENCES = {
@@ -386,6 +409,9 @@ def _bug_target(item: str, task: str, parsed, title: str | None, subjects: list[
     if parsed.id != item or allowed is None:
         return _stop(f"--title {title!r} does not fit step {step} of bug {item}.")
     side = "test-fix" if parsed.kind == "test-fix" else None
+    if task == "CR1" and parsed.kind == "test":
+        # R27: CR1 runs PR A's model fix again; in PR B it reviews the real fix.
+        extra = [MODEL_FIX_REVIEW]
     return Target([], allowed, why, None, title, side=side, extra=extra)
 
 

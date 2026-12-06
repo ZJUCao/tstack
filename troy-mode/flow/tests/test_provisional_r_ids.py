@@ -15,8 +15,9 @@ rules template, so that these tests do not depend on the template's rows:
 
 - ``gap``: R01 to R24 and R26 (the shape before step S4), so the next R ID is R27 and R25 is a
   gap, as in the contract's example;
-- ``s5``: R01 to R26, R30, and R31 (the template's rows after step S5, contract 10), so the next
-  R ID is R32 and R27 to R29 are gaps.
+- ``s6``: R01 to R27, R30, and R31 (the template's rows since step S6, step S6 contract 9; R01
+  to R26, R30, and R31 after step S5), so the next R ID stays R32 and R28 and R29 are the
+  gaps.
 
 Planted bugs of plan 5.2 (row S5) caught here:
 
@@ -39,6 +40,10 @@ the sources: ``ProvisionalIdTests.test_existing_rule_has_no_sentence`` and
 ``test_title_is_still_refused``, and ``RuleIdTests``. ``test_next_and_later_ids_are_provisional``
 and ``test_gap_is_refused`` fail there: today only the next R ID is briefed, without the
 sentence, and a refusal names only the next R ID.
+
+Step S6 (step S6 contract 9; tstack #148) adds R27 to the template, so the second table became
+``s6``: R27 is an existing rule there, and R28 and R29 the gaps. The tables are written here, so
+on ``origin/main`` (``b498ad4``) every test of this module passes, by design.
 
 Run from the repository root:
 python -B -m unittest discover -s troy-mode/flow/tests -p "test_provisional_r_ids.py" -v
@@ -81,7 +86,7 @@ def r_ids(numbers) -> tuple:
 
 TABLES = {
     "gap": r_ids([*range(1, 25), 26]),
-    "s5": r_ids([*range(1, 27), 30, 31]),
+    "s6": r_ids([*range(1, 28), 30, 31]),
 }
 _PROJECTS: dict = {}
 _FAKES: list = []
@@ -139,13 +144,14 @@ class ProvisionalIdTests(FlowCase):
             ("gap", "R26"): ("gap", "R26", None),
             ("gap", "R03"): ("gap", "R03", None),
             ("gap", "R25"): ("gap", "R25", None),
-            ("s5", "R32"): ("s5", "R32", None),
-            ("s5", "R34"): ("s5", "R34", None),
-            ("s5", "R30"): ("s5", "R30", None),
-            ("s5", "R31"): ("s5", "R31", None),
-            ("s5", "R26"): ("s5", "R26", None),
-            ("s5", "R27"): ("s5", "R27", None),
-            ("s5", "R29"): ("s5", "R29", None),
+            ("s6", "R32"): ("s6", "R32", None),
+            ("s6", "R34"): ("s6", "R34", None),
+            ("s6", "R30"): ("s6", "R30", None),
+            ("s6", "R31"): ("s6", "R31", None),
+            ("s6", "R26"): ("s6", "R26", None),
+            ("s6", "R27"): ("s6", "R27", None),
+            ("s6", "R28"): ("s6", "R28", None),
+            ("s6", "R29"): ("s6", "R29", None),
             ("titled", "R27"): ("gap", "R27", "[docs] Change the architecture for R27"),
             ("titled", "R29"): ("gap", "R29", "[docs] Change the architecture for R29"),
         }
@@ -163,7 +169,7 @@ class ProvisionalIdTests(FlowCase):
         the item, as an existing R rule's brief has it, followed by the provisional sentence with
         the item's own ID, once."""
         for table, base, items in (("gap", "R26", ("R27", "R29", "R100")),
-                                   ("s5", "R30", ("R32", "R34"))):
+                                   ("s6", "R30", ("R32", "R34"))):
             for item in items:
                 with self.subTest(table=table, item=item):
                     want = (self.field((table, base)).replace(base, item)
@@ -175,8 +181,8 @@ class ProvisionalIdTests(FlowCase):
     def test_existing_rule_has_no_sentence(self):
         """Planted bug "the provisional sentence on an existing rule": an R ID in the table, below
         a gap or above it, is briefed as today, without the sentence."""
-        for key in (("gap", "R26"), ("gap", "R03"), ("s5", "R30"), ("s5", "R31"),
-                    ("s5", "R26")):
+        for key in (("gap", "R26"), ("gap", "R03"), ("s6", "R30"), ("s6", "R31"),
+                    ("s6", "R26"), ("s6", "R27")):
             with self.subTest(table=key[0], item=key[1]):
                 field = self.field(key)
                 self.assertIn(f"as {key[1]} of troy-mode's rules", field)
@@ -185,8 +191,8 @@ class ProvisionalIdTests(FlowCase):
     def test_gap_is_refused(self):
         """Planted bug "a gap below the next R ID accepted": an R ID below the next one that is
         not in the table exits 1 with exactly the contract's problem."""
-        for key, following in ((("gap", "R25"), "R27"), (("s5", "R27"), "R32"),
-                               (("s5", "R29"), "R32")):
+        for key, following in ((("gap", "R25"), "R27"), (("s6", "R28"), "R32"),
+                               (("s6", "R29"), "R32")):
             with self.subTest(table=key[0], item=key[1]):
                 report = self.report_of(self.outs[key], 1, "brief")
                 self.assertEqual(report["problems"],
@@ -206,10 +212,10 @@ class RuleIdTests(FlowCase):
     """``rule-id``'s ``next_r_id`` is unchanged (step S5 contract 8)."""
 
     def test_next_r_id_follows_the_highest_r_row(self):
-        """The gap table gives R27, and the S5 table R32: a gap below the highest row is not
+        """The gap table gives R27, and the S6 table R32: a gap below the highest row is not
         filled."""
-        outs = run_all({"gap": ("gap", "rule-id"), "s5": ("s5", "rule-id")})
-        for name, want in (("gap", "R27"), ("s5", "R32")):
+        outs = run_all({"gap": ("gap", "rule-id"), "s6": ("s6", "rule-id")})
+        for name, want in (("gap", "R27"), ("s6", "R32")):
             with self.subTest(table=name):
                 self.assertEqual(self.report_of(outs[name], 0, "rule-id")["next_r_id"], want)
 

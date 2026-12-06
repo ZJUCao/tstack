@@ -60,6 +60,13 @@ merged_comes_first``, ``test_fixed_bug_is_not_offered``, ``test_open_pr_comes_fi
 in ``PlanContextTests`` (today's sentences, which a ``[docs]`` title on a bug already allows) and
 of the P03 row in ``MergedByTests`` (``f07`` already) pass.
 
+Step S6 (R27, the model fix, tstack #148) changes two sentences these tests pin, as its
+contract 7 says: ``TM5_SENTENCE`` names the model fix and what a correct fix must do, and
+``TE2_BASE`` is S5's base sentence, a space, and the model fix's sentence. On ``origin/main``
+(``b498ad4``) ``TriageTests.test_tm5_names_the_third_outcome`` and ``MergedPlanTests``'s three
+tests fail for that reason; ``MergedPlanTests.test_no_sentence_without_the_bugs_plan`` no longer
+passes there by design.
+
 Run from the repository root:
 python -B -m unittest discover -s troy-mode/flow/tests -p "test_bug_plan.py" -v
 """
@@ -94,14 +101,17 @@ R25 = ("List the work that you leave to a later PR under `Outside this PR:` afte
        "it; never as a finding. For each follow-up that Input names as done by this PR, check "
        "that it is done; one that is not is a blocking finding.")
 
-# Step S5 contract 1: TM5's sentence with its third outcome.
+# Step S5 contract 1: TM5's sentence with its third outcome; step S6 contract 7 (tstack #148,
+# R27) adds the model fix and the sentence on what a correct fix must do.
 TM5_SENTENCE = (
     "triage the bug report in Input: a bug, for which the Test Engineer writes a reproduction "
-    "test; a bug whose fix changes approved documents, such as the architecture, an ADR, an "
-    "interface design, or a test plan, for which the Architect plans every document and test "
-    "change first in one documents PR (R30): name each document that changes; or a "
-    "misunderstood requirement, which goes to the Product Manager as a change. Name the features "
-    "it touches. Change no file.")
+    "test and a model fix; a bug whose fix changes approved documents, such as the "
+    "architecture, an ADR, an interface design, or a test plan, for which the Architect plans "
+    "every document and test change first in one documents PR (R30): name each document that "
+    "changes; or a misunderstood requirement, which goes to the Product Manager as a change. "
+    "Name the features it touches. For a bug, say what a correct fix must do, as the design "
+    "says, and each choice that the design leaves open, so that the model fix and its reviews "
+    "follow your triage (R27). Change no file.")
 TM5_MARK = "one documents PR (R30)"
 
 # Step S5 contract 3: the sentences of the plan context, each the whole base sentence.
@@ -142,9 +152,17 @@ OPEN_PLAN = "{bug}'s plan PR #{number} is open: TE2 writes PR A after it merges 
 GH_START = "the open PRs could not be read from GitHub:"
 GH_END = "Run brief again once gh works."
 
-# Step S5 contract 5: TE2's base sentence (today's) and its sentence after a merged plan.
+# Step S5 contract 5: TE2's base sentence and its sentence after a merged plan. Step S6
+# contract 7 (tstack #148, R27) puts the model fix's sentence after S5's base sentence, before
+# the plan's sentence.
 TE2_BASE = ("write a test named with {bug} that reproduces the bug in Input and fails on the "
-            "current code for the reported reason.")
+            "current code for the reported reason. Then fix the bug in a copy of the project "
+            "outside the repository, as the design and the Test Manager's triage say, changing "
+            "only files that a fix PR may change, and save the fix as reports/model-fix.patch, "
+            "a patch from the project's root that `git apply` takes; <copy> in your checks is "
+            "that copy. With the fix, every test of {bug} passes, and every other test that "
+            "must pass still passes (R27). The model fix never merges: the Developer writes the "
+            "fix in PR B.")
 TE2_PLAN = ("Also change the existing tests that the merged plan of {bug} names, as its "
             "documents now say (R30).")
 

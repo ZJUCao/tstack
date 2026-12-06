@@ -1,4 +1,4 @@
-"""Tests for R20: no template markers or guidance left (design 6.7)."""
+"""Tests for R20: no template markers or guidance left (design 6.7; step S6 contract 4)."""
 
 import unittest
 
@@ -142,6 +142,111 @@ class DescriptionTests(CheckTestCase):
         """Without --body-file the description is not scanned."""
         out = self.sb.check_pr(TITLE)
         self.assert_rule(out, "R20", "pass")
+
+
+# Step S6 contract 4 (tstack #148, R27): lines a patch may hold that look like template
+# leftovers, such as a C++ initializer, a test's expected text, or a changed template.
+PATCH_LEFTOVERS = (
+    "diff --git a/src/grid.cc b/src/grid.cc\n"
+    "--- a/src/grid.cc\n"
+    "+++ b/src/grid.cc\n"
+    "@@ -1,3 +1,3 @@\n"
+    "-int grid[1][2] = {{0, 0}};\n"
+    "+int grid[1][2] = {{1, 2}};\n"
+    " // {{x}}\n"
+    "+// <!-- template: kept -->\n"
+)
+
+
+def model_fix_body(patch: str = PATCH_LEFTOVERS, note: str = "",
+                   after: str = "## Soft-limit reason\n\nNone\n") -> str:
+    """A description whose ``## Model fix`` section holds one ```diff block.
+
+    Args:
+        patch: The block's text, ending with a line feed.
+        note: Text of the section before the block.
+        after: Sections after ``## Model fix``.
+
+    Returns:
+        The description: the fence is line 11, its patch lines 12 to 19, and the leftovers
+        lines 16 to 19.
+    """
+    return ("## Why\n\nB12 crashes.\n\n## What\n\nA test.\n\n## Model fix\n\n" + note
+            + "```diff\n" + patch + "```\n\n" + after)
+
+
+def r20_lines(outcome) -> list:
+    """The description line numbers of R20's details, sorted."""
+    return sorted(d["line"] for d in outcome.details("R20"))
+
+
+class ModelFixBlockTests(CheckTestCase):
+    """R20 skips the ```diff blocks of the ``## Model fix`` section (step S6 contract 4).
+
+    Written from the step S6 contract (contract 4), tstack issue #148 ("R20 skips the patch
+    block"), and the plan after v0.2 (section 4.6) before the code exists. The description is
+    scanned without the lines of each ```diff block of its ``## Model fix`` section, fences
+    included; everything else is scanned as before, and what is still found keeps the
+    description's own line numbers. On ``origin/main`` (``b498ad4``)
+    ``test_patch_block_is_not_scanned``, ``test_line_numbers_stay_the_descriptions``,
+    ``test_section_text_outside_the_block_is_scanned``, and ``test_every_block_of_the_section_
+    is_skipped`` fail, because R20 reads the block; the other tests pass there by design,
+    because they check what R20 does today.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        """Builds one clean PR shared by all cases."""
+        cls.sb = pr_sandbox({"docs/a.md": "a\n"})
+        cls.addClassCleanup(cls.sb.close)
+
+    def test_patch_block_is_not_scanned(self):
+        """``{{1, 2}}``, ``{{x}}``, and ``<!-- template:`` inside the block are not reported."""
+        out = self.sb.check_pr(TITLE, body=model_fix_body())
+        self.assert_rule(out, "R20", "pass")
+
+    def test_same_text_in_what_is_reported(self):
+        """The same lines in ``## What``, outside any block or in a ```diff block there, are
+        reported, each at its line."""
+        plain = "## Why\n\nx\n\n## What\n\n" + PATCH_LEFTOVERS + "\n## Checks\n\nRan.\n"
+        fenced = "## Why\n\nx\n\n## What\n\n```diff\n" + PATCH_LEFTOVERS + "```\n"
+        for name, body, first in (("plain", plain, 7), ("a diff block", fenced, 8)):
+            with self.subTest(case=name):
+                out = self.sb.check_pr(TITLE, body=body)
+                self.assert_rule(out, "R20", "fail")
+                self.assertEqual(r20_lines(out), [first + 4, first + 5, first + 6, first + 7],
+                                 out.describe())
+
+    def test_line_numbers_stay_the_descriptions(self):
+        """A marker after the block is reported at its line in the whole description."""
+        body = model_fix_body(after="## Soft-limit reason\n\n{{reason}}\n")
+        out = self.sb.check_pr(TITLE, body=body)
+        self.assert_rule(out, "R20", "fail")
+        # Lines 1-10 before the fence, 11 the fence, 12-19 the patch, 20 the closing fence,
+        # 21 blank, 22 the heading, 23 blank, 24 the marker.
+        self.assertEqual(r20_lines(out), [24], out.describe())
+
+    def test_section_text_outside_the_block_is_scanned(self):
+        """A marker in the section's own text, before the block, is reported, and the block's
+        lines are not."""
+        body = model_fix_body(note="See {{issue-id}}.\n\n")
+        out = self.sb.check_pr(TITLE, body=body)
+        self.assert_rule(out, "R20", "fail")
+        self.assertEqual(r20_lines(out), [11], out.describe())
+
+    def test_every_block_of_the_section_is_skipped(self):
+        """Two ```diff blocks in the section: neither is reported."""
+        body = model_fix_body(after="```diff\n" + PATCH_LEFTOVERS + "```\n\n## Soft-limit "
+                                    "reason\n\nNone\n")
+        self.assert_rule(self.sb.check_pr(TITLE, body=body), "R20", "pass")
+
+    def test_changed_documents_are_scanned_as_before(self):
+        """A changed document with a ``## Model fix`` section and a ```diff block is scanned
+        whole: the skip is the description's only."""
+        out = run_pr(TITLE, {"docs/notes.md": model_fix_body()})
+        self.assert_rule(out, "R20", "fail")
+        self.assert_paths(out, "R20", ["docs/notes.md"])
+        self.assertEqual(r20_lines(out), [16, 17, 18, 19], out.describe())
 
 
 if __name__ == "__main__":

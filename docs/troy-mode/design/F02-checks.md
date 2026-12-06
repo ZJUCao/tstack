@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Feature | F02 in [requirements 1.3](../requirements.md#72-feature-list) |
-| Version | 1.6 |
-| Date | 2026-11-26 |
+| Version | 1.7 |
+| Date | 2026-12-06 |
 | Status | Approved by Troy on 2026-11-05, with D7 to D14 |
 | Source of truth | This English file. [`F02-checks.zh-CN.md`](F02-checks.zh-CN.md) is the Chinese mirror. |
 
@@ -237,7 +237,7 @@ Fails for every template marker or guidance comment left in a changed document o
 - A marker is `{{` not preceded by `$`, then text with no braces and no line break that neither starts nor ends with a space, then `}}`. Every F01 marker has this shape, for example `{{feature-id}}`. Code that puts spaces inside the braces, as GitHub Actions (`${{ github.sha }}`), Vue, and Jinja usually do, does not match. Neither do C++ brace initializers such as `{{1, 2}, {3, 4}}`.
 - A guidance comment is `<!--`, optional spaces, then `template:`.
 
-Code blocks are scanned too, because templates put markers in them. Files under `.github/` and `.troy-mode/` are not scanned, because the PR template and the copied templates hold markers on purpose. A file in `allow_markers` is not scanned.
+Code blocks are scanned too, because templates put markers in them. Files under `.github/` and `.troy-mode/` are not scanned, because the PR template and the copied templates hold markers on purpose. A file in `allow_markers` is not scanned. In the PR description, the lines of the diff block under `## Model fix` are not scanned: that block is a bug's test PR's model fix, a patch that may hold any text the code holds, and R27 checks it (F03 design 4.3).
 
 Each failure gives the path and line.
 
@@ -393,3 +393,4 @@ F02's status becomes "Written" when the F02 PR merges.
 | 1.4 | 2026-11-08 | Sections 4 and 5: the title kind `[v<MAJOR>.<MINOR> tests]`, kind `version-tests`, which may change the `tests` and `dependencies` classes and which R03 skips, and `version-tests/**` among the built-in `tests` patterns. From F08 design section 9. |
 | 1.5 | 2026-11-08 | Section 4: the `test-fix` title also takes a project rule's P ID, as in `[P01 test-fix] Apply P01 to tests`, a rule's test cleanup PR, which may change `tests` and `dependencies` as every test-fix PR does. From F09 design section 8. |
 | 1.6 | 2026-11-26 | Section 7: `[flow]` also accepts `spot_checks` (true or false, default false) and `spot_check_every` (a whole number of 2 or more, default 3), for F18's spot checks. From F18 design section 7.4 (D179). |
+| 1.7 | 2026-12-06 | R27, from tstack #148 and step S6 of the plan after v0.2, approved by Troy on 2026-11-30: in a PR description, R20 does not scan the diff block under `## Model fix`, the model fix of a bug's test PR, which F03 design 4.3 checks (section 6.7). |

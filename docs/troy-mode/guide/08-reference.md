@@ -148,7 +148,7 @@ Each role's write scope is enforced by hooks while it runs, and checked again af
 | **A role's command still ran after its report.** `check-run` or `snapshot` stopped with a `running` problem that names an agent. | Nothing, usually. A command that passes the shell tool's time limit moves to the background, and the role cannot stop it. Since plugin 0.10.0, troy-mode's hooks record such a command, and troy-mode ends the named agent with `TaskStop` before it checks the run or starts the next one ([F05 design section 6.1](../design/F05-hooks.md#61-work-a-role-leaves-running-d231-d232)). Before that, in the pilot, such a command wrote its old change 11.5 hours late, during another role's run ([issue #49](https://github.com/ZJUCao/troy-pstack/issues/49)). If a permission refuses `TaskStop`, troy-mode names the agent and waits: stop it yourself, then type `continue`. |
 | **A CI check failed outside the author's files**, for example a download error on the runner, or "Repository not found" in the checkout step. | troy-mode stops and tells you; it does not re-run CI itself. A download error on the runner usually passes on a second run: you can re-run the failed jobs yourself, for example with `gh run rerun <run ID> --failed`, then type `continue`. In the pilot, "Repository not found" came from GitHub's side and cleared on the next push. |
 
-## 8.7 Rules R01 to R26, R30, and R31
+## 8.7 Rules R01 to R27, R30, and R31
 
 The full text is in the [rules template](../../../troy-mode/templates/rules.md), which every project copies into `docs/rules.md`, and in [requirements section 6](../requirements.md#6-rules). Hard blocks the merge, Soft needs a reason in the PR description, Review is checked by a role, and Process is followed by troy-mode itself.
 
@@ -180,5 +180,6 @@ The full text is in the [rules template](../../../troy-mode/templates/rules.md),
 | R24 | A PR merges only when its branch holds the latest `main` and its checks passed there; troy-mode rebases and waits again when `main` moved | Process |
 | R25 | A review lists the work it leaves to a later PR under `Outside this PR:`, one line each; troy-mode keeps each as a follow-up until a merged PR names it, a note takes it over, or troy-mode drops it with a reason | Process |
 | R26 | When the last full test run took more than 100 seconds, a role runs only the PR's tests, and troy-mode runs the full suite, coverage, and `troy-check code` | Process |
+| R27 | A bug's test PR carries a model fix in its description, which CI applies: every test of the bug passes with it, and every other test that must pass still does; it never merges | Hard |
 | R30 | A bug whose fix changes an approved document gets one plan PR, ahead of PR A, with every document change; you decide once, on that PR, when it changes the architecture or a point you decided | Process |
 | R31 | A test found wrong after its feature's tests merged: the Test Manager rules before the test or the code changes, never the Product Manager | Process |

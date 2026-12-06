@@ -15,9 +15,10 @@ import unittest
 from pathlib import Path
 
 from pack_helpers import (CODE_GUARD, LOOK_FOR_CODE, PINNED, SAMPLE_EMAIL, SAMPLE_ONLY_STEPS,
-                          TROY_MODE, WORKFLOWS, bash_path, git, git_bytes, lf_bytes, pack_patterns,
-                          pack_workflow, parse_config, run_build, run_step_script, setup_paths,
-                          sha256_lf, step_blocks, steps, uses)
+                          TROY_MODE, WORKFLOWS, ModelStepChecks, SampleBugChecks, bash_path, git,
+                          git_bytes, lf_bytes, pack_patterns, pack_workflow, parse_config,
+                          run_build, run_step_script, setup_paths, sha256_lf, step_blocks, steps,
+                          uses)
 
 PACK = TROY_MODE / "lang" / "cpp"
 SAMPLE = TROY_MODE / "samples" / "cpp"
@@ -166,10 +167,11 @@ class PackFileTests(unittest.TestCase):
         self.assertIn("fetch-depth: 0", text("workflow-job.yml"))
 
     def test_sample_ci_runs_the_same_steps_as_the_pack(self) -> None:
-        """The sample's workflow runs the pack's steps unchanged, plus its own two."""
+        """The sample's workflow runs the pack's steps unchanged, plus its own two: 9 run steps
+        since step S6 added Tests with the model fix (contracts 5 and 6)."""
         pack = steps(PACK / "workflow-job.yml")
         sample = [s for s in steps(SAMPLE_WORKFLOW) if s[0] not in SAMPLE_ONLY_STEPS]
-        self.assertEqual(8, len(pack))
+        self.assertEqual(9, len(pack))
         self.assertEqual(pack, sample)
         self.assertEqual(uses(PACK / "workflow-job.yml"), uses(SAMPLE_WORKFLOW))
 
@@ -178,9 +180,10 @@ class NoCodeGuardTests(unittest.TestCase):
     """The pack's job skips its code steps until the PR has code (F06 design 5.6, D50)."""
 
     def test_job_looks_for_code_right_after_checkout(self) -> None:
-        """The first step after checkout is Look for code, with id code and no condition."""
+        """The first step after checkout is Look for code, with id code and no condition; the
+        job has 11 steps since step S6 (contract 5)."""
         blocks = step_blocks(PACK / "workflow-job.yml")
-        self.assertEqual(10, len(blocks))
+        self.assertEqual(11, len(blocks))
         self.assertTrue(blocks[0].get("uses", "").startswith("actions/checkout@"), blocks[0])
         self.assertEqual(LOOK_FOR_CODE, blocks[1].get("name"))
         self.assertEqual("code", blocks[1].get("id"))
@@ -189,7 +192,7 @@ class NoCodeGuardTests(unittest.TestCase):
     def test_every_later_step_of_the_job_needs_code(self) -> None:
         """Each step after Look for code, uses: steps included, runs only when code was found."""
         blocks = step_blocks(PACK / "workflow-job.yml")
-        self.assertEqual(8, len(blocks[2:]))
+        self.assertEqual(9, len(blocks[2:]))
         self.assertTrue(any("uses" in block for block in blocks[2:]))
         for block in blocks[2:]:
             with self.subTest(step=block.get("name") or block.get("uses")):
@@ -212,7 +215,7 @@ class NoCodeGuardTests(unittest.TestCase):
         self.assertEqual("code", blocks[look].get("id"))
         self.assertLess(names.index("Build the sample"), look)
         later = blocks[look + 1:]
-        self.assertEqual(9, len(later))
+        self.assertEqual(10, len(later))
         for block in later:
             with self.subTest(step=block.get("name") or block.get("uses")):
                 if block.get("name") == "Compare with the expected results":
@@ -237,9 +240,10 @@ class NoCodeGuardTests(unittest.TestCase):
                     self.assertNotRegex(block["text"], r"(?m)^\s*exit\b")
 
     def test_sample_matrix_has_the_design_pr(self) -> None:
-        """The sample runs the design PR, without code, and the tests and impl PRs."""
+        """The sample runs the design PR, without code, the tests and impl PRs, and, since
+        step S6 (contract 6), the bug's PR A."""
         self.assertRegex(SAMPLE_WORKFLOW.read_text(encoding="utf-8"),
-                         r"(?m)^\s+pr: \[design, tests, impl\]\s*$")
+                         r"(?m)^\s+pr: \[design, tests, impl, bug\]\s*$")
 
     @unittest.skipIf(bash_path() is None, "no bash that runs like a runner's")
     def test_look_for_code_runs_on_heads_with_and_without_code(self) -> None:
@@ -406,6 +410,55 @@ class BuildDesignPrTests(unittest.TestCase):
         """verify --no-code exits 0 on the PR sample.toml marks no_code."""
         proc = run_build("verify", "cpp", "--pr", "design", "--no-code")
         self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
+
+
+class ModelFixStepTests(ModelStepChecks, unittest.TestCase):
+    """The C/C++ pack's step Tests with the model fix, right after Doc comments, and the
+    --model-junit part of Run troy-check code (step S6 contract 5; tstack #148, R27).
+
+    Written from the step S6 contract (contract 5), tstack issue #148, and the plan after v0.2
+    (section 4.6, section 5.2's row S6) before the step exists. The script builds with
+    ``cmake --build --preset coverage`` and runs ``ctest --preset coverage --output-junit
+    "$PWD/reports/model-junit.xml"`` after ``git apply``; the bash runs use stand-ins for
+    troy_check.py (in the base commit), python, cmake, and ctest (``pack_helpers``). Planted bug
+    caught: "the patch applied but not reversed" (``test_bug_pr_runs_the_tests_with_the_fix_
+    and_reverses_it``). On ``origin/main`` (``b498ad4``) every test fails, because the job has
+    no such step and Run troy-check code passes no --model-junit, except the subtest without a
+    report of ``test_run_troy_check_passes_model_junit_only_with_the_report``; the bash runs
+    are skipped without bash.
+    """
+
+    JOB = PACK / "workflow-job.yml"
+    BEFORE = "Doc comments"
+    COMMANDS = ("cmake --build --preset coverage",
+                'ctest --preset coverage --output-junit "$PWD/reports/model-junit.xml"')
+    SOURCE = ("src/counting.cc", "int kValue = 1;\n")
+    RUNNERS = ("cmake", "ctest")
+
+
+class SampleBugTests(SampleBugChecks, unittest.TestCase):
+    """The C/C++ sample's bug PR, its workflow, and the pack's READMEs (step S6 contracts 5
+    and 6; tstack #148, R27).
+
+    Written from the step S6 contract (contracts 5 and 6) and tstack issue #148 before the
+    code exists. The sample's B1: a curly apostrophe inside a word splits it, so the test of
+    B1 checks ``CountWords("Don\\xE2\\x80\\x99t stop")``. No test here compiles the sample, so the
+    fix itself is checked by the sample's CI run (R27 expected to pass). On ``origin/main``
+    (``b498ad4``) every test fails, because the sample has no bug PR and its workflow and
+    READMEs no model fix.
+    """
+
+    LANG = "cpp"
+    SAMPLE_WORKFLOW = SAMPLE_WORKFLOW
+
+    def test_bug_test_is_named_for_b1_and_counts_the_curly_text(self) -> None:
+        """The bug PR changes a test whose name starts with B1_ and that counts the words of
+        "Don\\xE2\\x80\\x99t stop" with CountWords."""
+        texts = self.bug_test_texts()
+        self.assertTrue(any(re.search(r"\bTEST(?:_F)?\(\s*\w+\s*,\s*B1_\w+\s*\)", text)
+                            for text in texts.values()), list(texts))
+        self.assertTrue(any('CountWords("Don\\xE2\\x80\\x99t stop")' in text
+                            for text in texts.values()), list(texts))
 
 
 if __name__ == "__main__":

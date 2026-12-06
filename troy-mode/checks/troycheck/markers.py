@@ -5,6 +5,7 @@ import re
 from .context import PrContext
 from .gitio import read_blob
 from .globs import matches_any
+from .modelfix import patch_lines
 from .report import FAIL, PASS, Detail, Result
 
 MARKER = re.compile(r"(?<!\$)\{\{(?! )[^{}\n]+(?<! )\}\}")
@@ -44,6 +45,9 @@ def _scanned_paths(ctx: PrContext) -> list[str]:
 def check_r20(ctx: PrContext) -> Result:
     """Checks changed documents and the PR description for template leftovers (R20).
 
+    The ```diff block of the description's "## Model fix" section is not
+    scanned: it is a bug's model fix, a patch (R27).
+
     Args:
         ctx: The PR under check.
 
@@ -55,8 +59,13 @@ def check_r20(ctx: PrContext) -> Result:
         text = read_blob(ctx.repo, ctx.head, path) or ""
         fails += [Detail(path, line, what) for line, what in find_markers(text)]
     if ctx.body is not None:
+        # A bug's model fix is a patch, which may hold "{{" or a template comment (R27).
+        skipped = patch_lines(ctx.body)
+        lines = ctx.body.replace("\r\n", "\n").split("\n")
+        body = "\n".join("" if number in skipped else line
+                         for number, line in enumerate(lines, start=1))
         fails += [Detail(None, line, f"PR description line {line}: {what}")
-                  for line, what in find_markers(ctx.body)]
+                  for line, what in find_markers(body)]
     if fails:
         return Result("R20", FAIL, f"{len(fails)} template leftovers. Fill them in or remove them.",
                       fails)

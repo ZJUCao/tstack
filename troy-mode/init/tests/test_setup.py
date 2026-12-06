@@ -221,10 +221,11 @@ class SetupWithHooksTest(InitCase):
         self.assertEqual(headings, [f"# {PROJECT} rules", f"# {PROJECT} 规则"])
 
     def test_setup_rules_rows_are_the_templates_since_the_setup_date(self):
-        """Both tables hold R01 to R26, R30, and R31 (R30 from tstack #151 and R31 from tstack
-        #152, after R26), each with the setup date. Until step S4 the tables held R01 to R24 and
-        R26; step S4 adds R25 (step S4 contract 4), and step S5 adds R30 and R31, with R27 to R29
-        left for later steps (step S5 contract 10)."""
+        """Both tables hold R01 to R27, R30, and R31 (R27 from tstack #148, R30 from tstack
+        #151, and R31 from tstack #152, after R26), each with the setup date. Until step S4 the
+        tables held R01 to R24 and R26; step S4 adds R25 (step S4 contract 4), step S5 adds R30
+        and R31 (step S5 contract 10), and step S6 adds R27, with R28 and R29 left for later
+        steps (step S6 contract 9)."""
         for path in RULES:
             with self.subTest(path=path):
                 rows = rule_rows(self.project.read(path))

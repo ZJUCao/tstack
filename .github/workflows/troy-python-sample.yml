@@ -3,6 +3,8 @@
 # the steps of troy-mode/lang/python/workflow-job.yml on it. Only the PR's
 # values come from build_sample.py instead of the pull_request event. The
 # design PR has no code yet, so its code steps are skipped (F06 design D50).
+# The bug PR is a bug's test PR: its description carries a model fix, which
+# the step Tests with the model fix applies before it runs the tests again (R27).
 # troy-mode/dev/tests/test_python_pack.py checks that the steps stay the same.
 # troy-checks-tests.yml calls this workflow when a PR changes one of the paths
 # its changes job lists for the Python sample, and its required job waits for it.
@@ -20,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pr: [design, tests, impl]
+        pr: [design, tests, impl, bug]
     defaults:
       run:
         # A login shell activates the micromamba environment.
@@ -74,6 +76,33 @@ jobs:
       - name: Coverage report
         if: steps.code.outputs.found == 'true'
         run: coverage xml -o reports/coverage.xml
+      - name: Tests with the model fix
+        if: steps.code.outputs.found == 'true'
+        # Only a bug's test PR carries a model fix, in its description (R27).
+        # troy-check writes it to a patch, which is applied, tested into
+        # reports/model-junit.xml, and reversed before troy-check code runs, so
+        # the fix never counts in coverage. The checker runs from the base
+        # commit when it exists there. A patch that troy-check refuses or that
+        # does not apply gives no report, and troy-check code's R27 fails.
+        run: |
+          bug_test='^\[B[1-9][0-9]* A/B test\] '
+          if [[ "$PR_TITLE" =~ $bug_test ]]; then
+            checks=.troy-mode/checks
+            if git cat-file -e "$BASE_SHA:$checks/troy_check.py" 2>/dev/null; then
+              mkdir -p "$RUNNER_TEMP/base"
+              git archive "$BASE_SHA" "$checks" | tar -x -C "$RUNNER_TEMP/base"
+              checks="$RUNNER_TEMP/base/$checks"
+            fi
+            printf '%s' "$PR_BODY" > "$RUNNER_TEMP/model-body.md"
+            patch="$RUNNER_TEMP/model-fix.patch"
+            if python "$checks/troy_check.py" model-fix --base "$BASE_SHA" --head "$HEAD_SHA" \
+                --body-file "$RUNNER_TEMP/model-body.md" --out "$patch" && git apply "$patch"; then
+              pytest --junitxml=reports/model-junit.xml || true
+              git apply -R "$patch"
+            else
+              echo "No run with the model fix: the lines above say why."
+            fi
+          fi
       - name: Run troy-check code
         if: steps.code.outputs.found == 'true'
         run: |
@@ -83,10 +112,14 @@ jobs:
             git archive "$BASE_SHA" "$checks" | tar -x -C "$RUNNER_TEMP/base"
             checks="$RUNNER_TEMP/base/$checks"
           fi
+          model=()
+          if [ -f reports/model-junit.xml ]; then
+            model=(--model-junit reports/model-junit.xml)
+          fi
           printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
           python "$checks/troy_check.py" code --base "$BASE_SHA" --head "$HEAD_SHA" \
             --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr-body.md" \
-            --junit reports/junit.xml --coverage reports/coverage.xml
+            --junit reports/junit.xml --coverage reports/coverage.xml "${model[@]}"
       - name: Compare with the expected results
         env:
           PR: ${{ matrix.pr }}
@@ -99,9 +132,13 @@ jobs:
           if [ "$FOUND" != true ]; then
             python3 ../tstack/troy-mode/dev/build_sample.py verify python --pr "$PR" --no-code
           else
+            model=()
+            if [ -f reports/model-junit.xml ]; then
+              model=(--model-junit reports/model-junit.xml)
+            fi
             python .troy-mode/checks/troy_check.py code --base "$BASE_SHA" --head "$HEAD_SHA" \
               --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr-body.md" \
-              --junit reports/junit.xml --coverage reports/coverage.xml --json > "$RUNNER_TEMP/report.json"
+              --junit reports/junit.xml --coverage reports/coverage.xml "${model[@]}" --json > "$RUNNER_TEMP/report.json"
             python ../tstack/troy-mode/dev/build_sample.py verify python --pr "$PR" \
               --report "$RUNNER_TEMP/report.json"
           fi
