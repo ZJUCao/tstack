@@ -6,7 +6,7 @@
 | Date | 2026-11-28 |
 | Source of truth | This English file. [`06-rules.zh-CN.md`](06-rules.zh-CN.md) is the Chinese mirror. |
 
-Every troy-mode project has a rules table, `docs/rules.md` and its mirror. Rows R01 to R26 are troy-mode's rules for every project. Rows P01, P02, and so on are the project's own. You add a project rule with one request and one answer. troy-mode writes and merges the rest ([F09 design](../design/F09-rule-change.md)).
+Every troy-mode project has a rules table, `docs/rules.md` and its mirror. Rows R01 to R26, R30, and R31 are troy-mode's rules for every project. Rows P01, P02, and so on are the project's own. You add a project rule with one request and one answer. troy-mode writes and merges the rest ([F09 design](../design/F09-rule-change.md)).
 
 ## 6.1 Add a rule for this project
 
@@ -89,7 +89,7 @@ A P row records the adjustment, for example "In this project, R03's limit is 800
 
 A rule for every troy-mode project lives in tstack and ships in a new plugin version. So this flow changes nothing in the project and nothing in tstack ([F09 design D83](../design/F09-rule-change.md#12-decisions-for-troy)):
 
-1. The Architect proposes the enforcement as for a project rule, names the tstack files that would change, and says whether existing projects' code would break the rule when the upgrade brings it.
+1. The Architect proposes the enforcement as for a project rule, names the tstack files that would change, and says whether existing projects' code would break the rule when the upgrade brings it. The rule's R ID is provisional: when you pick several such rules at once, each proposal gets its own, and tstack gives the real ID when it builds the rule.
 2. troy-mode sends you the proposal and asks whether to open an issue in tstack.
 3. **Only on your yes**, it opens the issue `Rule proposal: <summary>` in tstack. Opening it reaches outside the project, so it always asks. On a no, it opens nothing.
 4. tstack builds the rule through its own process ([section 9](09-changing-troy-mode.md)), and the project gets it through the upgrade.

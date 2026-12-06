@@ -23,6 +23,14 @@ Planted bugs of design 9.2 and the tests that catch them:
 Planted in the build, not in design 9.2: an ID pattern with the wrong number of
 digits (a rule with one, a decision with four, a role task with two), caught
 by ``IdTests.test_lookalikes_pass``.
+
+Step S5 of the plan after v0.2 (R30, tstack #151; step S5 contract 9) adds a bug's
+plan PR to the titles that need a summary: ``[docs] Change the documents for
+B145`` as well as ``[docs] Change the architecture for B145``. "R22 not asking the
+documents PR's summary" is caught by ``KindTests.test_kinds_that_need_one_fail_
+without_it`` and ``test_kinds_that_need_one_pass_with_it`` (the documents row),
+which fail before step S5, where R22 skips that title; the architecture row
+passes there already.
 """
 
 import re
@@ -40,6 +48,9 @@ NEEDS_SUMMARY = (
     "[docs] Change the requirements: x",
     "[docs] Add the architecture",
     "[docs] Change the architecture for P01",
+    # A bug's plan PR, either title (R30; step S5 contract 9).
+    "[docs] Change the architecture for B145",
+    "[docs] Change the documents for B145",
 )
 NO_SUMMARY = (
     "[F04 3/6 mock] x",

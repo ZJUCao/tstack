@@ -140,7 +140,7 @@ def target(state: State) -> tuple[str, dict | None] | None:
     return (f"{version}.0", None) if version else None
 
 
-def _bugs(state: State) -> list[dict]:
+def open_bug_issues(state: State) -> list[dict]:
     """The open bug issues, read once through gh."""
     if state.open_bugs is None:
         state.open_bugs = github.open_bugs(state.repo)
@@ -196,7 +196,7 @@ def release_entry(state: State) -> dict | None:
     plan = state.plans.get(version)
     notes = pr["notes"] if pr else None
     is_accepted = accepted(state, version)
-    bugs = _bugs(state) if is_accepted or pr is not None else []
+    bugs = open_bug_issues(state) if is_accepted or pr is not None else []
     deferred = list(notes.deferred) if notes else []
     resolve, left = followups.release_part(state, pr)
     entry = {
@@ -323,7 +323,8 @@ def _step(state: State, tag: str, pr: dict | None) -> tuple[str, dict]:
     notes = pr["notes"]
     reviews = notes.security
     if not reviews or reviews[-1]["result"] == "changes-requested":
-        left = [b for b in _bugs(state) if b["number"] not in notes.deferred] if reviews else []
+        left = ([b for b in open_bug_issues(state) if b["number"] not in notes.deferred]
+                if reviews else [])
         if left:
             return "bugs", dict(keys, item=f"B{left[0]['number']}", task="TM5")
         return "security-review", dict(keys, task="CR2", branch=risks.review_branch(tag))
@@ -334,7 +335,7 @@ def _step(state: State, tag: str, pr: dict | None) -> tuple[str, dict]:
         return "troy-test", keys
     if last["by"] == "troy" and last["result"] == "accepted":
         return "accept", dict(keys, task="PM4")
-    left = [b for b in _bugs(state) if b["number"] not in notes.deferred]
+    left = [b for b in open_bug_issues(state) if b["number"] not in notes.deferred]
     if left:
         return "bugs", dict(keys, item=f"B{left[0]['number']}", task="TM5")
     return _before_test(state, pr), keys

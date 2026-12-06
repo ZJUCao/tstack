@@ -37,13 +37,16 @@ UPGRADE_STAGE = sorted([
     ".troy-mode/templates/rules.md", ".troy-mode/templates/rules.zh-CN.md", RECORD, *RULES,
 ])
 # The fake new rule of the next plugin version goes after the template's last real R row,
-# R26 (from tstack #147; R25, from tstack #146, sits before it since step S4).
-LAST_R_ID = "R26"
-NEW_R_ID = "R27"
+# R31 since step S5 (step S5 contract 10), which adds R30 and R31 after R26; R27 to R29 come
+# with later steps. Until step S5 the last row was R26 and the fake rule R27.
+LAST_R_ID = "R31"
+NEW_R_ID = "R32"
+# The template's real R rows since step S5: R01 to R26, R30, and R31.
+TEMPLATE_R_IDS = [f"R{n:02d}" for n in range(1, 27)] + ["R30", "R31"]
 NEW_RULE = {
-    "docs/rules.md": "| R27 | Every PR description names the rules it relies on. "
+    "docs/rules.md": "| R32 | Every PR description names the rules it relies on. "
                      "| Review | Product Manager | troy-mode | {{init-date}} |",
-    "docs/rules.zh-CN.md": "| R27 | 每个 PR 描述都写明它依据的规则。 | 审查 | 产品经理 "
+    "docs/rules.zh-CN.md": "| R32 | 每个 PR 描述都写明它依据的规则。 | 审查 | 产品经理 "
                            "| troy-mode | {{init-date}} |",
 }
 R03_EDITS = {
@@ -127,7 +130,7 @@ def apply_upgrade_changes(plugin: Path) -> None:
     """Turns a fake plugin into its next version, as the upgrade tests expect.
 
     Version NEW_VERSION; README.md changed; glossary.md added; escalation.md
-    dropped; an R row's text changed and the fake R27 added after R26 in both
+    dropped; an R row's text changed and the fake R32 added after R31 in both
     rules templates; the workflow, one troy-check module, and the commit-msg
     hook changed; and a new pattern in the Python pack's [paths] tests.
     """

@@ -27,11 +27,11 @@ Once a flow runs, troy-mode stops for Troy only at these steps (requirements 3.3
 | ID | Wait | How troy-mode asks |
 | --- | --- | --- |
 | W1 | The requirements, and each change of them | The PR and its summary for Troy; `Waiting for Troy: approve this PR` |
-| W2 | The architecture | The same |
+| W2 | The architecture, and each change of it outside a rule Troy approved | The same |
 | W3 | PR 1 and PR 2 of the first features, the question after them (whether Troy goes on approving, turns on spot checks, or lets troy-mode merge them), and, with spot checks on, a PR 1 or PR 2 marked risky | The same; the question in chat |
 | W4 | The version: Troy's device test and acceptance, and deferring an open bug | The release PR, `Waiting for Troy: accept <tag>`, and the checklist issue |
 | W5 | Rules: the retrospective's proposals Troy picks, each rule's enforcement and the choice for existing code, and a rule for every project | `Waiting for Troy: <rule question>` in chat, on the release PR or the rule's issue |
-| W6 | A change needs the requirements or the architecture to change | `Escalation: <trigger>` |
+| W6 | A change needs the requirements or the architecture to change, or a bug's plan PR reverses a decision of Troy's without changing the architecture (R30) | `Escalation: <trigger>` |
 | W7 | An author's work still fails after 3 attempts and a premise attempt, or after a ruling it was given | The same |
 | W8 | A new third-party dependency | The same |
 | W9 | An action outside troy-mode's rights | The same |

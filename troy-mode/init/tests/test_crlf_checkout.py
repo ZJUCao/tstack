@@ -102,7 +102,7 @@ class UpgradeCrlfTest(CrlfCase):
                 self.assertEqual((fields["version"], fields["updated"]), ("1.1", UPGRADE_DATE))
 
     def test_upgrade_in_a_crlf_checkout_replaces_r_rows_and_keeps_p_rows(self):
-        """The fake R27 arrives with the upgrade date, R03 gets its new wording, P rows stay last."""
+        """The fake R32 arrives with the upgrade date, R03 gets its new wording, P rows stay last."""
         self.report()
         wording = {"docs/rules.md": "changes at most 400 lines",
                    "docs/rules.zh-CN.md": "最多改动 400 行"}

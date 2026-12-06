@@ -7,7 +7,8 @@ helpers build that state on top of ``flow_helpers``' seed project:
 - ``rules_doc`` writes the rules table in the shape troy-init seeds from
   ``troy-mode/templates/rules.md``, template comments removed: front matter,
   the six-column rules table with the real R rows of the template (R01 to R26,
-  since step S4 of the plan after v0.2 added R25; R01 to R24 and R26 before),
+  R30, and R31 since step S5 of the plan after v0.2; R01 to R26 since step S4,
+  which added R25; R01 to R24 and R26 before),
   the project's P rows, and the change log. The Chinese mirror follows the
   same rows with Chinese cells (interface note, section 1).
 - ``PYPROJECT_TEXT`` and ``WORKFLOW_TEXT`` hold baseline lines: P01's in
@@ -141,10 +142,13 @@ def added(rule_id: str, version: str, date: str, choice: Optional[str]) -> tuple
                    f"新增 {rule_id}，Troy 批准。{zh}")
 
 
-# The template's seed row since step S4, which adds R25 (step S4 contract 4); before it, the
-# row said "without R25" (不含 R25).
-SEED_LOG = log_row("1.0", SEED_DATE, "Seeded with R01 to R26 from troy-mode.",
-                   "初始化，包含来自 troy-mode 的 R01 到 R26。")
+# The template's seed row since step S5, which adds R30 and R31 (step S5 contract 10); from
+# step S4, which added R25, until then it said "Seeded with R01 to R26 from troy-mode."
+SEED_LOG = log_row("1.0", SEED_DATE,
+                   "Seeded with R01 to R31 from troy-mode, without R27 to R29.",
+                   "初始化，包含来自 troy-mode 的 R01 到 R31，不含 R27 到 R29。")
+# The template's R rows since step S5 (step S5 contract 10): R27 to R29 come later.
+TEMPLATE_R_IDS = tuple(f"R{n:02d}" for n in range(1, 27)) + ("R30", "R31")
 DEFAULT_LOG = (SEED_LOG, added("P01", "2.0", "2026-11-08", "cleanup"),
                added("P02", "3.0", "2026-11-08", "when-touched"),
                added("P03", "4.0", "2026-11-09", "when-touched"))
@@ -152,10 +156,11 @@ DEFAULT_LOG = (SEED_LOG, added("P01", "2.0", "2026-11-08", "cleanup"),
 
 @functools.lru_cache(maxsize=None)
 def r_rows(lang: str = "en") -> tuple:
-    """The R rows of the rules template, R01 to R26, as troy-init seeds them.
+    """The R rows of the rules template, R01 to R26, R30, and R31, as troy-init seeds them.
 
     Until step S4 of the plan after v0.2 the template held R01 to R24 and R26; step S4 adds
-    R25 between them (step S4 contract 4), so the check now asks for all 26 rows.
+    R25 between them (step S4 contract 4), and step S5 adds R30 and R31 after R26 (step S5
+    contract 10), so the check now asks for ``TEMPLATE_R_IDS``.
 
     Args:
         lang: ``en`` or ``zh-CN``.
@@ -164,14 +169,15 @@ def r_rows(lang: str = "en") -> tuple:
         The rows, with ``{{init-date}}`` replaced by the seed date.
 
     Raises:
-        AssertionError: The template does not hold those 26 R rows.
+        AssertionError: The template does not hold exactly those R rows.
     """
     name = "rules.md" if lang == "en" else "rules.zh-CN.md"
     text = (TEMPLATES / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
     rows = tuple(line.replace("{{init-date}}", SEED_DATE) for line in text.split("\n")
                  if re.match(r"^\| R\d{2} \|", line))
-    if [row[2:5] for row in rows] != [f"R{n:02d}" for n in range(1, 27)]:
-        raise AssertionError(f"troy-mode/templates/{name} does not hold the rows R01 to R26")
+    if tuple(row[2:5] for row in rows) != TEMPLATE_R_IDS:
+        raise AssertionError(f"troy-mode/templates/{name} does not hold the rows R01 to R26, "
+                             "R30, and R31")
     return rows
 
 

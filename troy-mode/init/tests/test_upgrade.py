@@ -2,7 +2,7 @@
 
 The project is set up with version 0.1.0, gets P01 and P02 after its last R
 row, and is upgraded to a plugin with the changes of apply_upgrade_changes,
-whose rules templates gain the fake R27 after R26.
+whose rules templates gain the fake R32 after R31 (R27 after R26 until step S5).
 """
 
 import tomllib
@@ -15,8 +15,8 @@ from init_helpers import (
 from rules_helpers import (
     CHANGE_LOG_ROW, CHANGED_CHECK, CHANGED_HOOK, CHANGED_TEMPLATE, DROPPED_TEMPLATE,
     KEPT_TEMPLATE, NEW_PATTERN, NEW_TEMPLATE, NEW_R_ID, NEW_RULE, NEW_VERSION, P_ROWS, ROW,
-    RULE_TEMPLATES, UPGRADE_STAGE, add_p_rows, apply_upgrade_changes, change_log_rows,
-    front_matter, row_since, rule_rows,
+    RULE_TEMPLATES, TEMPLATE_R_IDS, UPGRADE_STAGE, add_p_rows, apply_upgrade_changes,
+    change_log_rows, front_matter, row_since, rule_rows,
 )
 
 
@@ -117,7 +117,7 @@ class UpgradeChangesTest(InitCase):
                 self.assertEqual(actual, expected)
 
     def test_upgrade_dates_a_new_rule_with_the_upgrade_date(self):
-        """The fake R27, new in the template, has the upgrade date; R01 keeps the setup date."""
+        """The fake R32, new in the template, has the upgrade date; R01 keeps the setup date."""
         self.report()
         for path in RULES:
             with self.subTest(path=path):
@@ -136,10 +136,11 @@ class UpgradeChangesTest(InitCase):
                 self.assertIn(text, rows["R03"])
 
     def test_upgrade_keeps_p_rows_after_the_r_rows_in_order(self):
-        """P01 and P02 stay in both tables, right after the fake R27, in their order; the R rows
-        before it are R01 to R26 (R01 to R24 and R26 until step S4 added R25)."""
+        """P01 and P02 stay in both tables, right after the fake R32, in their order; the R rows
+        before it are R01 to R26, R30, and R31 (R01 to R24 and R26 until step S4 added R25, and
+        R01 to R26 until step S5 added R30 and R31)."""
         self.report()
-        expected_ids = [f"R{n:02d}" for n in range(1, 27)] + [NEW_R_ID, "P01", "P02"]
+        expected_ids = TEMPLATE_R_IDS + [NEW_R_ID, "P01", "P02"]
         for path in RULES:
             with self.subTest(path=path):
                 rows = rule_rows(self.project.read(path))

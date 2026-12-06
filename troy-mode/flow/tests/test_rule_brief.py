@@ -138,7 +138,8 @@ ROWS = [
      ("DV5", "AR6", "TE3", "TE4", "DV2"), TEST_FIX),
     ("P02 test-fix", "rules", "P02", TEST_FIX_P02, ("TE6", "TM2"), ("DV5",), TEST_FIX_P02),
     ("R03, a row", "rules", "R03", None, ("AR6",), ("AR5", "DV5", "TE6", "CR1", "TM2"), None),
-    ("next R ID", "rules", "R27", None, ("AR6",), ("TM2", "AR5"), None),
+    # The template's R rows end with R31 since step S5 (step S5 contract 10), so R32 is next.
+    ("next R ID", "rules", "R32", None, ("AR6",), ("TM2", "AR5"), None),
     ("P01 without a rules file", "norules", "P01", None, ("AR6",), ("DV5",), None),
 ]
 
@@ -255,7 +256,7 @@ class ReadFirstTests(FlowCase):
             "AR5 on P01 with a docs title": ("rules", "P01", DOCS_P01, "AR5"),
             "AR6 in C/C++": ("cpp", "P01", None, "AR6"),
             "AR6 on R03": ("rules", "R03", None, "AR6"),
-            "AR6 on R27": ("rules", "R27", None, "AR6"),
+            "AR6 on R32": ("rules", "R32", None, "AR6"),
             "DV5": ("rules", "P01", REFACTOR, "DV5"),
             "CR1 on the refactor": ("rules", "P01", REFACTOR, "CR1"),
             "AR5 on the refactor": ("rules", "P01", REFACTOR, "AR5"),
@@ -291,7 +292,7 @@ class ReadFirstTests(FlowCase):
 
     def test_r_id_reads_the_plugin_folder(self):
         """AR6 on an R ID: AR6's files, then four plugin paths, absolute with ``/``."""
-        for name in ("AR6 on R03", "AR6 on R27"):
+        for name in ("AR6 on R03", "AR6 on R32"):
             with self.subTest(case=name):
                 found = self.read_first(name)
                 self.assertEqual(found[:len(AR6_READ)], AR6_READ)
@@ -389,7 +390,8 @@ class StopTests(FlowCase):
         "retired P03, TE6": ("rules", "P03", "[P03 test-fix] Apply P03 to tests", "TE6"),
         "retired P03, docs": ("rules", "P03", "[docs] Change the architecture for P03", "AR6"),
         "P07, neither a row nor next": ("rules", "P07", None, "AR6"),
-        "R30, neither a row nor next": ("rules", "R30", None, "AR6"),
+        # R30 is a row since step S5; R27 is a gap below the next R ID, R32 (contract 8).
+        "R27, a gap below the next R ID": ("rules", "R27", None, "AR6"),
         "next free P04 with a refactor title": ("rules", "P04", "[refactor] Apply P04 to x",
                                                 "DV5"),
         "next free P04 with a test-fix title": ("rules", "P04",

@@ -9,7 +9,7 @@ import re
 
 from troycheck.frontmatter import version_key
 
-from . import releases, rulestate, spot
+from . import bugplan, releases, rulestate, spot
 from . import repo as git
 from .nextentry import STILL_FAILS, attempt_flags, make
 from .repo import MAIN
@@ -38,15 +38,19 @@ def _is_release(pr: dict) -> bool:
 
 
 def _pr_order(pr: dict) -> tuple[int, int]:
-    """Sorts open PRs: side PRs, then feature stage PRs, then release PRs, each by number.
+    """Sorts open PRs: bugs' plan PRs, side PRs, feature stage PRs, then release PRs, by number.
 
-    A side PR comes before the stage PR it interrupts (F07 design 5.1, 8.7), and
-    a release PR waits for every other PR, such as a bug's (F08 design 3.3).
+    A bug's plan PR comes before its PR A (R30), a side PR before the stage PR it
+    interrupts (F07 design 5.1, 8.7), and a release PR waits for every other PR,
+    such as a bug's (F08 design 3.3).
     """
-    if _is_release(pr):
-        group = 2
+    title = str(pr.get("title") or "")
+    if bugplan.bug_of(title):
+        group = 0
+    elif _is_release(pr):
+        group = 3
     else:
-        group = 1 if feature_stage(str(pr.get("title") or "")) is not None else 0
+        group = 2 if feature_stage(title) is not None else 1
     return (group, int(pr.get("number", 0)))
 
 
@@ -70,6 +74,9 @@ def title_task(title: str) -> tuple[str | None, str | None]:
     rule = rulestate.pr_rule(title)
     if rule:
         item, task = rule
+    planned = bugplan.bug_of(title)
+    if planned:
+        task, item = "AR4", planned
     return task, item
 
 
@@ -201,13 +208,31 @@ def _approval_records(state: State) -> dict | None:
 
 
 def _bug_next(state: State) -> dict | None:
-    """The next entry for PR B of a bug whose PR A merged (design 11.1), or None."""
-    for bug in state.bugs:
-        if bug["test_merged"] and not bug["fixed"]:
-            bid = bug["id"]
+    """The next entry for a bug's next PR (design 11.1), or None.
+
+    PR B follows a merged PR A; PR A follows a merged plan PR (R30), with the
+    summary of the bug's open issue. Bugs are taken by number.
+    """
+    known = {bug["id"]: bug for bug in state.bugs}
+    planned = bugplan.merged(state.subjects)
+    for bid in sorted(set(known) | planned, key=lambda b: int(b[1:])):
+        bug = known.get(bid, {"test_merged": False, "fixed": False})
+        if bug["fixed"]:
+            continue
+        if bug["test_merged"]:
             return _next("bug", item=bid, task="DV3", title=f"[{bid} B/B fix] {bug['summary']}",
                          branch=f"troy-mode/{bid.lower()}-fix", merged_by="f07")
+        if bid in planned:
+            return _next("bug", item=bid, task="TE2", title=_pr_a_title(state, bid),
+                         branch=f"troy-mode/{bid.lower()}-test", merged_by="f07")
     return None
+
+
+def _pr_a_title(state: State, bid: str) -> str | None:
+    """PR A's title from the bug's open issue, or None when it is not open (R30)."""
+    issue = next((i for i in releases.open_bug_issues(state) if i["number"] == int(bid[1:])),
+                 None)
+    return f"[{bid} A/B test] {issue['title']}" if issue else None
 
 
 def _rework_next(state: State) -> dict | None:

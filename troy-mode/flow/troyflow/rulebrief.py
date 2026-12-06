@@ -11,7 +11,7 @@ from pathlib import Path
 from . import repo as git, summary
 from .repo import MAIN
 from .rulestate import RULES, RuleState, read_rules
-from .ruletable import P_ID, R_ID
+from .ruletable import P_ID, R_ID, number
 
 PLUGIN = Path(__file__).resolve().parents[3]
 PACK_CONFIG = ("pyproject.toml", ".clang-tidy", ".clang-format", ".troy-mode/config.toml",
@@ -67,6 +67,8 @@ R_SENTENCES = {
            "the rule when troy-init's upgrade brings it. Change no file, and report escalate "
            "with the proposal in Question, because Troy decides.",
 }
+PROVISIONAL = ("{item} is a provisional ID for this proposal; tstack gives the rule its ID when it "
+               "builds it.")
 
 
 @dataclass
@@ -80,6 +82,7 @@ class RuleContext:
         title: The PR title, or None.
         kind: "first", "docs", "refactor", "test-fix", or "every-project".
         files: The files on origin/main that hold the rule's baseline lines.
+        provisional: Whether an R ID is a new rule's provisional ID (D302).
     """
 
     problems: list[str]
@@ -88,6 +91,7 @@ class RuleContext:
     title: str | None = None
     kind: str = ""
     files: list[str] = field(default_factory=list)
+    provisional: bool = False
 
 
 def _stop(message: str) -> RuleContext:
@@ -96,17 +100,21 @@ def _stop(message: str) -> RuleContext:
 
 
 def _r_context(task: str, item: str, parsed, state: RuleState) -> RuleContext:
-    """The context of an R ID: AR6's proposal of a rule for every project."""
+    """The context of an R ID: AR6's proposal of a rule for every project.
+
+    A new rule takes any ID from the next one on, as a provisional ID: one
+    retrospective may propose several (D302, tstack #145).
+    """
     known = state.table.r_ids if state.table else []
     following = state.next_r_id() or "R01"
-    if item not in known and item != following:
+    if item not in known and number(item) < number(following):
         return _stop(f"{item} is neither an R rule of {RULES} on origin/main nor the next R ID, "
-                     f"{following}.")
+                     f"{following}, or a later one.")
     if parsed is not None:
         return _stop(f"AR6 proposes a rule for every project ({item}) without a PR: give no "
                      "--title.")
     return RuleContext([], FIRST_TASKS, f"{task} does not belong to a rule for every project; "
-                       "only AR6 runs.", None, "every-project")
+                       "only AR6 runs.", None, "every-project", provisional=item not in known)
 
 
 def _titled(task: str, item: str, parsed, title: str, new: bool,
@@ -168,6 +176,8 @@ def read_first(repo, task: str, ctx: RuleContext) -> list[str]:
 
 def sentences(ctx: RuleContext) -> dict[str, str]:
     """The task sentences for a rule item's context."""
+    if ctx.kind == "every-project" and ctx.provisional:
+        return {task: f"{text} {PROVISIONAL}" for task, text in R_SENTENCES.items()}
     if ctx.kind == "every-project":
         return dict(R_SENTENCES)
     if ctx.kind == "docs":

@@ -30,6 +30,12 @@ Planted bugs of the step S4 contract (section 6) caught here:
 On ``origin/main`` (``f5ffcb8``) every test fails: no file has R25's row, and the templates
 still say "except R25" and "without R25".
 
+Step S5 (step S5 contract 10) adds R30 and R31 after R26, with R27 to R29 left for later steps:
+the R rows become R01 to R26, R30, and R31, the comment "Rules R01 to R31 come from troy-mode,
+except R27 to R29, which a later version adds.", and the seed row "Seeded with R01 to R31 from
+troy-mode, without R27 to R29.", so this module now expects those; R25's row and the words
+"except R25" and "without R25" are checked as before.
+
 Run from the repository root:
 python -m unittest discover -s troy-mode/dev/tests -p test_s4_files.py -v
 """
@@ -57,14 +63,20 @@ RULE_ZH = ("审查把留给以后 PR 的工作列在 `Outside this PR:` 下，�
 ENFORCED_EN = "troy-mode: the reviewers' report field and the engine that reads it"
 ENFORCED_ZH = "troy-mode：审查报告的字段和读取它的引擎"
 # Per template: R25's six cells, the comment's range, the seed row's text, and the old words.
+# The range and the seed row are step S5's (step S5 contract 10).
 TEMPLATE_CASES = {
     "rules.md": (["R25", RULE_EN, "Process", ENFORCED_EN, "troy-mode", "{{init-date}}"],
-                 "Rules R01 to R26 come from troy-mode.",
-                 "Seeded with R01 to R26 from troy-mode.", ("except R25", "without R25")),
+                 "Rules R01 to R31 come from troy-mode, except R27 to R29, which a later version "
+                 "adds.",
+                 "Seeded with R01 to R31 from troy-mode, without R27 to R29.",
+                 ("except R25", "without R25")),
     "rules.zh-CN.md": (["R25", RULE_ZH, "流程", ENFORCED_ZH, "troy-mode", "{{init-date}}"],
-                       "R01 到 R26 来自 troy-mode。",
-                       "初始化，包含来自 troy-mode 的 R01 到 R26。", ("R25 除外", "不含 R25")),
+                       "R01 到 R31 来自 troy-mode，R27 到 R29 除外，它们在以后的版本加入。",
+                       "初始化，包含来自 troy-mode 的 R01 到 R31，不含 R27 到 R29。",
+                       ("R25 除外", "不含 R25")),
 }
+# The R rows since step S5: R01 to R26 with no gap, then R30 and R31.
+R_IDS = [f"R{n:02d}" for n in range(1, 27)] + ["R30", "R31"]
 # Per requirements document: R25's row in section 6 and the new row of 4.1.
 REQUIREMENTS_CASES = {
     "requirements.md": (
@@ -113,11 +125,12 @@ class RulesTemplateTests(unittest.TestCase):
     """R25's row, the template comment, and the seed row in both rules templates."""
 
     def test_r_rows_are_r01_to_r26(self):
-        """Both templates hold the R rows R01 to R26, each once, in order, with no gap."""
+        """Both templates hold the R rows R01 to R26, each once, in order, with no gap, and,
+        since step S5, R30 and R31 after them."""
         for name in TEMPLATE_CASES:
             with self.subTest(template=name):
                 ids = [R_ROW.match(line).group(1) for line in r_lines(read(TEMPLATES / name))]
-                self.assertEqual(ids, [f"R{n:02d}" for n in range(1, 27)])
+                self.assertEqual(ids, R_IDS)
 
     def test_r25_cells(self):
         """R25's row: the issue's rule text, Process (流程), the reviewers' report field and the
@@ -129,8 +142,8 @@ class RulesTemplateTests(unittest.TestCase):
                 self.assertEqual(found, [row])
 
     def test_comment_names_r01_to_r26(self):
-        """The template comment says that R01 to R26 come from troy-mode, and no text of the
-        template still makes R25 an exception."""
+        """The template comment says that R01 to R26 come from troy-mode (R01 to R31 except R27
+        to R29 since step S5), and no text of the template still makes R25 an exception."""
         for name, (_, comment, _, old) in TEMPLATE_CASES.items():
             with self.subTest(template=name):
                 text = read(TEMPLATES / name)
@@ -141,7 +154,9 @@ class RulesTemplateTests(unittest.TestCase):
 
     def test_seed_row_names_r01_to_r26(self):
         """The change log's 1.0 row says "Seeded with R01 to R26 from troy-mode." (初始化，包含来自
-        troy-mode 的 R01 到 R26。), and no text of the template says "without R25"."""
+        troy-mode 的 R01 到 R26。), since step S5 "Seeded with R01 to R31 from troy-mode, without
+        R27 to R29." (初始化，包含来自 troy-mode 的 R01 到 R31，不含 R27 到 R29。), and no text of
+        the template says "without R25"."""
         for name, (_, _, seed, old) in TEMPLATE_CASES.items():
             with self.subTest(template=name):
                 text = read(TEMPLATES / name)
