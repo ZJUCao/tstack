@@ -4,6 +4,7 @@ Everything here comes from origin/main, the open PRs, and F07's comments on
 them. The progress file is only a view of it (progress.py).
 """
 
+import re
 from dataclasses import dataclass, field
 
 from . import ci, github, plugincheck, repo as git, rulestate, spot
@@ -13,7 +14,8 @@ from .requirements import Feature, approved, doc_version, order_problems, parse_
     parse_order
 from .rework import change_index, in_rework, is_change
 from .sections import adds_no_interface
-from .stages import TROY_STAGES, current_stage, feature_stage, merged_stages, parse_subject
+from .stages import TROY_STAGES, current_stage, feature_stage, merged_stages, parse_subject, \
+    plain
 from .versions import Plan, parse_plan, plan_path, versions_of
 
 INSTALL = ".troy-mode/install.toml"
@@ -22,6 +24,7 @@ ARCHITECTURE = "docs/architecture.md"
 SETUP_TITLE = "[rules] Set up troy-mode"
 TROY_DOCS_TITLES = ("[docs] Add the requirements", "[docs] Add the architecture")
 BUG_KINDS = ("test", "fix", "test-fix")
+ARCHITECTURE_CHANGE = re.compile(r"\[docs\] Change the architecture for (?:F\d{2,3}|B[1-9]\d*)")
 
 
 @dataclass
@@ -114,11 +117,16 @@ class State:
     def merged_by(self, title: str | None) -> str:
         """Says who merges a PR with this title: "troy" or "f07" (design 8.6).
 
-        With spot checks on, a later feature's PR 1 or PR 2 waits for Troy only
-        when it is marked risky; while an overturn turns them off, every one
-        waits again (F18 design 7.1, 7.2, and 7.4).
+        A feature's or a bug's "[docs] Change the architecture for <ID>" waits
+        for Troy (W2, D300); a P rule's stays F07's, since Troy approved its
+        change in the rule's proposal (F09 D82). With spot checks on, a later
+        feature's PR 1 or PR 2 waits for Troy only when it is marked risky;
+        while an overturn turns them off, every one waits again (F18 design
+        7.1, 7.2, and 7.4).
         """
         if title in TROY_DOCS_TITLES or is_change(title or ""):
+            return "troy"
+        if ARCHITECTURE_CHANGE.fullmatch(plain(title or "")):
             return "troy"
         found = feature_stage(title or "")
         if not found or found[1] not in TROY_STAGES:

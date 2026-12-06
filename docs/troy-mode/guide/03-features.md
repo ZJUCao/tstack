@@ -113,7 +113,7 @@ Some problems need a small PR of their own in the middle of a stage. troy-mode o
 
 | Problem | What troy-mode does | PRs |
 | --- | --- | --- |
-| The Developer says a test is wrong | The Test Manager rules. Wrong code: the Developer tries again. Wrong test: the Test Engineer fixes only that test. | `[F04 test-fix] <summary>` |
+| The Developer or a reviewer says a test is wrong, also after the feature's tests merged | The Test Manager rules, never the Product Manager (R31). Wrong code: the Developer tries again, or after the implementation merged, it is a bug. Wrong test: the Test Engineer fixes only that test, and the PR's description opens with the ruling. | `[F04 test-fix] <summary>` |
 | Coverage below R11 | The Test Manager decides what the uncovered code is: code nothing needs is deleted, a case the test plan missed is added and tested, behavior not in the design goes to the Interface Designer, and untestable code is excluded with a reason the Test Manager approves. | `[docs] Add cases to the F04 test plan`, then `[F04 test-fix] <summary>` |
 | A new third-party dependency (R16) | The Architect reviews it and escalates to you with a recommendation. You accept or refuse. | On yes: `[docs] Accept the dependency <name>`, with an ADR |
 

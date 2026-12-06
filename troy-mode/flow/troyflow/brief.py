@@ -12,16 +12,19 @@ review loop's round 3, and --premise, an author's fourth attempt that tests
 the premise first (F18 design 5 and 6). Each review's Task asks for the work
 it leaves to a later PR as follow-ups (R25, tstack #146); the follow-ups
 already recorded on a PR reach its later rounds through Input, from the main
-session, so that this module reads no PR comment (F07 design 6.7).
+session, so that this module reads no PR comment (F07 design 6.7). A bug whose
+fix changes approved documents gets one plan PR before PR A, whose tasks get
+their own sentences, and TE2 waits while it is open (R30, tstack #151); TM4
+rules in a feature's test-fix PR once its tests merged (R31, tstack #152).
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from troycheck.titles import parse_title
 
-from . import PLUGIN_PREFIX, cards, checksteps, junittime, mocknotes, notes as later_notes, \
-    premise, repo as git, risks, rulebrief, summary, teambrief
+from . import PLUGIN_PREFIX, bugplan, cards, checksteps, junittime, mocknotes, \
+    notes as later_notes, premise, repo as git, risks, rulebrief, summary, teambrief
 from .errors import FlowError
 from .repo import MAIN
 from .requirements import FEATURE_ID, parse_features
@@ -52,7 +55,7 @@ BUG_ID = re.compile(r"B[1-9]\d*")
 # AR8 rules where a review loop other than the Architect's own reaches round 3
 # (F18 design 5.1); the Product Manager rules on a [docs] design update (PM7).
 ACCEPTED_TASKS = ("AR4",)
-TEST_FIX_TASKS = ("TE3", "TE4", "TM2", "CR1", "AR3", "AR5", "AR8")
+TEST_FIX_TASKS = ("TE3", "TE4", "TM2", "TM4", "CR1", "AR3", "AR5", "AR8")
 DOCS_TASKS = ("TM1", "IF2", "AR2", "IF3", "AR3", "AR4", "AR5")
 BUG_A_TASKS = ("TM5", "AR3", "AR5", "TE2", "TM2", "CR1", "AR8")
 BUG_TEST_TASKS = ("TE2", "TM2", "CR1", "AR3", "AR5", "AR8")
@@ -121,8 +124,11 @@ _SENTENCES = {
     "TM4": "rule on the disputed test in Input: is the test or the code of {item} wrong? Change "
            "no file.",
     "TM5": "triage the bug report in Input: a bug, for which the Test Engineer writes a "
-           "reproduction test, or a misunderstood requirement, which goes to the Product Manager "
-           "as a change. Name the features it touches. Change no file.",
+           "reproduction test; a bug whose fix changes approved documents, such as the "
+           "architecture, an ADR, an interface design, or a test plan, for which the Architect "
+           "plans every document and test change first in one documents PR (R30): name each "
+           "document that changes; or a misunderstood requirement, which goes to the Product "
+           "Manager as a change. Name the features it touches. Change no file.",
     "TM6": "approve or reject the written reason for the coverage exclusion in Input (R11). "
            "Change no file.",
     "TM8": "rule on each mismatch of the real run in Input, for {item}: give its kind (bug, "
@@ -183,6 +189,35 @@ _VERSION_SENTENCES = {
            "code differs from the plan, not because the test is wrong. When a scenario no "
            "longer matches the requirements, say so: the plan goes back to TM7 first.",
 }
+# A bug's plan PR: every document and test change of its fix, ahead of PR A (R30).
+_PLAN_SENTENCES = {
+    "AR4": "plan every document and test change that the fix of bug {item} in Input needs, in "
+           "this PR (R30): when the architecture changes, write the ADR with the status Proposed "
+           "and the change to docs/architecture.md and its mirror; list the design sections, the "
+           "test plan cases, and the existing tests that change, each with its feature; and give "
+           "Troy three options in the summary: fix now, keep the risk, or fix in a patch, with "
+           "your recommendation. " + summary.SENTENCE,
+    "IF2": "update the interface design of each feature that the Architect's plan for bug {item} "
+           "in Input names, in the feature's design.md and its mirror, only in the sections that "
+           "the plan lists.",
+    "AR2": "review the design changes of this PR for bug {item} against the Architect's plan in "
+           "Input, and fill section 4 of each changed design in both languages. Change nothing "
+           "else in the designs or their mirrors.",
+    "TM1": "update the test plan of each feature that the Architect's plan for bug {item} in "
+           "Input names, in the feature's test-plan.md and its mirror: change the cases that the "
+           "plan lists, and add a case for each changed design section that has none.",
+    "IF3": "answer the Test Manager's question in Input from the designs that the plan of bug "
+           "{item} changes in this PR.",
+}
+# PR A after a merged plan also changes the existing tests that the plan names (R30).
+_PLAN_TE2 = ("Also change the existing tests that the merged plan of {item} names, as its "
+             "documents now say (R30).")
+# R31: TM4 in a feature's test-fix PR, raised by the Developer or a reviewer.
+_TEST_FIX_SENTENCES = {
+    "TM4": "rule on the disputed test in Input, which the Developer or a reviewer raised: is the "
+           "test of {item} wrong, the code, or neither? Change no file.",
+}
+_WRONG_CODE = "Wrong code is a bug: say what its reproduction test must show."
 # A [docs] side PR asks the authors of documents for an addition, not a first draft.
 _DOCS_SENTENCES = {
     "TM1": "add the cases in Input to the test plan of {item} in {folder}/test-plan.md and its "
@@ -203,10 +238,11 @@ class Target:
         stage: The feature's stage for the report, or None.
         title: The PR title, or None.
         feature: The feature's row, or None for a bug, a version, or a rule.
-        side: "test-fix" or "docs" for a side PR, else None.
+        side: "test-fix", "docs", or "plan" (a bug's plan PR) for a side PR, else None.
         version: The version of a version item, else None.
         rule: The context of a rule item, else None.
         review: CR2's tag and base words, else None.
+        extra: Sentences that follow the task's own sentence in this context.
     """
 
     problems: list[str]
@@ -219,6 +255,7 @@ class Target:
     version: str | None = None
     rule: rulebrief.RuleContext | None = None
     review: dict | None = None
+    extra: list[str] = field(default_factory=list)
 
 
 def _stop(message: str) -> Target:
@@ -312,8 +349,10 @@ def _feature_target(repo, task: str, item: str, parsed, title: str | None, featu
     if parsed.kind == "test-fix" and parsed.id == item:
         if 4 not in merged:
             return _stop(f"{item}'s tests stage has not merged, so it has no tests to fix.")
+        # R31: once the implementation merged, wrong code is a bug.
+        extra = [_WRONG_CODE] if task == "TM4" and 5 in merged else []
         return Target([], TEST_FIX_TASKS, f"{task} does not belong to a test fix PR.", stage,
-                      title, feature, "test-fix")
+                      title, feature, "test-fix", extra=extra)
     if parsed.kind == "docs":
         return Target([], DOCS_TASKS, f"{task} does not belong to a [docs] side PR.", stage,
                       title, feature, "docs")
@@ -328,10 +367,18 @@ def _bug_target(item: str, task: str, parsed, title: str | None, subjects: list[
     test = next((p for p in titles if p.kind == "test"), None)
     step = "B" if test else "A"
     why = f"{task} does not belong to step {step} of bug {item}."
+    # R30: PR A after a merged plan also changes the tests that the plan names.
+    extra = [_PLAN_TE2] if task == "TE2" and item in bugplan.merged(subjects) else []
     if parsed is None and test:
         return Target([], BUG_FIX_TASKS, why, None, f"[{item} B/B fix] {test.summary}")
     if parsed is None:
-        return Target([], BUG_A_TASKS, why)
+        return Target([], BUG_A_TASKS, why, extra=extra)
+    planned = bugplan.bug_of(title)
+    if planned is not None and planned != item:
+        return _stop(f"--title {title!r} does not fit bug {item}.")
+    if planned is not None:
+        return Target([], bugplan.TASKS, f"{task} does not belong to the plan PR of bug {item}.",
+                      None, title, side="plan")
     if parsed.kind == "docs":
         return Target([], BUG_DOCS_TASKS, why, None, title, side="docs")
     allowed = {("test", "A"): BUG_TEST_TASKS, ("fix", "B"): BUG_FIX_TASKS,
@@ -339,7 +386,7 @@ def _bug_target(item: str, task: str, parsed, title: str | None, subjects: list[
     if parsed.id != item or allowed is None:
         return _stop(f"--title {title!r} does not fit step {step} of bug {item}.")
     side = "test-fix" if parsed.kind == "test-fix" else None
-    return Target([], allowed, why, None, title, side=side)
+    return Target([], allowed, why, None, title, side=side, extra=extra)
 
 
 def _version_target(repo, task: str, version: str, parsed, title: str | None,
@@ -512,6 +559,8 @@ def build(args) -> tuple[dict, int]:
                                   f"{args.task} is no author task: "
                                   f"{', '.join(premise.TASKS)} (F18 design 6).")
     report["problems"] += cards.problems(args.task)
+    if not target.problems and args.task in target.allowed:
+        report["problems"] += _open_plan(repo, args.task, args.item, target)
     if report["problems"]:
         return report, 1
     if target.feature is not None:
@@ -522,6 +571,20 @@ def build(args) -> tuple[dict, int]:
             report["problems"] = [f"{exc}. Run brief again once gh works."]
             return report, 1
     return _fill(report, args, repo, config, features, subjects, text, target), 0
+
+
+def _open_plan(repo, task: str, item: str | None, target: Target) -> list[str]:
+    """Stops TE2 while the bug's plan PR is open: PR A follows the merged plan (R30)."""
+    if task != "TE2" or not BUG_ID.fullmatch(item or "") or target.side is not None:
+        return []
+    try:
+        number = bugplan.open_plan(repo, item)
+    except FlowError as exc:
+        return [f"the open PRs could not be read from GitHub: {exc}. Run brief again once gh "
+                "works."]
+    if number is None:
+        return []
+    return [f"{item}'s plan PR #{number} is open: TE2 writes PR A after it merges (R30)."]
 
 
 def _slow_suite(report: dict, repo, team, config, item: str | None,
@@ -568,6 +631,10 @@ def _fill(report: dict, args, repo, config, features, subjects, text, target: Ta
         sentences.update(_BUG_SENTENCES)
     if target.side == "docs":
         sentences.update(_DOCS_SENTENCES)
+    if target.side == "plan":
+        sentences.update(_PLAN_SENTENCES)
+    if target.side == "test-fix" and feature is not None:
+        sentences.update(_TEST_FIX_SENTENCES)
     values = {"item": item, "folder": folder, "title": title}
     if target.rule:
         sentences.update(rulebrief.sentences(target.rule))
@@ -580,7 +647,7 @@ def _fill(report: dict, args, repo, config, features, subjects, text, target: Ta
         under = version.replace(".", "_")
         values.update(plan=plan_path(version), under=under, upper=under.upper(),
                       features=", ".join(versions_of(features).get(version, [])))
-    sentence = sentences[task].format(**values)
+    sentence = " ".join([sentences[task]] + target.extra).format(**values)
     if team:
         sentence += " " + teambrief.sentence(team)
         report["team"] = {"id": team.id, "worktree": team.root}

@@ -18,7 +18,7 @@ DECIDE = 1
 NOTHING = {ZH: "没有需要你决定的事。", EN: "Nothing to decide."}
 RECOMMENDED = {ZH: ("推荐：", "推荐:"), EN: ("Recommended:",)}
 DOCS_SUMMARIES = ("Add the requirements", "Change the requirements", "Add the architecture",
-                  "Change the architecture")
+                  "Change the architecture", "Change the documents")
 
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 _INLINE_CODE = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)")

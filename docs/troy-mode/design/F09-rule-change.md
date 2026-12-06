@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F09 in [requirements 1.25](../requirements.md#72-feature-list) |
-| Version | 1.3 |
-| Date | 2026-11-18 |
-| Status | Approved by Troy on 2026-11-08, with D79 to D85. Version 1.1 records Troy's standing permission for trials (section 10.3). Version 1.2 records the details the build settled (section 3.3) and the trial's facts (section 10.3). Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. |
+| Version | 1.4 |
+| Date | 2026-12-06 |
+| Status | Approved by Troy on 2026-11-08, with D79 to D85. Version 1.1 records Troy's standing permission for trials (section 10.3). Version 1.2 records the details the build settled (section 3.3) and the trial's facts (section 10.3). Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. Version 1.4 adds provisional R IDs for a rule for every project (D302 of the plan after v0.2, which Troy approved on 2026-11-30). |
 | Source of truth | This English file. [`F09-rule-change.zh-CN.md`](F09-rule-change.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -175,6 +175,8 @@ A rule for every troy-mode project lives in troy-pstack and ships in a new plugi
 
 Opening the issue reaches outside the project, so it always needs Troy's yes, as creating a repository does (F06 D52).
 
+**Provisional R IDs (plan after v0.2, D302, tstack #145).** In recipe-menu's v0.2.0 retrospective Troy picked seven rules for every project, and `brief --task AR6` took only the next R ID, so every proposal was briefed as R25. So AR6 for a rule for every project accepts any R ID from the next free one on, and its Task adds: "<ID> is a provisional ID for this proposal; tstack gives the rule its ID when it builds it." The main session gives each proposal of one retrospective its own provisional ID, in order, and the issue's title names the proposal. An R ID below the next free one must be in the table, as before; an R rule that is there gets no such sentence, since its ID is already real.
+
 ## 6. Changing and retiring rules (D84)
 
 - **A P rule changes** through the same steps, with `[rules] Change P01, <summary>`. `rule-row` replaces the row, keeps its Since date, and records the change in the change log. Config and baseline lines change in the same PR.
@@ -302,3 +304,4 @@ Requirements 1.25 records the approved changes:
 | 1.1 | 2026-11-08 | Section 10.3 and D85: the trial runs under Troy's standing permission for troy-mode trials on `ZJUCao/troy-mode-trial`, which Troy added on 2026-11-08, in place of a yes in chat. A process change of Troy's, not a requirement change. |
 | 1.2 | 2026-11-08 | Section 3.3: the details the build settled: the rules table and its IDs, the rule file, baseline lines, how `status` and `brief` treat rules, and the next R ID. Section 10.3: what the trial ran and the three gaps it found, now fixed. |
 | 1.3 | 2026-11-18 | F07 D201, from tstack issue #46, approved by Troy on 2026-11-18: `rule-row`'s refusal when either file has no change-log table, which the build already had, is now written down, and its problem names the headings looked for (section 3.3). |
+| 1.4 | 2026-12-06 | Step S5 of the plan after v0.2 (D302, tstack #145 fault 3, plugin 0.25.0): AR6 for a rule for every project accepts any R ID from the next free one on, as a provisional ID that its brief names; an R ID below it must be in the table (section 5.6). |
