@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Plan | F17's steps 3 and 4 with the `interrogate` replay, the seven rules for every project from recipe-menu's v0.2.0 retrospective (tstack #146 to #152), and tstack issue #145 |
-| Version | 1.5 |
+| Version | 1.6 |
 | Date | 2026-12-06 |
-| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. Version 1.1 records S1's status in section 5.1, 1.2 S2's, 1.3 S3's, 1.4 S4's, and 1.5 S5's. |
+| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. Version 1.1 records S1's status in section 5.1, 1.2 S2's, 1.3 S3's, 1.4 S4's, 1.5 S5's, and 1.6 S6's. |
 | Source of truth | This English file. [`plan-after-v0.2.zh-CN.md`](plan-after-v0.2.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -181,7 +181,7 @@ Each step is one PR with one commit, except S10, a probe. S1 comes first. S2 to 
 | S3 | Follow-ups: the engine and the skill | R25 (#146), part 1 | None | None | $0 | $0 | Built in tstack PR #158 (plugin 0.23.0): written and checked by tests in the engine and the skill, $0 spent, no exam case affected; reviewers do not write the block until S4; not yet used on a real project |
 | S4 | Briefs for reviews and tests | F17 step 3, R25 part 2 | TE1, TE3, TE4, TM2, AR2, AR8, CR1, CR2 | te-plan-asserts (target), tm-test-review, ar-design-review, ar-error-review, cr-mock-review, cr-test-review | $187.20 | $374.40 | Built in tstack PR #160 (plugin 0.24.0): written, checked by tests and by role exam 2026-12-01-2 (te-plan-asserts from 3 of 5 to 5 of 5 and tm-test-review from 4 of 5 to 5 of 5, the four Architect and Code Reviewer cases not worse), $273.79 spent; not yet used on a real project |
 | S5 | A bug's plan PR, test-fix rulings, architecture approvals, provisional R IDs | R30 (#151), R31 (#152), #145 faults 2 and 3 | TM4, TM5, AR4, IF2, IF3, TM1, AR2 on a bug, TE2, AR6 | None | $0 | $0 | Built in tstack PR #162 (plugin 0.25.0): written and checked by tests, no exam case affected, $0 spent; not yet used on a real project |
-| S6 | The model fix | R27 (#148) | TE2, TM2, CR1 on bug PR A, TM5 | None | $0 | $0 | Not started |
+| S6 | The model fix | R27 (#148) | TE2, TM2, CR1 on bug PR A, TM5 | None | $0 | $0 | Built in tstack PR #164 (plugin 0.26.0): written and checked by tests, no exam case affected, $0 spent; the model fix ran on the bug PRs of the Python and C/C++ sample projects in tstack's CI; not yet used on a real project |
 | S7 | The `[version]` PR | R28 (#149) | None | None | $0 | $0 | Not started |
 | S8 | An acceptance without some device-test scenarios | R29 (#150) | None | None | $0 | $0 | Not started |
 | S9 | `reflect` in the retrospective, and its replay | F17 step 4 | None | None, plus the replay | $15.00 | $25.00 | Not started |
@@ -298,3 +298,4 @@ Troy approved every decision on 2026-11-30 with the recommendation ("全按推�
 | 1.3 | 2026-12-01 | S3's status in section 5.1: built in tstack PR #158 (plugin 0.23.0), written and checked by tests in the engine and the skill, $0 spent, no exam case affected; reviewers do not write the block until S4, and it is not yet used on a real project. Requirements 1.78 adds P5's sentence for R25, P8's clause for follow-ups, and F07's status. |
 | 1.4 | 2026-12-06 | S4's status in section 5.1: built in tstack PR #160 (plugin 0.24.0), written and checked by tests and by role exam 2026-12-01-2 (te-plan-asserts from 3 of 5 to 5 of 5 and tm-test-review from 4 of 5 to 5 of 5, the four Architect and Code Reviewer cases not worse), $273.79 spent, and not yet used on a real project. Requirements 1.79 adds R25's row (P1) and F17's P3 row, and 1.80 P4's paragraph "Follow-ups", P8's clause for D297, and the statuses of F07 and F17. |
 | 1.5 | 2026-12-06 | S5's status in section 5.1: built in tstack PR #162 (plugin 0.25.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. Requirements 1.81 adds the rows of R30 and R31 (P1), and 1.82 P2's item 2, P3's paragraph for R30, P4's change to "Disputed tests", P7, P8's clauses for R30, R31, D300, and D302, and F07's status. |
+| 1.6 | 2026-12-06 | S6's status in section 5.1: built in tstack PR #164 (plugin 0.26.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. The model fix ran on the bug PRs of the Python and C/C++ sample projects in tstack's CI, so the C/C++ model fix of section 8 has now run on a sample. Requirements 1.83 adds R27's row (P1), and 1.84 P3's sentence for R27, P8's clauses for R27 in F02 and F03, and the statuses of F02, F03, and F07. |
