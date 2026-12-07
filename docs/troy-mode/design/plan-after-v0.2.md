@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Plan | F17's steps 3 and 4 with the `interrogate` replay, the seven rules for every project from recipe-menu's v0.2.0 retrospective (tstack #146 to #152), and tstack issue #145 |
-| Version | 1.6 |
-| Date | 2026-12-06 |
-| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. Version 1.1 records S1's status in section 5.1, 1.2 S2's, 1.3 S3's, 1.4 S4's, 1.5 S5's, and 1.6 S6's. |
+| Version | 1.7 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. Version 1.1 records S1's status in section 5.1, 1.2 S2's, 1.3 S3's, 1.4 S4's, 1.5 S5's, 1.6 S6's, and 1.7 S7's. |
 | Source of truth | This English file. [`plan-after-v0.2.zh-CN.md`](plan-after-v0.2.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -162,7 +162,7 @@ As the issue gives it: `accept-version --not-run <IDs>|none` and `--notes-zh-fil
 
 ### 4.9 `reflect` in the retrospective (F17 D166)
 
-As F17 design section 8 gives it, unchanged: `retro --tag <tag> --digest`, `reflect`'s three lenses and its synthesizer as read-only subagents, troy-mode's routing of their output, and the replay of v0.1's records as its check, which passes when the proposals name at least two of the four lessons that v0.1's retrospective missed. It comes after S3 and S8, which also change `retro.py`. F17's P3 lands the `reflect` row of requirements 4.1, and its P5 item 6 of 5.5, together with this plan's P5.
+As F17 design section 8 gives it, unchanged: `retro --tag <tag> --digest`, `reflect`'s three lenses and its synthesizer as read-only subagents, troy-mode's routing of their output, and the replay of v0.1's records as its check, which passes when the proposals name at least two of the four lessons that v0.1's retrospective missed. It comes after S3 and S8, which also change `retro.py`. F17's P3 lands the `reflect` row of requirements 4.1, and its P5 item 7 of 5.5, together with this plan's P5.
 
 ### 4.10 The `interrogate` replay (F17 D167)
 
@@ -182,7 +182,7 @@ Each step is one PR with one commit, except S10, a probe. S1 comes first. S2 to 
 | S4 | Briefs for reviews and tests | F17 step 3, R25 part 2 | TE1, TE3, TE4, TM2, AR2, AR8, CR1, CR2 | te-plan-asserts (target), tm-test-review, ar-design-review, ar-error-review, cr-mock-review, cr-test-review | $187.20 | $374.40 | Built in tstack PR #160 (plugin 0.24.0): written, checked by tests and by role exam 2026-12-01-2 (te-plan-asserts from 3 of 5 to 5 of 5 and tm-test-review from 4 of 5 to 5 of 5, the four Architect and Code Reviewer cases not worse), $273.79 spent; not yet used on a real project |
 | S5 | A bug's plan PR, test-fix rulings, architecture approvals, provisional R IDs | R30 (#151), R31 (#152), #145 faults 2 and 3 | TM4, TM5, AR4, IF2, IF3, TM1, AR2 on a bug, TE2, AR6 | None | $0 | $0 | Built in tstack PR #162 (plugin 0.25.0): written and checked by tests, no exam case affected, $0 spent; not yet used on a real project |
 | S6 | The model fix | R27 (#148) | TE2, TM2, CR1 on bug PR A, TM5 | None | $0 | $0 | Built in tstack PR #164 (plugin 0.26.0): written and checked by tests, no exam case affected, $0 spent; the model fix ran on the bug PRs of the Python and C/C++ sample projects in tstack's CI; not yet used on a real project |
-| S7 | The `[version]` PR | R28 (#149) | None | None | $0 | $0 | Not started |
+| S7 | The `[version]` PR | R28 (#149) | None | None | $0 | $0 | Built in tstack PR #166 (plugin 0.27.0): written and checked by tests, no exam case affected, $0 spent; not yet used on a real project |
 | S8 | An acceptance without some device-test scenarios | R29 (#150) | None | None | $0 | $0 | Not started |
 | S9 | `reflect` in the retrospective, and its replay | F17 step 4 | None | None, plus the replay | $15.00 | $25.00 | Not started |
 | S10 | The `interrogate` replay | F17 D167 | None | None, no PR unless it passes | $15.00 | $25.00 | Not started |
@@ -232,7 +232,7 @@ Above Troy's $60 line, so it needs Troy's yes. F17's step 3, step 4, and the rep
 
 ## 6. Requirement text (proposals)
 
-F17's approved proposals P3 (the rows of requirements 4.1) and P5 (item 6 of 5.5) land with S4 and S9 as F17 design 11 says; they are not repeated here. Status changes are not requirement changes. This plan's proposals:
+F17's approved proposals P3 (the rows of requirements 4.1) and P5 (item 7 of 5.5) land with S4 and S9 as F17 design 11 says; they are not repeated here. Status changes are not requirement changes. This plan's proposals:
 
 | # | Where | Proposed text | Decision | Lands with |
 | --- | --- | --- | --- | --- |
@@ -240,7 +240,7 @@ F17's approved proposals P3 (the rows of requirements 4.1) and P5 (item 6 of 5.5
 | P2 | 3.3, items 2 and 4 | Item 2: "Each project's overall architecture, and each later change of it, except a change that a rule Troy approved already holds (5.8)." Item 4 adds: "Troy may accept a version without running some of Troy's scenarios; its features then keep their statuses until a later device test, which Troy asks for, passes those scenarios (R29)." | D300, R29 | S5 and S8 |
 | P3 | 5.3 | Step 2 adds: "It passes with the model fix that its PR carries, which CI applies (R27)." A new paragraph after step 3: "When a bug's fix needs an approved document to change, the Architect plans every document and test change in one run, and one documents PR holds them ahead of PR A. Troy decides once, on that PR, when it changes the architecture or a point Troy decided (R30)." | R27, R30 | S6 and S5 |
 | P4 | 5.2: after the Architect's checklist, and "Disputed tests" | A new paragraph, "Follow-ups": "A review lists the work it leaves to a later PR apart from its findings. troy-mode keeps each as a follow-up until a merged PR names it, a note for a later feature takes it over, or troy-mode drops it with a reason (R25)." "Disputed tests" becomes: "The Developer or a reviewer raises it, also after the feature's tests merged. The Test Manager rules before the test or the code changes (R31)." The rest stays. | R25, R31 | S4 and S5 |
-| P5 | 5.5 | A new item before the version tests: "Each release first raises the project's version to its tag in a `[version]` PR (R28)." Item 3 adds: "Troy may accept without running some scenarios; the acceptance record names them (R29)." Item 6, as F17's P5 has it, adds: "Before the release test, troy-mode resolves the open follow-ups, and the retrospective lists them (R25)." | R25, R28, R29 | S3, S7, S8 |
+| P5 | 5.5 | A new item before the version tests: "Each release first raises the project's version to its tag in a `[version]` PR (R28)." Item 4, the release test, adds: "Troy may accept without running some scenarios; the acceptance record names them (R29)." Item 7, as F17's P5 has it, adds: "Before the release test, troy-mode resolves the open follow-ups, and the retrospective lists them (R25)." | R25, R28, R29 | S3, S7, S8 |
 | P6 | 5.6, the row "Each stage" | What runs: "The current feature's tests. When the full suite takes more than 100 seconds, a role runs only the PR's tests, and the main session runs the full suite (R26)." | R26 | S2 |
 | P7 | 5.7, first item | Adds: "A change of the architecture waits for Troy as its own PR, which Troy approves as in 3.3." | D300 | S5 |
 | P8 | 7.2, the descriptions of F02, F03, F04, F07, F08, and F15 | Each gains one clause with its rule or decision: F02, the `[version]` check and the model-fix check (R27, R28); F03, the packs' model-fix step and the C/C++ version (R27, R28); F04, the rules' words for roles come through the brief (D297); F07, waits that end when Troy answers (D301), follow-ups (R25), role checks on a slow suite (R26), a bug's plan PR (R30), test-fix rulings (R31), Troy's approval of an architecture change PR (D300), and provisional R IDs (D302); F08, the `[version]` PR and an acceptance without some scenarios (R28, R29); F15, the later device test's checklist (R29). | All | Each with its step |
@@ -299,3 +299,4 @@ Troy approved every decision on 2026-11-30 with the recommendation ("全按推�
 | 1.4 | 2026-12-06 | S4's status in section 5.1: built in tstack PR #160 (plugin 0.24.0), written and checked by tests and by role exam 2026-12-01-2 (te-plan-asserts from 3 of 5 to 5 of 5 and tm-test-review from 4 of 5 to 5 of 5, the four Architect and Code Reviewer cases not worse), $273.79 spent, and not yet used on a real project. Requirements 1.79 adds R25's row (P1) and F17's P3 row, and 1.80 P4's paragraph "Follow-ups", P8's clause for D297, and the statuses of F07 and F17. |
 | 1.5 | 2026-12-06 | S5's status in section 5.1: built in tstack PR #162 (plugin 0.25.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. Requirements 1.81 adds the rows of R30 and R31 (P1), and 1.82 P2's item 2, P3's paragraph for R30, P4's change to "Disputed tests", P7, P8's clauses for R30, R31, D300, and D302, and F07's status. |
 | 1.6 | 2026-12-06 | S6's status in section 5.1: built in tstack PR #164 (plugin 0.26.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. The model fix ran on the bug PRs of the Python and C/C++ sample projects in tstack's CI, so the C/C++ model fix of section 8 has now run on a sample. Requirements 1.83 adds R27's row (P1), and 1.84 P3's sentence for R27, P8's clauses for R27 in F02 and F03, and the statuses of F02, F03, and F07. |
+| 1.7 | 2026-12-07 | S7's status in section 5.1: built in tstack PR #166 (plugin 0.27.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. Requirements 1.85 adds R28's row and R16's Enforced by (P1), and 1.86 P5's item for R28 in 5.5, P8's clauses for R28 in F02, F03, and F08, and the statuses of F02, F03, F07, and F08. Troy chose on 2026-12-07 that P5's new item is item 3 and the items after it become 4 to 7, so sections 4.9 and 6 name the retrospective item 7, and P5's sentence for R29 goes into item 4, the release test. |
