@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F18 in [requirements 1.63](../requirements.md#72-feature-list) |
-| Version | 1.4 |
-| Date | 2026-11-30 |
-| Status | Approved by Troy on 2026-11-25 ("全按推荐"), with D171 to D180, every recommended answer, and the requirement text proposals P1 to P7 of section 12 as written. Requirements 1.64 records the decisions with P1, P2, P5, and P7; P3, P4, and P6 land with F18's builds. The build's costs, about $135 and up to about $195, still wait for Troy's own yes. Version 1.1 records what part 1's build chose and its checks (section 13.5), and 1.2 part 2's (section 13.6). Version 1.3 notes in section 7.3 what F17's PR 2 did for step 2. Version 1.4 notes in section 4.2 when a wait ends, from D301 of the plan after v0.2, which Troy approved on 2026-11-30. |
+| Version | 1.5 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-25 ("全按推荐"), with D171 to D180, every recommended answer, and the requirement text proposals P1 to P7 of section 12 as written. Requirements 1.64 records the decisions with P1, P2, P5, and P7; P3, P4, and P6 land with F18's builds. The build's costs, about $135 and up to about $195, still wait for Troy's own yes. Version 1.1 records what part 1's build chose and its checks (section 13.5), and 1.2 part 2's (section 13.6). Version 1.3 notes in section 7.3 what F17's PR 2 did for step 2. Version 1.4 notes in section 4.2 when a wait ends, from D301 of the plan after v0.2, which Troy approved on 2026-11-30. Version 1.5 follows requirements 1.86, which renumbers 5.5: the retrospective is step 7 (sections 3 and 4.1). |
 | Source of truth | This English file. [`F18-fewer-stops.zh-CN.md`](F18-fewer-stops.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -85,7 +85,7 @@ The engine counts and records; the entry skill (`skills/troy-mode/SKILL.md`) and
 | S2 | The architecture, with the series question | Skill "Project setup" step 3 | 3.3 step 2 | Stays: W2 |
 | S3 | PR 1 and PR 2 of the first `troy_approves_first` features; the question after them (D62) | `merged_by`; skill "Merging" | 3.3 step 3, Q2 | Stays: W3. Spot checks change which PRs wait (section 7). |
 | S4 | The version: Troy's device test and acceptance; deferring an open bug (F08 D74) | Skill "Version release" | 3.3 step 4 | Stays: W4 |
-| S5 | Rules: the retrospective's proposals Troy picks (F08 D76), each rule's enforcement and the choice for existing code (F09 D81, D82), a rule for every project as a tstack issue (D83) | Skill "Rule change", "Retrospective" | Neither: 5.5 step 6 and 5.8 say Troy decides, 3.3 does not list it | Stays: W5. Proposal P1 lists it in 3.3. |
+| S5 | Rules: the retrospective's proposals Troy picks (F08 D76), each rule's enforcement and the choice for existing code (F09 D81, D82), a rule for every project as a tstack issue (D83) | Skill "Rule change", "Retrospective" | Neither: 5.5 step 7 and 5.8 say Troy decides, 3.3 does not list it | Stays: W5. Proposal P1 lists it in 3.3. |
 | S6 | A change needs the requirements or the architecture to change: a role's `escalate`, AR4's or AR6's architecture change | Skill "Escalation", "Requirement change" | 5.7 | Stays: W6 |
 | S7 | A role's `needs-answer` for Troy; a real-run mismatch that TM8 rules a requirement question (PM3 step 4) | Skill "The report"; PM3 | Neither | Goes away unless it is S6: the Product Manager answers from the approved documents (section 4.3) |
 | S8 | A review loop's round 3 still ends in `changes-requested` | Skill "Rounds and attempts", "The report" | 5.7, R17, until F18 | Goes away: a ruling (section 5) |
@@ -111,7 +111,7 @@ Only these steps wait for Troy (D172). The IDs are new; each wait names its ID w
 | W2 | The architecture | 3.3 step 2 | The same |
 | W3 | PR 1 and PR 2 of the first features, the question after them (D62), and with spot checks on, a PR marked risky (section 7.2) | 3.3 step 3, Q2 | The same |
 | W4 | The version: Troy's device test and acceptance, and deferring an open bug | 3.3 step 4, 5.5 | The release PR, `Waiting for Troy: accept <tag>`, and the checklist issue |
-| W5 | Rules: the retrospective's proposals, each rule's enforcement and the choice for existing code, and a rule for every project | 5.5 step 6, 5.8 | `Waiting for Troy: <rule question>` in chat and on the release PR or the rule's issue |
+| W5 | Rules: the retrospective's proposals, each rule's enforcement and the choice for existing code, and a rule for every project | 5.5 step 7, 5.8 | `Waiting for Troy: <rule question>` in chat and on the release PR or the rule's issue |
 | W6 | A change needs the requirements or the architecture to change | 5.7 | `Escalation: <trigger>` |
 | W7 | An author's work still fails after 3 attempts and a premise attempt, or after a ruling it was given | 5.7 | The same |
 | W8 | A new third-party dependency | 5.7 | The same |
@@ -454,3 +454,4 @@ F16 design keeps D171 to D180 for F18. Troy approved every decision on 2026-11-2
 | 1.2 | 2026-11-26 | Part 2's build (plugin 0.19.0): section 13.6 records what it chose, its tests, planted bugs, trial, and role exam; from the trial, approval records skip PRs merged before the count changed, a section 3 of "None." with an explanation lists no change, and new features go after the accepted ones in the order. |
 | 1.3 | 2026-11-27 | Section 7.3 notes the result of step 2, the Architect's hillclimb, which F17's PR 2 ran (plugin 0.20.1). |
 | 1.4 | 2026-11-30 | Section 4.2 says when a wait ends: at Troy's comment or troy-mode's next heading, `Answer from Troy: <trigger>` included; a carried wait ends with the PR or the bug's issue it names; the retrospective's hours end at the same comment (step S1 of the plan after v0.2, D301, tstack #145 fault 1, plugin 0.21.1). |
+| 1.5 | 2026-12-07 | Requirements 1.86 renumbers 5.5, whose new step 3 is the `[version]` PR (R28): the retrospective is step 7 (sections 3 and 4.1). |

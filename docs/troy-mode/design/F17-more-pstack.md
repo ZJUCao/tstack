@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F17 in [requirements 1.65](../requirements.md#72-feature-list) |
-| Version | 1.4 |
-| Date | 2026-12-05 |
-| Status | Approved by Troy on 2026-11-26 ("全按推荐"), with D161 to D170, every recommended answer, and the requirement text proposals P1 to P5 of section 11 as written. Requirements 1.67 records the decisions with P1 and P2; P3, P4, and P5 land with the PRs that section 11 names. The build's costs, about $213 to $251 for the first rounds and up to about $446, still wait for Troy's own yes, step by step (section 12.4). Troy approved steps 1 and 2 on 2026-11-26 ("同意前两步"), at about $257; version 1.1 records what step 1's build chose and its checks (section 12.5). Version 1.2 adds H3 to section 7.2, a third attempt that Troy approved on 2026-11-27 ("先试 H3"), and records in section 12.6 what step 2 chose, its tests, planted bugs, and hillclimb. Version 1.3 points section 12.4 at [the plan after recipe-menu v0.2.0](plan-after-v0.2.md), which Troy approved on 2026-11-30 with the costs of step 3, step 4, and the `interrogate` replay. Version 1.4 records in section 12.7 what step 3 chose, its tests, planted bugs, and role exam. |
+| Version | 1.5 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-26 ("全按推荐"), with D161 to D170, every recommended answer, and the requirement text proposals P1 to P5 of section 11 as written. Requirements 1.67 records the decisions with P1 and P2; P3, P4, and P5 land with the PRs that section 11 names. The build's costs, about $213 to $251 for the first rounds and up to about $446, still wait for Troy's own yes, step by step (section 12.4). Troy approved steps 1 and 2 on 2026-11-26 ("同意前两步"), at about $257; version 1.1 records what step 1's build chose and its checks (section 12.5). Version 1.2 adds H3 to section 7.2, a third attempt that Troy approved on 2026-11-27 ("先试 H3"), and records in section 12.6 what step 2 chose, its tests, planted bugs, and hillclimb. Version 1.3 points section 12.4 at [the plan after recipe-menu v0.2.0](plan-after-v0.2.md), which Troy approved on 2026-11-30 with the costs of step 3, step 4, and the `interrogate` replay. Version 1.4 records in section 12.7 what step 3 chose, its tests, planted bugs, and role exam. Version 1.5 follows requirements 1.86, which renumbers 5.5: P5's retrospective is step 7 (section 11). |
 | Source of truth | This English file. [`F17-more-pstack.zh-CN.md`](F17-more-pstack.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -256,7 +256,7 @@ Troy approved all five on 2026-11-26 ("全按推荐"), as written. P1 and P2 lan
 | P2 | The F17 row | Add: "Where the evidence shows a role's repeated mistake that no pstack skill fits, F17 changes the role's own instruction by the same hillclimb, measured by the role exam: first the Architect's design review, which F18's spot checks need (F17 design D165)." | Requirements 1.67 |
 | P3 | 4.1, the table | A row for `principle-test-behavior-not-implementation`, used for "The Test Engineer's tests and the Test Manager's test review: a test checks what its case promises, no less and no more (F17)". The row of `principle-prove-it-works` adds "and the Architect's design review, which runs the checks CI runs on a design (F17)". The row of `reflect` becomes "Reviewing a version's sessions at the retrospective, from a digest of their transcripts, for lessons that become rules or tstack issues (F17 design D166)". | Each row with the PR that wires it: 3, 2, and 4 |
 | P4 | 4.1, the paragraph after the table | Replace its second sentence with: "A role reads such a skill from its brief, which names tstack's copy of upstream's file; troy-mode never changes the file, and an upstream update that changes a file a role reads runs the role exam on the cases that read it (F17 design D162, D168)." | With PR 1 |
-| P5 | 5.5, step 6 | "A retrospective turns problems that repeated during the version into new rules or checks (5.8), from the version's PRs and, with `reflect`, from its sessions (F17 design D166)." | With PR 4 |
+| P5 | 5.5, step 7 | "A retrospective turns problems that repeated during the version into new rules or checks (5.8), from the version's PRs and, with `reflect`, from its sessions (F17 design D166)." | With PR 4 |
 
 No other requirement text changes.
 
@@ -442,3 +442,4 @@ F16 design keeps D161 to D170 for F17. Troy approved every decision on 2026-11-2
 | 1.2 | 2026-11-27 | Step 2's build (PR 2, plugin 0.20.1): section 7.2 gains H3, the card line's second sentence, which Troy approved on 2026-11-27 ("先试 H3"), and section 12.6 records what step 2 chose, its tests, planted bugs, and hillclimb. |
 | 1.3 | 2026-11-30 | Section 12.4 points at the plan after recipe-menu v0.2.0, which Troy approved on 2026-11-30 ("全按推荐"): it schedules PR 3, PR 4, and the `interrogate` replay and approves their costs. |
 | 1.4 | 2026-12-05 | Step 3's build (PR 3, plugin 0.24.0, the plan's step S4): section 12.7 records what step 3 chose, its tests, planted bugs, and role exam. |
+| 1.5 | 2026-12-07 | Requirements 1.86 renumbers 5.5, whose new step 3 is the `[version]` PR (R28): P5's retrospective is step 7 (section 11). |

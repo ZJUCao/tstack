@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F08 in [requirements 1.24](../requirements.md#72-feature-list) |
-| Version | 1.12 |
+| Version | 1.13 |
 | Date | 2026-12-07 |
-| Status | Approved by Troy on 2026-11-08, with D70 to D78. Version 1.1 records Troy's standing permission for trials (section 11.3). Version 1.2 records the details the build settled and the facts its trial found. Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. Version 1.4 records F07 D261 to D263, from tstack issue #73, approved under Troy's standing yes of 2026-11-22. Version 1.5 records F07 D264 to D267, from tstack issue #74, approved the same way. Version 1.6 notes the changes of F20's design (D268 to D279, approved by Troy on 2026-11-22), which land with F20's build. Version 1.7 adds each release's security review, from F04's D280 to D283 for tstack issue #75, approved under Troy's standing yes of 2026-11-22 (section 5.9). Version 1.8 records what tstack #75's build and its probe settled (section 5.9). Version 1.9 notes the changes of F18's design (D171 to D180, approved by Troy on 2026-11-25), which land with F18's build. Version 1.10 adds F18 part 1's waits, rulings, premise attempts, and overturns to the retrospective (section 7). Version 1.11 adds R25's release step and the retrospective's follow-ups, from tstack #146, step S3 of [the plan after v0.2](plan-after-v0.2.md) (sections 3.3, 5.1, and 7). Version 1.12 adds R28's release step `version` and the engine's `raise-version`, from tstack #149, step S7 of the plan (sections 3.1, 3.3, 5.1, 5.4, and 6). |
+| Status | Approved by Troy on 2026-11-08, with D70 to D78. Version 1.1 records Troy's standing permission for trials (section 11.3). Version 1.2 records the details the build settled and the facts its trial found. Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. Version 1.4 records F07 D261 to D263, from tstack issue #73, approved under Troy's standing yes of 2026-11-22. Version 1.5 records F07 D264 to D267, from tstack issue #74, approved the same way. Version 1.6 notes the changes of F20's design (D268 to D279, approved by Troy on 2026-11-22), which land with F20's build. Version 1.7 adds each release's security review, from F04's D280 to D283 for tstack issue #75, approved under Troy's standing yes of 2026-11-22 (section 5.9). Version 1.8 records what tstack #75's build and its probe settled (section 5.9). Version 1.9 notes the changes of F18's design (D171 to D180, approved by Troy on 2026-11-25), which land with F18's build. Version 1.10 adds F18 part 1's waits, rulings, premise attempts, and overturns to the retrospective (section 7). Version 1.11 adds R25's release step and the retrospective's follow-ups, from tstack #146, step S3 of [the plan after v0.2](plan-after-v0.2.md) (sections 3.3, 5.1, and 7). Version 1.12 adds R28's release step `version` and the engine's `raise-version`, from tstack #149, step S7 of the plan (sections 3.1, 3.3, 5.1, 5.4, and 6). Version 1.13 follows requirements 1.86, whose 5.5 now has the `[version]` PR as step 3 (sections 1, 7, and 10). |
 | Source of truth | This English file. [`F08-release.zh-CN.md`](F08-release.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -13,11 +13,11 @@
 F08 adds the version release flow (requirements 5.5) to troy-mode's entry skill (F07). With it, the main session:
 
 1. has the Test Manager write each version's test plan before the version's first feature starts (5.5 step 2, D70);
-2. on "release v0.1", checks that the version is ready, has the Test Engineer write the version's automated tests, and runs the release test on Troy's PC (5.5 step 3, 5.6, D71);
+2. on "release v0.1", checks that the version is ready, raises the project's version to the tag in a `[version]` PR (5.5 step 3, R28), has the Test Engineer write the version's automated tests, and runs the release test on Troy's PC (5.5 step 4, 5.6, D71);
 3. opens a release PR that holds the changelog, and asks Troy to test the version on Troy's devices and accept it (3.3 step 4, D72);
-4. sends each bug found through the bug flow and runs the release test again (5.5 step 4, D74);
-5. after Troy accepts, merges the release PR and makes the tag `vMAJOR.MINOR.PATCH` as a GitHub release (5.5 step 5, D73);
-6. runs the retrospective and hands the rules Troy picks to the rule change flow (5.5 step 6, D76);
+4. sends each bug found through the bug flow and runs the release test again (5.5 step 5, D74);
+5. after Troy accepts, merges the release PR and makes the tag `vMAJOR.MINOR.PATCH` as a GitHub release (5.5 step 6, D73);
+6. runs the retrospective and hands the rules Troy picks to the rule change flow (5.5 step 7, D76);
 7. releases a patch, such as v0.1.1, for bugs fixed after a release (D75).
 
 F08 also settles the point that F07 left open: F07's `approve` adds a row to the document's change log (D77).
@@ -214,7 +214,7 @@ A patch release runs steps 1, 2, and 4 to 8 of section 5.1. Step 2 raises the ve
 
 ## 7. Retrospective (D76)
 
-After a version's tag, F08 turns the problems that repeated during the version into proposed rules (5.5 step 6):
+After a version's tag, F08 turns the problems that repeated during the version into proposed rules (5.5 step 7):
 
 1. **Evidence.** `retro --tag v0.1.0` reads the PRs merged since the previous version's tag, or since the project's first PR. F07 posts each review's findings as numbered lines that start with the rule ID or checklist item, so the engine can group them. It gathers F07's comments on them: every review that requested changes, with its findings grouped by the rule ID or checklist item each one names (F04 section 5.2); every failed attempt, with the checks that failed; and every escalation. It also counts, from each PR's CI runs, every commit that failed in the author's files and that no attempt comment counts, as F07 section 8.5 says (F07 D261 to D263): each one joins its role's group, such as `Interface Designer attempt failed`, with its failed steps as the text. The role is the author of the task that `status` gives for the PR's title, and `Author` when the title gives no task, such as a `[docs]` PR's. The report also lists them in `ci_attempts`. A CI failure outside the authors' files is no attempt; the report lists it in `ci_other`. It adds the bugs fixed in that time, from their issues, and the `hooks.log` lines still on Troy's PC (F05 section 10). It counts each group across PRs. A group seen in two or more PRs is a repeated problem, which is how `correct` counts a mistake class.
 2. **Proposals.** The main session follows `correct`'s method (`${CLAUDE_PLUGIN_ROOT}/skills/correct/SKILL.md`) on the repeated problems: for each one, the strongest enforcement that works (requirements 5.8 step 2), and whether it belongs to this project or to every troy-mode project. It writes no code: every proposal is a rule for the rule change flow.
@@ -257,10 +257,11 @@ F08 makes `approve` also add a row to the document's change log, in both languag
 | 3.3 step 4: Troy approves each version by testing it on Troy's devices | Sections 5.6 and 5.7 |
 | 5.5 step 1: the version plan | F04's PM1, read by `status` (section 3.2) |
 | 5.5 step 2: the version test plan, written when the version is planned | Section 4 |
-| 5.5 step 3: the release test on Troy's devices | Sections 5.3, 5.5, and 5.6 |
-| 5.5 step 4: bugs go through the bug flow | Section 5.8 |
-| 5.5 step 5: the tag and the changelog | Sections 5.4 and 5.7 |
-| 5.5 step 6: the retrospective | Section 7 |
+| 5.5 step 3: the `[version]` PR before the version tests (R28) | Sections 3.1, 3.3, and 5.1 |
+| 5.5 step 4: the release test on Troy's devices | Sections 5.3, 5.5, and 5.6 |
+| 5.5 step 5: bugs go through the bug flow | Section 5.8 |
+| 5.5 step 6: the tag and the changelog | Sections 5.4 and 5.7 |
+| 5.5 step 7: the retrospective | Section 7 |
 | 5.6: version tests: Test Manager designs, Test Engineer implements, Product Manager and Troy accept | Sections 4, 5.3, and 5.7 |
 | Q7: performance tests on Troy's PC at release | Section 5.5 |
 | R13: status labels | Section 5.7 |
@@ -363,3 +364,4 @@ Requirements 1.24 records the approved changes:
 | 1.10 | 2026-11-25 | F18 part 1's build (F18 design 4.2 and 8): `retro` also gives the version's waits by ID, with how long each waited, every wait without a listed ID as `unlisted`, the rulings at round 3, the premise attempts, and Troy's overturns, and the release's waits are W4 and W5 (section 7). |
 | 1.11 | 2026-12-01 | Step S3 of the plan after v0.2 (R25, tstack #146): the release step `follow-ups` before each release test, with `release.follow_ups` and `release.left_open`, and the retrospective's `follow_ups` and `deferrals`, as F07 design 6.7 gives them (sections 3.3, 5.1, and 7). |
 | 1.12 | 2026-12-07 | Step S7 of the plan after v0.2 (R28, tstack #149): the release step `version` before the version tests, for a patch too, with the PR `[version] Raise the version to <tag>`, no role run, and no review; the engine's `raise-version`; `target` after a merged `[version]` commit; and PM4's prototypes (sections 3.1, 3.3, 5.1, 5.4, and 6). |
+| 1.13 | 2026-12-07 | Requirements 1.86 renumbers 5.5: its new step 3 is the `[version]` PR (R28), so the release test is step 4, the bug flow step 5, the tag step 6, and the retrospective step 7. Sections 1, 7, and 10 follow, and sections 1 and 10 name the `[version]` PR. |

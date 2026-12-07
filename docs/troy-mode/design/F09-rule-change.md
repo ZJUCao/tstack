@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F09 in [requirements 1.25](../requirements.md#72-feature-list) |
-| Version | 1.4 |
-| Date | 2026-12-06 |
-| Status | Approved by Troy on 2026-11-08, with D79 to D85. Version 1.1 records Troy's standing permission for trials (section 10.3). Version 1.2 records the details the build settled (section 3.3) and the trial's facts (section 10.3). Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. Version 1.4 adds provisional R IDs for a rule for every project (D302 of the plan after v0.2, which Troy approved on 2026-11-30). |
+| Version | 1.5 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-08, with D79 to D85. Version 1.1 records Troy's standing permission for trials (section 10.3). Version 1.2 records the details the build settled (section 3.3) and the trial's facts (section 10.3). Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. Version 1.4 adds provisional R IDs for a rule for every project (D302 of the plan after v0.2, which Troy approved on 2026-11-30). Version 1.5 follows requirements 1.86, which renumbers 5.5: the retrospective is step 7 (section 9). |
 | Source of truth | This English file. [`F09-rule-change.zh-CN.md`](F09-rule-change.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -217,7 +217,7 @@ F08's design also changes F07's engine and skill. Whichever of F08 and F09 lands
 | 5.8 step 3: one PR with the rules table, the check config, and the role instructions | Sections 5.3 and 5.5 |
 | 5.8 step 4: existing code that breaks the rule | Section 5.4 |
 | 5.8: a rule for every project ships in troy-pstack | Section 5.6 |
-| 5.5 step 6: rules from the retrospective | Section 4.1 |
+| 5.5 step 7: rules from the retrospective | Section 4.1 |
 | R02: one kind of output per PR | Sections 4.2 and 5.5 |
 | R12: the rules table in English and Chinese | Section 3.1, `rule-row` |
 | F04 section 3: only troy-init and F09 change the rules table | Sections 3.1 and 5.3 |
@@ -305,3 +305,4 @@ Requirements 1.25 records the approved changes:
 | 1.2 | 2026-11-08 | Section 3.3: the details the build settled: the rules table and its IDs, the rule file, baseline lines, how `status` and `brief` treat rules, and the next R ID. Section 10.3: what the trial ran and the three gaps it found, now fixed. |
 | 1.3 | 2026-11-18 | F07 D201, from tstack issue #46, approved by Troy on 2026-11-18: `rule-row`'s refusal when either file has no change-log table, which the build already had, is now written down, and its problem names the headings looked for (section 3.3). |
 | 1.4 | 2026-12-06 | Step S5 of the plan after v0.2 (D302, tstack #145 fault 3, plugin 0.25.0): AR6 for a rule for every project accepts any R ID from the next free one on, as a provisional ID that its brief names; an R ID below it must be in the table (section 5.6). |
+| 1.5 | 2026-12-07 | Requirements 1.86 renumbers 5.5, whose new step 3 is the `[version]` PR (R28): the retrospective's rules are step 7 (section 9). |

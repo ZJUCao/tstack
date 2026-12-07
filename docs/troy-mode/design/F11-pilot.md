@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F11 in [requirements 1.27](../requirements.md#72-feature-list) |
-| Version | 1.0 |
-| Date | 2026-11-08 |
-| Status | Approved by Troy on 2026-11-08, with D93 to D100. |
+| Version | 1.1 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-08, with D93 to D100. Version 1.1 follows requirements 1.86, which renumbers 5.5: the retrospective is step 7 (section 10). |
 | Source of truth | This English file. [`F11-pilot.zh-CN.md`](F11-pilot.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -212,7 +212,7 @@ Each new status says what really happened, with the pilot repository's name, as 
 | F11 row: one small real project through one version | Sections 3 to 5 |
 | 3.3: where Troy takes part | Section 6.1 |
 | 5.1 to 5.10: the flows | Sections 4 and 5, run by troy-mode |
-| 5.5 step 6 and 5.8: the retrospective and the rules it proposes | Section 8.3 |
+| 5.5 step 7 and 5.8: the retrospective and the rules it proposes | Section 8.3 |
 | 7.1 and R13: status labels | Section 9 |
 | Section 8: Cost, Privacy, and Platform | Sections 3.1 and 8.4 |
 | Q6: existing projects | Sections 3.2 and 4 |
@@ -253,3 +253,4 @@ Requirements 1.27 records the approved changes:
 | --- | --- | --- |
 | 0.1 | 2026-11-08 | First draft. |
 | 1.0 | 2026-11-08 | Approved by Troy with D93 to D100, every recommended answer. |
+| 1.1 | 2026-12-07 | Requirements 1.86 renumbers 5.5, whose new step 3 is the `[version]` PR (R28): the retrospective is step 7 (section 10). |
