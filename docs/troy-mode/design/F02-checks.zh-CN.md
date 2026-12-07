@@ -1,12 +1,12 @@
 # F02 设计：与语言无关的检查
 
-> 本文件是 [`F02-checks.md`](F02-checks.md) 的中文镜像，同步自英文版 1.7（2026-12-06）。两者如有出入，以英文版为准。
+> 本文件是 [`F02-checks.md`](F02-checks.md) 的中文镜像，同步自英文版 1.8（2026-12-07）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.3](../requirements.zh-CN.md#72-功能列表) 中的 F02 |
-| 版本 | 1.7 |
-| 日期 | 2026-12-06 |
+| 版本 | 1.8 |
+| 日期 | 2026-12-07 |
 | 状态 | Troy 已于 2026-11-05 批准，含 D7 到 D14 |
 | 事实来源 | 英文版 [`F02-checks.md`](F02-checks.md)。本文件是中文镜像。 |
 
@@ -20,9 +20,10 @@ F02 交付一个命令行工具 `troy-check`，以及一个 GitHub Actions 工�
 | R02 | PR 标题写的是已知类型（F01 设计 D1），并且每个改动的文件都属于该类型允许改动的类别。 |
 | R03 | 源码 PR 最多改 500 行、最多改 5 个文件，否则描述里要给出理由。 |
 | R12 | 每个改动的英文文档都升了版本，且中文镜像与它一致。 |
-| R16 | 改动的依赖文件会被标出来，交给架构师。 |
+| R16 | 改动的依赖文件会被标出来，交给架构师，`[version]` PR 对版本号行的改动除外。 |
 | R19 | commit 邮箱正确，commit 信息、PR 标题和 PR 描述里都没有 Claude 署名。 |
 | R20（新增，D11） | 改动的文档和 PR 描述里都没有残留的模板标记或填写说明（F01 设计 D2）。 |
+| R28（tstack #149） | 只有 `[version]` PR 改版本号，它不改别的；每个版本文件都存有标签之前，发布 PR 要等着。 |
 
 它还提供一个 `commit` 子命令，在 commit 生成之前检查这一个 commit 是否符合 R19。F05 的 hook 会用到它。
 
@@ -149,6 +150,7 @@ JSON 报告（`--json`）：
 | bug 修复 | `[<B-ID> B/B fix] <summary>` | `[B12 B/B fix] Crash on empty history` |
 | 测试修正 | `[<F-ID, B-ID, or P-ID> test-fix] <summary>`；P 编号（`P` 加两位或三位数字）表示项目规则的测试清理（F09） | `[F04 test-fix] Wrong date format in F04-T03`、`[P01 test-fix] Apply P01 to tests` |
 | 版本测试 | `[v<MAJOR>.<MINOR> tests] <summary>`，类型 `version-tests` | `[v0.1 tests] End-to-end and stress tests` |
+| 版本号（R28） | `[version] Raise the version to <tag>`，其中 `<tag>` 是 `v<MAJOR>.<MINOR>.<PATCH>`，类型 `version`；摘要必须正好是这段文字 | `[version] Raise the version to v0.2.0` |
 | 其他 | `[docs] <summary>`、`[rules] <summary>`、`[refactor] <summary>` | `[rules] Add P01, no global state` |
 
 `<F-ID>` 是 `F` 加两位或三位数字。`<B-ID>` 是 `B` 加 GitHub issue 编号。标题不符合任何格式时，R02 失败，R03 跳过。
@@ -172,7 +174,7 @@ JSON 报告（`--json`）：
 | 类型 | 允许的类别 |
 | --- | --- |
 | `design`、`test-plan`、`accept`、`docs` | `docs` |
-| `mock`、`impl`、`fix`、`refactor` | `source`、`dependencies` |
+| `mock`、`impl`、`fix`、`refactor`、`version` | `source`、`dependencies` |
 | `tests`、`test`（bug PR A）、`test-fix`、`version-tests` | `tests`、`dependencies` |
 | `rules` | `config`、`dependencies` |
 
@@ -216,7 +218,7 @@ JSON 报告（`--json`）：
 
 ### 6.5 R16：依赖文件
 
-把每个属于 `dependencies` 类别的改动路径列为 `warn`。它从不失败，由架构师审查把关。
+把每个属于 `dependencies` 类别的改动路径列为 `warn`。它从不失败，由架构师审查把关。在 `[version]` PR 里，只改了版本号那一行的依赖文件不列出；没有别的依赖文件改动时，R16 通过，给出 `Only the version line changed in <paths> (R28).`（tstack #149）。
 
 ### 6.6 R19：commit 身份和署名
 
@@ -242,6 +244,14 @@ JSON 报告（`--json`）：
 代码块也要扫描，因为模板会把标记放在代码块里。`.github/` 和 `.troy-mode/` 下的文件不扫描，因为 PR 模板和复制过来的模板本来就带标记。列在 `allow_markers` 里的文件也不扫描。PR 描述里 `## Model fix` 下那个 diff 代码块的各行不扫描：那是 bug 测试 PR 的模型修复，一个补丁，代码里有的文字它都可能有，由 R27 检查（F03 设计 4.3）。
 
 每个失败都给出路径和行号。
+
+### 6.8 R28：版本号（tstack #149）
+
+版本文件是语言包的构建文件（按 `[lang] name` 确定），然后是配置里 `[version] files` 列出的每一项（第 7 节）。Python 的是 `pyproject.toml`，它的版本号行是 `[project]` 表里的 `version = "X.Y.Z"`。C/C++ 的是 `CMakeLists.txt`，它的版本号行是第一个 `project(` 命令里带 `VERSION X.Y.Z` 的那一行。`[version] files` 的每一项是一个 `path` 和一个 `pattern`；`pattern` 是一个带 `version` 组的正则表达式，逐行去试。一个文件正好有一行版本号行时，它就存有一个版本号，即 X.Y.Z。标签的版本号是去掉 `v` 的标签，版本号按数字比较。这个检查只给出通过或失败：
+
+1. **`[version]` PR**，标题是 `[version] Raise the version to <tag>`：改动的路径不是版本文件的，每个都失败；head 上没有存着标签版本号的版本文件，每个都失败；改动的版本文件在合并基点上存的版本号不更低，或者改动不止版本号那一行的，每个都失败。项目没有版本文件时也失败。
+2. **发布 PR**，`[docs] Release <tag>`：head 上没有存着标签版本号的版本文件，每个都失败，`[version]` PR 要先合并。
+3. **其他 PR**：改动了版本文件在合并基点上存的版本号，就失败。原来没有版本号的文件可以加上一个，比如给 `project()` 加上 `VERSION` 的 `[refactor]`。
 
 ## 7. 项目配置
 
@@ -275,9 +285,12 @@ effort = "high"     # low, medium, high, xhigh, or max
 troy_approves_first = 3  # F07 D62: a whole number of 0 or more
 spot_checks = false      # F18 D179: true or false
 spot_check_every = 3     # F18 D176: a whole number of 2 or more
+
+[version]
+files = []          # R28: { path, pattern } entries; the pattern has a version group
 ```
 
-`[roles.<role>]` 和 `[flow]` 属于 troy-mode 的入口技能（F07 设计第 3.2 节和 D62）。`<role>` 是 `architect`、`interface-designer`、`test-manager`、`developer`、`test-engineer` 或 `code-reviewer`。`spot_checks` 和 `spot_check_every` 用来开启抽查（F18 设计 7.4）；项目通过 troy-init 的升级得到它们，只有 `troy_approves_first` 的 `[flow]` 表仍然有效。未知的角色、未知的键、不在列表里的 effort、小于 0 的数量、不是 true 或 false 的 `spot_checks`，或小于 2 的 `spot_check_every`，都会像其他配置错误一样让工具以退出码 2 停止。
+`[roles.<role>]` 和 `[flow]` 属于 troy-mode 的入口技能（F07 设计第 3.2 节和 D62）。`<role>` 是 `architect`、`interface-designer`、`test-manager`、`developer`、`test-engineer` 或 `code-reviewer`。`spot_checks` 和 `spot_check_every` 用来开启抽查（F18 设计 7.4）；项目通过 troy-init 的升级得到它们，只有 `troy_approves_first` 的 `[flow]` 表仍然有效。未知的角色、未知的键、不在列表里的 effort、小于 0 的数量、不是 true 或 false 的 `spot_checks`，或小于 2 的 `spot_check_every`，都会像其他配置错误一样让工具以退出码 2 停止。`[version] files` 的某一项缺少 `path` 或 `pattern`、带了别的键，或者它的 pattern 无法编译、没有 `version` 组，也是这样（tstack #149）。
 
 ## 8. GitHub Actions 工作流
 
@@ -343,7 +356,8 @@ jobs:
 | R02 | docs PR 里有源码文件。tests PR 里有依赖文件。跨类别的重命名。无法识别的标题。 |
 | R03 | 500 行通过，501 行失败。501 行但给了理由是 warn。第 6 个文件。lock 文件不计入。二进制文件。docs PR 跳过。 |
 | R12 | 没升版本。镜像没改。版本不一致。互指字段错误。新增英文文档没带镜像。标题层级不同。表格列数不同。值没加引号。只改中文的修正通过。只删了英文文档。`troy-doc` 重复。 |
-| R16 | 改了依赖清单是 warn。没改就通过。 |
+| R16 | 改了依赖清单是 warn。没改就通过。`[version]` PR 的版本号行通过；旁边还改了依赖时是 warn。 |
+| R28 | 把每个版本文件都提高了的 `[version]` PR 通过；改了别的路径、版本号更低或相同、漏改文件、或者改动不止版本号行时失败。在 `[version]` PR 之前的发布 PR 失败。改了版本号的其他 PR 失败；新加版本号的通过。`[project]` 之外的 `pyproject.toml`、跨多行的 CMake `project()`，以及 `[version] files` 的各项。 |
 | R19 | 作者邮箱错误。GitHub 提交者允许。`Co-Authored-By` 署名行。strict 模式下出现单词。trailers 模式下同一个单词。没配置邮箱。 |
 | R20 | 标记带行号。填写说明注释。C++ 大括号初始化通过。`${{ github.sha }}` 和 `{{ count }}` 通过。`allow_markers`。描述里的标记。`.github/` 不扫描。 |
 | 命令行 | 退出码 0、1、2。JSON 结构。GitHub 注解。从合并基点读取配置。配置里的未知键。 |
@@ -396,3 +410,4 @@ F02 的 PR 合并时，F02 的状态改为"已编写"。
 | 1.5 | 2026-11-08 | 第 4 节：`test-fix` 标题也接受项目规则的 P 编号，例如 `[P01 test-fix] Apply P01 to tests`，即规则的测试清理 PR，和所有测试修正 PR 一样可以改 `tests` 和 `dependencies`。来自 F09 设计第 8 节。 |
 | 1.6 | 2026-11-26 | 第 7 节：`[flow]` 还接受 `spot_checks`（true 或 false，默认 false）和 `spot_check_every`（不小于 2 的整数，默认 3），供 F18 的抽查使用。来自 F18 设计第 7.4 节（D179）。 |
 | 1.7 | 2026-12-06 | R27，来自 tstack #148 和 v0.2 之后计划的第 S6 步，由 Troy 于 2026-11-30 批准：在 PR 描述里，R20 不扫描 `## Model fix` 下的 diff 代码块，即 bug 测试 PR 的模型修复，它由 F03 设计 4.3 检查（第 6.7 节）。 |
+| 1.8 | 2026-12-07 | R28，来自 tstack #149 和 v0.2 之后计划的第 S7 步：标题类型 `[version] Raise the version to <tag>`，类型 `version`，可以改 `source` 和 `dependencies`（第 4 和 5 节）；R16 不列出 `[version]` PR 的版本号行（第 6.5 节）；第 6.8 节，R28 对版本文件的三项检查；以及配置里的 `[version] files`（第 7 节）。 |

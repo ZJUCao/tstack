@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Feature | F02 in [requirements 1.3](../requirements.md#72-feature-list) |
-| Version | 1.7 |
-| Date | 2026-12-06 |
+| Version | 1.8 |
+| Date | 2026-12-07 |
 | Status | Approved by Troy on 2026-11-05, with D7 to D14 |
 | Source of truth | This English file. [`F02-checks.zh-CN.md`](F02-checks.zh-CN.md) is the Chinese mirror. |
 
@@ -18,9 +18,10 @@ F02 delivers one command-line tool, `troy-check`, and a GitHub Actions workflow 
 | R02 | The PR title names a known kind (F01 design D1), and every changed file belongs to a class that kind may change. |
 | R03 | A source PR changes at most 500 lines in at most 5 files, or its description gives a reason. |
 | R12 | Each changed English document raised its version, and its Chinese mirror matches it. |
-| R16 | Changed dependency files are flagged for the Architect. |
+| R16 | Changed dependency files are flagged for the Architect, except a `[version]` PR's change of a version line. |
 | R19 | Commit emails are right, and no commit message, PR title, or PR description carries Claude attribution. |
 | R20 (new, D11) | No changed document and no PR description still holds template markers or guidance (F01 design D2). |
+| R28 (tstack #149) | Only a `[version]` PR changes the version, it changes nothing else, and a release PR waits until every version file holds its tag. |
 
 It also offers a `commit` subcommand that checks R19 for one commit before it is made. F05's hooks use it.
 
@@ -147,6 +148,7 @@ The title grammar from F01 design D1, made exact. Spaces are single. IDs and sta
 | Bug fix | `[<B-ID> B/B fix] <summary>` | `[B12 B/B fix] Crash on empty history` |
 | Test fix | `[<F-ID, B-ID, or P-ID> test-fix] <summary>`; a P ID (`P` and two or three digits) is a project rule's test cleanup (F09) | `[F04 test-fix] Wrong date format in F04-T03`, `[P01 test-fix] Apply P01 to tests` |
 | Version tests | `[v<MAJOR>.<MINOR> tests] <summary>`, kind `version-tests` | `[v0.1 tests] End-to-end and stress tests` |
+| Version (R28) | `[version] Raise the version to <tag>`, with `<tag>` `v<MAJOR>.<MINOR>.<PATCH>`, kind `version`; the summary is exactly that text | `[version] Raise the version to v0.2.0` |
 | Other | `[docs] <summary>`, `[rules] <summary>`, `[refactor] <summary>` | `[rules] Add P01, no global state` |
 
 `<F-ID>` is `F` and two or three digits. `<B-ID>` is `B` and a GitHub issue number. A title that matches no pattern fails R02, and R03 is skipped.
@@ -170,7 +172,7 @@ What each kind may change (D9):
 | Kind | Allowed classes |
 | --- | --- |
 | `design`, `test-plan`, `accept`, `docs` | `docs` |
-| `mock`, `impl`, `fix`, `refactor` | `source`, `dependencies` |
+| `mock`, `impl`, `fix`, `refactor`, `version` | `source`, `dependencies` |
 | `tests`, `test` (bug A), `test-fix`, `version-tests` | `tests`, `dependencies` |
 | `rules` | `config`, `dependencies` |
 
@@ -214,7 +216,7 @@ Across the whole repository at `--head`, no two English documents share a `troy-
 
 ### 6.5 R16: dependency files
 
-Lists every changed path in the `dependencies` class as a `warn`. It never fails. The Architect's review is the gate.
+Lists every changed path in the `dependencies` class as a `warn`. It never fails. The Architect's review is the gate. In a `[version]` PR, a dependency file whose only change is its version line is not listed, and when no other dependency file changed, R16 passes with `Only the version line changed in <paths> (R28).` (tstack #149).
 
 ### 6.6 R19: commit identity and attribution
 
@@ -240,6 +242,14 @@ Fails for every template marker or guidance comment left in a changed document o
 Code blocks are scanned too, because templates put markers in them. Files under `.github/` and `.troy-mode/` are not scanned, because the PR template and the copied templates hold markers on purpose. A file in `allow_markers` is not scanned. In the PR description, the lines of the diff block under `## Model fix` are not scanned: that block is a bug's test PR's model fix, a patch that may hold any text the code holds, and R27 checks it (F03 design 4.3).
 
 Each failure gives the path and line.
+
+### 6.8 R28: the version (tstack #149)
+
+The version files are the language pack's build file, by `[lang] name`, then each entry of `[version] files` in the config (section 7). Python's is `pyproject.toml`, whose version line is `version = "X.Y.Z"` in the `[project]` table. C/C++'s is `CMakeLists.txt`, whose version line holds `VERSION X.Y.Z` in the first `project(` command. A `[version] files` entry is a `path` and a `pattern`, a regular expression with a `version` group, tried on each line. A file holds a version when it has exactly one version line, and the version is X.Y.Z. A tag's version is the tag without its `v`, and versions compare as numbers. The check reads only pass or fail:
+
+1. **A `[version]` PR**, titled `[version] Raise the version to <tag>`, fails for each changed path that is not a version file, for each version file that does not hold the tag's version at the head, and for each changed version file whose base did not hold a lower version or whose change is more than its version line. A project without version files fails it too.
+2. **A release PR**, `[docs] Release <tag>`, fails for each version file that does not hold the tag's version at the head: the `[version]` PR goes first.
+3. **Any other PR** fails when it changes a version that a version file held at the merge base. A file that held no version may gain one, as a `[refactor]` that adds `VERSION` to `project()` does.
 
 ## 7. Project config
 
@@ -273,9 +283,12 @@ effort = "high"     # low, medium, high, xhigh, or max
 troy_approves_first = 3  # F07 D62: a whole number of 0 or more
 spot_checks = false      # F18 D179: true or false
 spot_check_every = 3     # F18 D176: a whole number of 2 or more
+
+[version]
+files = []          # R28: { path, pattern } entries; the pattern has a version group
 ```
 
-`[roles.<role>]` and `[flow]` belong to troy-mode's entry skill (F07 design 3.2 and D62). `<role>` is `architect`, `interface-designer`, `test-manager`, `developer`, `test-engineer`, or `code-reviewer`. `spot_checks` and `spot_check_every` turn on spot checks (F18 design 7.4); a project gets them through troy-init's upgrade, and an `[flow]` table with only `troy_approves_first` stays valid. An unknown role, an unknown key, an effort outside the list, a count below 0, a `spot_checks` that is not true or false, or a `spot_check_every` below 2 stops the tool with exit code 2, like any other config error.
+`[roles.<role>]` and `[flow]` belong to troy-mode's entry skill (F07 design 3.2 and D62). `<role>` is `architect`, `interface-designer`, `test-manager`, `developer`, `test-engineer`, or `code-reviewer`. `spot_checks` and `spot_check_every` turn on spot checks (F18 design 7.4); a project gets them through troy-init's upgrade, and an `[flow]` table with only `troy_approves_first` stays valid. An unknown role, an unknown key, an effort outside the list, a count below 0, a `spot_checks` that is not true or false, or a `spot_check_every` below 2 stops the tool with exit code 2, like any other config error. So does a `[version] files` entry without a `path` or a `pattern`, with another key, or whose pattern does not compile or has no `version` group (tstack #149).
 
 ## 8. GitHub Actions workflow
 
@@ -341,7 +354,8 @@ Tests are written first, in the same PR (requirements Q10). They use `unittest`,
 | R02 | A source file in a docs PR. A dependency file in a tests PR. A rename across classes. An unknown title. |
 | R03 | 500 lines pass and 501 fail. 501 with a reason warn. A sixth file. Lock files not counted. A binary file. A docs PR skipped. |
 | R12 | Version not raised. Mirror not changed. Versions differ. Pointers wrong. New English without mirror. Heading levels differ. Table columns differ. Unquoted value. Chinese-only fix passes. English deleted alone. Duplicate `troy-doc`. |
-| R16 | Manifest changed warns. No manifest passes. |
+| R16 | Manifest changed warns. No manifest passes. A `[version]` PR's version line passes; a dependency changed beside it warns. |
+| R28 | A `[version]` PR that raises every version file passes; another path, a lower or equal version, a file left behind, or more than the version line fails. A release PR before the `[version]` PR fails. Another PR that changes a version fails; one that adds a version passes. `pyproject.toml` outside `[project]`, a CMake `project()` over several lines, and `[version] files` entries. |
 | R19 | Wrong author email. GitHub committer allowed. `Co-Authored-By` trailer. A bare word in strict mode. The same word in trailers mode. No email configured. |
 | R20 | Marker with line number. Guidance comment. C++ brace initializer passes. `${{ github.sha }}` and `{{ count }}` pass. `allow_markers`. Marker in the description. `.github/` not scanned. |
 | CLI | Exit codes 0, 1, 2. JSON shape. GitHub annotations. Config read from the merge base. Unknown config key. |
@@ -394,3 +408,4 @@ F02's status becomes "Written" when the F02 PR merges.
 | 1.5 | 2026-11-08 | Section 4: the `test-fix` title also takes a project rule's P ID, as in `[P01 test-fix] Apply P01 to tests`, a rule's test cleanup PR, which may change `tests` and `dependencies` as every test-fix PR does. From F09 design section 8. |
 | 1.6 | 2026-11-26 | Section 7: `[flow]` also accepts `spot_checks` (true or false, default false) and `spot_check_every` (a whole number of 2 or more, default 3), for F18's spot checks. From F18 design section 7.4 (D179). |
 | 1.7 | 2026-12-06 | R27, from tstack #148 and step S6 of the plan after v0.2, approved by Troy on 2026-11-30: in a PR description, R20 does not scan the diff block under `## Model fix`, the model fix of a bug's test PR, which F03 design 4.3 checks (section 6.7). |
+| 1.8 | 2026-12-07 | R28, from tstack #149 and step S7 of the plan after v0.2: the title kind `[version] Raise the version to <tag>`, kind `version`, which may change `source` and `dependencies` (sections 4 and 5); R16 does not list a `[version]` PR's version line (section 6.5); section 6.8, R28's three checks of the version files; and `[version] files` in the config (section 7). |

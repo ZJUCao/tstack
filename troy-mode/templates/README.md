@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 1.2 |
-| Date | 2026-12-06 |
+| Version | 1.3 |
+| Date | 2026-12-07 |
 | Source of truth | This English file. [`README.zh-CN.md`](README.zh-CN.md) is the Chinese mirror. |
 
 `troy-init` copies these templates into a project, and troy-mode's roles fill them in. This README is the reference roles use while they work. [The F01 design](../../docs/troy-mode/design/F01-templates.md) records why each choice was made.
@@ -96,6 +96,7 @@ The PR title is `[<ID> <stage>] <summary>`, or `[<kind>] <summary>` for a PR tha
 | Test fix | `[F04 test-fix] Wrong expected date format in F04-T03` | Tests |
 | Rule test cleanup | `[P01 test-fix] Apply P01 to tests` | Tests fixed for a project rule |
 | Version tests | `[v0.1 tests] End-to-end and stress tests` | Tests in `version-tests/` |
+| Version | `[version] Raise the version to v0.2.0` | The version line of every version file: the pack's build file and `[version] files`, raised to the release's tag before its version tests (R28) |
 | Documents | `[docs] Requirements change for offline mode` | Documents |
 | Rule change | `[rules] Add P01, no global state` | Rules table and check config |
 | Refactor | `[refactor] Split storage.py`, or a rule's cleanup: `[refactor] Apply P01 to storage` | Source |

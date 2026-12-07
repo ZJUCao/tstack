@@ -436,12 +436,16 @@ class CppLangTest(LangRunCase):
                          expected_new_cmakelists(self.plugin))
 
     def test_lang_cpp_created_cmakelists_has_the_three_lines(self):
-        """The created file's lines are the minimum version, the project, and the include."""
+        """The created file's lines are the minimum version, the project, and the include.
+
+        The project holds VERSION 0.1.0, R28's version line (step S7, tstack #149).
+        """
         self.report()
         lines = [line for line in nonblank_lines_of(self.project.read("CMakeLists.txt"))
                  if not line.startswith("#")]
         self.assertEqual(lines, ["cmake_minimum_required(VERSION 3.28)",
-                                 f"project({PROJECT} C CXX)", INCLUDE_LINE])
+                                 f"project({PROJECT} VERSION 0.1.0 LANGUAGES C CXX)",
+                                 INCLUDE_LINE])
 
     def test_lang_cpp_fills_the_lang_table(self):
         """[lang] gets cpp, the include folders, the environment, and the series."""
@@ -560,7 +564,7 @@ class LangOptionsTest(InitCase):
                            "--series", "../ui")
         cmakelists = project.read("CMakeLists.txt")
         self.assertEqual(cmakelists, expected_new_cmakelists(self.plugin, "Voice"))
-        self.assertIn("project(Voice C CXX)", cmakelists.split("\n"))
+        self.assertIn("project(Voice VERSION 0.1.0 LANGUAGES C CXX)", cmakelists.split("\n"))
         self.assertEqual(project.read("environment.yml"),
                          expected_environment(self.plugin, "cpp", "Voice"))
         self.assertEqual(tomllib.loads(project.read(CONFIG))["lang"],

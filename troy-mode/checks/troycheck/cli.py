@@ -23,6 +23,7 @@ from .size import check_r03
 from .summary import check_r22
 from .testpolicy import check_r09, check_r10, load_run
 from .titles import describe, parse_title
+from .version import check_r28
 from .worktree import worktree_commit
 
 EXIT_OK = 0
@@ -30,7 +31,7 @@ EXIT_FAIL = 1
 EXIT_ERROR = 2
 
 PR_CHECKS = (check_r01, check_r02, check_r03, check_r12, check_r16, check_r19, check_r20,
-             check_r22)
+             check_r22, check_r28)
 
 
 class UsageError(Exception):

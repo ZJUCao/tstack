@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 1.3 |
-| Date | 2026-12-06 |
+| Version | 1.4 |
+| Date | 2026-12-07 |
 | Source of truth | This English file. [`README.zh-CN.md`](README.zh-CN.md) is the Chinese mirror. |
 
 The Python pack makes troy-check's language rules run in a Python project: R04 to R07 on the code, and R09 to R11 on the test run. `troy-init` (F06) copies it into a project. [The F03 design](../../../docs/troy-mode/design/F03-language-packs.md), section 8, records why each choice was made.
@@ -59,6 +59,7 @@ Run them in the activated environment, or as `mamba run -n <environment> <comman
 - **mypy** checks `src` in strict mode.
 - **pytest** finds tests in `tests/` and runs with `-ra --strict-markers`. It leaves out the version tests in `version-tests/`, which run only in the release test (F08 design 5.3). Their names start with their scenario ID, for example `test_v0_1_s01_counts_words_and_lines`.
 - **coverage** measures lines and branches in `src`.
+- **Version.** The project's version is `version` in the `[project]` table of `pyproject.toml`, 0.1.0 in a new project. troy-check reads it as the pack's version file, beside each file of `[version] files` in the config (R28). Each release raises it to its tag in `[version] Raise the version to <tag>`, which changes those lines only, and no other PR changes them.
 
 A project adds its own settings, such as troy-voice's banned time functions, after the pack's tables. Dropping one of the pack's settings goes through the rule change flow.
 

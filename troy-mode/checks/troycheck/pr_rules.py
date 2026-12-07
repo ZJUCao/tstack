@@ -1,8 +1,12 @@
-"""The small PR checks: R01 (one commit), R02 (one stage), R16 (dependencies)."""
+"""The small PR checks: R01 (one commit), R02 (one stage), R16 (dependencies).
+
+R28 (tstack #149) leaves a [version] PR's change of a version line out of R16.
+"""
 
 from .classify import ALLOWED, classify
 from .context import PrContext
 from .report import FAIL, PASS, WARN, Detail, Result
+from .version import version_line_change
 
 
 def _first_line(message: str) -> str:
@@ -72,6 +76,9 @@ def check_r02(ctx: PrContext) -> Result:
 def check_r16(ctx: PrContext) -> Result:
     """Flags changed dependency files for the Architect (R16). Never fails.
 
+    A [version] PR's change of a version file's version line alone is not a
+    dependency change (R28).
+
     Args:
         ctx: The PR under check.
 
@@ -79,10 +86,18 @@ def check_r16(ctx: PrContext) -> Result:
         WARN listing each changed dependency file, or PASS when there is none.
     """
     patterns = {"dependencies"}
-    found = []
+    raising = ctx.title is not None and ctx.title.kind == "version"
+    found, versions = [], []
     for path in ctx.changed_paths():
-        if classify(path, ctx.config.paths) in patterns and path not in found:
-            found.append(path)
+        if classify(path, ctx.config.paths) not in patterns or path in found + versions:
+            continue
+        if raising and version_line_change(ctx, path):
+            versions.append(path)
+            continue
+        found.append(path)
+    if not found and versions:
+        return Result("R16", PASS, f"Only the version line changed in {', '.join(versions)} "
+                                   "(R28).")
     if not found:
         return Result("R16", PASS, "No dependency files changed.")
     details = [Detail(path, None, "changed") for path in found]

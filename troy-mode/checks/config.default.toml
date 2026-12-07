@@ -64,6 +64,18 @@ legacy = []
 # environment = "troy-agent-env"
 # series = ["."]
 
+[version]
+# R28. The files that hold the project's version besides the language pack's
+# build file, which troy-check reads by itself: Python's pyproject.toml, the
+# version key of its [project] table, and C/C++'s top CMakeLists.txt, the
+# VERSION of its project() command. Each entry has a path and a pattern: a
+# regular expression that matches the one line holding the version, with the
+# version X.Y.Z in a group named version. Each release first raises every
+# version file to its tag in "[version] Raise the version to <tag>", which
+# changes those lines only; no other PR changes them. For example:
+# files = [{ path = "src/app/__init__.py", pattern = '^__version__ = "(?P<version>[0-9]+\.[0-9]+\.[0-9]+)"$' }]
+files = []
+
 [summary]
 # R22. The most characters in each language of the summary for Troy that
 # opens the description of a design, test plan, requirements, or

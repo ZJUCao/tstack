@@ -8,7 +8,15 @@ the open bug issues.
 tstack #146 adds the step `follow-ups` before each release test while an open
 follow-up is neither resolved nor left open on the release PR (R25, D2, F07
 design 6.7).
+
+tstack #149 adds the step `version` before the version tests and the release PR,
+a patch's included, while a version file on origin/main does not hold the tag's
+version; after its "[version] Raise the version to <tag>" PR merges, that tag is
+the release's target (R28, F08 design 5.1 and 6).
 """
+
+from troycheck.version import TITLE as VERSION_TITLE
+from troycheck.version import find, tag_version, version_files
 
 from . import checksteps, followups, github, risks
 from . import repo as git
@@ -131,11 +139,40 @@ def unreleased_version(state: State) -> str | None:
     return next((v for v in state.versions if f"{v}.0" not in have), None)
 
 
+def raised_tag(state: State) -> str | None:
+    """The tag of a merged [version] PR newer than every release commit, or None (R28).
+
+    A patch's release starts on Troy's request, so once its [version] PR has
+    merged this tag is what tells the release in progress.
+    """
+    for subject in state.subjects:
+        if release_tag(plain(subject)):
+            return None
+        parsed = parse_subject(subject)
+        if parsed and parsed.kind == "version":
+            return parsed.id
+    return None
+
+
+def version_held(state: State, tag: str) -> bool:
+    """Tells whether every version file on origin/main holds the tag's version (R28)."""
+    want = tag_version(tag)
+    files = version_files(git.config_at(state.repo, MAIN))
+    return all(find(git.read(state.repo, MAIN, f.path), f).version == want for f in files)
+
+
 def target(state: State) -> tuple[str, dict | None] | None:
-    """The tag the release state is about, and its open release PR, or None (rule 10)."""
+    """The tag the release state is about, and its open release PR, or None (rule 10).
+
+    An open release PR comes first, then the tag of a merged [version] PR whose
+    release has not merged (R28), then the earliest version not released.
+    """
     prs = open_release_prs(state)
     if prs:
         return release_tag(plain(str(prs[0].get("title")))), prs[0]
+    raised = raised_tag(state)
+    if raised:
+        return raised, None
     version = unreleased_version(state)
     return (f"{version}.0", None) if version else None
 
@@ -309,9 +346,17 @@ def plan_entry(state: State, version: str) -> dict:
 
 
 def _step(state: State, tag: str, pr: dict | None) -> tuple[str, dict]:
-    """The release's next step and its keys (design 3.3)."""
+    """The release's next step and its keys (design 3.3).
+
+    Before the release PR, `version` comes first, for a patch too, while a
+    version file does not hold the tag: the main session runs raise-version,
+    and no role runs (R28).
+    """
     version = parse_tag(tag)[0]
     if pr is None:
+        if not version_held(state, tag):
+            return "version", {"title": VERSION_TITLE.format(tag=tag),
+                               "branch": f"troy-mode/version-{tag}"}
         plan = state.plans.get(version)
         if not is_patch(tag) and plan and plan.by("Claude") and not tests_merged(state, version):
             return "version-tests", {"task": "TE5", "title": TESTS_TITLE.format(version=version),

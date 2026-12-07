@@ -1,13 +1,13 @@
 # F06 设计：项目初始化（troy-init）
 
-> 本文件是 [`F06-troy-init.md`](F06-troy-init.md) 的中文镜像，同步自英文版 1.8（2026-11-28）。两者如有出入，以英文版为准。
+> 本文件是 [`F06-troy-init.md`](F06-troy-init.md) 的中文镜像，同步自英文版 1.9（2026-12-07）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.16](../requirements.zh-CN.md#72-功能列表) 中的 F06 |
-| 版本 | 1.8 |
-| 日期 | 2026-11-28 |
-| 状态 | Troy 已于 2026-11-06 批准，含 D47 到 D56。第 8 节对 R12 的改动由 Troy 于 2026-11-07 批准。1.5 版加入 D213，由 Troy 于 2026-11-18 作为 tstack issue #48 批准。1.6 版加入 D289，即 D213 对引擎其他 uv 命令的后续，依据 Troy 2026-11-22 的长期同意批准。1.7 版加入 D291 到 D295，即 GitHub 上 R21 的分支规则（需求文档 1.71），由 Troy 于 2026-11-28 批准，其中 D293 选 B。1.8 版记下 Troy 同日稍后对 D293 改选 A，所以五个决定都按推荐。 |
+| 版本 | 1.9 |
+| 日期 | 2026-12-07 |
+| 状态 | Troy 已于 2026-11-06 批准，含 D47 到 D56。第 8 节对 R12 的改动由 Troy 于 2026-11-07 批准。1.5 版加入 D213，由 Troy 于 2026-11-18 作为 tstack issue #48 批准。1.6 版加入 D289，即 D213 对引擎其他 uv 命令的后续，依据 Troy 2026-11-22 的长期同意批准。1.7 版加入 D291 到 D295，即 GitHub 上 R21 的分支规则（需求文档 1.71），由 Troy 于 2026-11-28 批准，其中 D293 选 B。1.8 版记下 Troy 同日稍后对 D293 改选 A，所以五个决定都按推荐。1.9 版为 R28 给 C/C++ 骨架的 `project()` 加上 `VERSION`（tstack #149，第 5 节）。 |
 | 事实来源 | 英文版 [`F06-troy-init.md`](F06-troy-init.md)。本文件是中文镜像。 |
 
 ## 1. 范围
@@ -236,7 +236,7 @@ R21 规定每个改动都通过 PR 进入 `main`。在打开了 git hook 的每�
 | `requirements-tools.lock` | 编译生成（第 5.4 节）。 |
 | `CMakePresets.json`、`cmake/troy.cmake`、`.clang-format`、`.clang-tidy`、`include/troy/not_implemented.h` | 复制。 |
 | `.troy-mode/lang/cpp/Doxyfile` | 复制。 |
-| `CMakeLists.txt` | 文件存在时，检查它是否包含 `cmake/troy.cmake`，没有就停下，并给出要加的那一行。不存在时，用新增的语言包文件创建（`cmake_minimum_required(VERSION 3.28)`、`project(<name> C CXX)` 和 `include(cmake/troy.cmake)`）。 |
+| `CMakeLists.txt` | 文件存在时，检查它是否包含 `cmake/troy.cmake`，没有就停下，并给出要加的那一行。不存在时，用新增的语言包文件创建（`cmake_minimum_required(VERSION 3.28)`、`project(<name> VERSION 0.1.0 LANGUAGES C CXX)`（其中的 `VERSION` 是 R28 的版本号行）和 `include(cmake/troy.cmake)`）。 |
 | `.github/workflows/troy-mode.yml` | 在 `jobs:` 下加入语言包的任务。 |
 | `.gitignore` | `build/` 和 `reports/`。 |
 
@@ -474,3 +474,4 @@ F05 到 D46 为止，所以 F06 从 D47 开始。
 | 1.6 | 2026-11-24 | D289，即 D213 的后续，依据 Troy 2026-11-22 的长期同意批准：DV1 检查里第一个 mock 的 `uv pip install -e . --no-deps` 和真实运行的安装修复都以 `series` 的 uv 变量开头，真实运行的消息把文件夹显示为 `<uv cache>`（第 5.4、11.1、11.2 和 13 节）。不改需求。 |
 | 1.7 | 2026-11-28 | D291 到 D295，由 Troy 于 2026-11-28 批准，来自需求文档 1.71 和 Troy 同日的要求：在初始化的 PR 之前，以及缺少时在升级的 PR 之前，troy-init 在 GitHub 允许时给 `main` 加上 R21 的规则集，并且不再把 `troy-mode checks` 设为必需（D293 选 B）（新的第 4.7 节，第 1、3、4.5、6、7、8、9、11、12 和 13 节）。仓库仍是私有的；由探测判断套餐是否允许规则，已有的规则集保持原样。规则表模板里过时的行，以及角色考试看待模板的方式，也随之改动。 |
 | 1.8 | 2026-11-28 | D293 选 A，即 Troy 于 2026-11-28 稍后的选择：troy-init 再加第二个规则集 "troy-mode checks must pass"，把 `troy-mode checks` 设为必需，取代经典分支保护那一步（第 4.5、4.7、6、7、9、11 和 13 节）。其他决定不变。 |
+| 1.9 | 2026-12-07 | R28，来自 tstack #149 和 v0.2 之后计划的第 S7 步：C/C++ 骨架的 `project()` 加上 `VERSION 0.1.0`，所以新的 C/C++ 项目有一个版本文件（第 5 节）。 |

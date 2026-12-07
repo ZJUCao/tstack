@@ -158,16 +158,17 @@ class RulesTemplateTests(unittest.TestCase):
                     self.assertIn(word, comment)
 
     def test_r_rows_are_unchanged(self):
-        """Both templates hold R01 to R27, R30, and R31, in order (R22 from F14, R23 from tstack
-        #64, R24 from F20, R26 from tstack #147, R25 from tstack #146, R27 from tstack #148, R30
-        from tstack #151, R31 from tstack #152). Until step S4 the rows were R01 to R24 and R26;
-        step S4 adds R25 between R24 and R26 (step S4 contract 4), step S5 adds R30 and R31
-        after R26 (step S5 contract 10), and step S6 adds R27 after R26, with R28 and R29 left
-        for later steps (step S6 contract 9)."""
+        """Both templates hold R01 to R28, R30, and R31, in order (R22 from F14, R23 from tstack
+        #64, R24 from F20, R26 from tstack #147, R25 from tstack #146, R27 from tstack #148, R28
+        from tstack #149, R30 from tstack #151, R31 from tstack #152). Until step S4 the rows
+        were R01 to R24 and R26; step S4 adds R25 between R24 and R26 (step S4 contract 4), step
+        S5 adds R30 and R31 after R26 (step S5 contract 10), step S6 adds R27 after R26 (step S6
+        contract 9), and step S7 adds R28 after R27, with R29 left for a later step (step S7
+        contract 9)."""
         for name in self.CASES:
             with self.subTest(template=name):
                 ids = re.findall(r"(?m)^\| (R\d{2}) \|", read(TEMPLATES / name))
-                self.assertEqual(ids, [f"R{n:02d}" for n in range(1, 28)] + ["R30", "R31"])
+                self.assertEqual(ids, [f"R{n:02d}" for n in range(1, 29)] + ["R30", "R31"])
 
 
 class TemplatesReadmeTests(unittest.TestCase):

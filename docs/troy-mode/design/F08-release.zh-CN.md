@@ -1,13 +1,13 @@
 # F08 设计：版本发布流程
 
-> 本文件是 [`F08-release.md`](F08-release.md) 的中文镜像，同步自英文版 1.11（2026-12-01）。两者如有出入，以英文版为准。
+> 本文件是 [`F08-release.md`](F08-release.md) 的中文镜像，同步自英文版 1.12（2026-12-07）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.24](../requirements.zh-CN.md#72-功能列表) 中的 F08 |
-| 版本 | 1.11 |
-| 日期 | 2026-12-01 |
-| 状态 | Troy 已于 2026-11-08 批准，含 D70 到 D78。1.1 版记录 Troy 为试运行设下的长期许可（第 11.3 节）。1.2 版记录构建时确定的细节和试运行发现的事实。1.3 版记录 F07 D201，Troy 已于 2026-11-18 以 tstack issue #46 批准。1.4 版记录 F07 D261 到 D263，来自 tstack issue #73，依据 Troy 2026-11-22 的长期同意批准。1.5 版记录 F07 D264 到 D267，来自 tstack issue #74，同样批准。1.6 版记下 F20 设计（D268 到 D279，Troy 已于 2026-11-22 批准）带来的改动，这些改动随 F20 的构建落地。1.7 版加入每次发布的安全审查，来自 F04 为 tstack issue #75 定的 D280 到 D283，依据 Troy 2026-11-22 的长期同意批准（第 5.9 节）。1.8 版记录 tstack #75 的构建和它的探测确定的细节（第 5.9 节）。1.9 版记下 F18 设计（D171 到 D180，Troy 已于 2026-11-25 批准）带来的改动，这些改动随 F18 的构建落地。 1.10 版按 F18 第 1 部分，在复盘里加入等待、裁定、前提尝试和推翻（第 7 节）。1.11 版加入 R25 的发布步骤和复盘里的后续事项，来自 tstack #146，即 [v0.2 之后的计划](plan-after-v0.2.zh-CN.md)的第 S3 步（第 3.3、5.1 和 7 节）。 |
+| 版本 | 1.12 |
+| 日期 | 2026-12-07 |
+| 状态 | Troy 已于 2026-11-08 批准，含 D70 到 D78。1.1 版记录 Troy 为试运行设下的长期许可（第 11.3 节）。1.2 版记录构建时确定的细节和试运行发现的事实。1.3 版记录 F07 D201，Troy 已于 2026-11-18 以 tstack issue #46 批准。1.4 版记录 F07 D261 到 D263，来自 tstack issue #73，依据 Troy 2026-11-22 的长期同意批准。1.5 版记录 F07 D264 到 D267，来自 tstack issue #74，同样批准。1.6 版记下 F20 设计（D268 到 D279，Troy 已于 2026-11-22 批准）带来的改动，这些改动随 F20 的构建落地。1.7 版加入每次发布的安全审查，来自 F04 为 tstack issue #75 定的 D280 到 D283，依据 Troy 2026-11-22 的长期同意批准（第 5.9 节）。1.8 版记录 tstack #75 的构建和它的探测确定的细节（第 5.9 节）。1.9 版记下 F18 设计（D171 到 D180，Troy 已于 2026-11-25 批准）带来的改动，这些改动随 F18 的构建落地。 1.10 版按 F18 第 1 部分，在复盘里加入等待、裁定、前提尝试和推翻（第 7 节）。1.11 版加入 R25 的发布步骤和复盘里的后续事项，来自 tstack #146，即 [v0.2 之后的计划](plan-after-v0.2.zh-CN.md)的第 S3 步（第 3.3、5.1 和 7 节）。1.12 版加入 R28 的发布步骤 `version` 和引擎的 `raise-version`，来自 tstack #149，即这份计划的第 S7 步（第 3.1、3.3、5.1、5.4 和 6 节）。 |
 | 事实来源 | 英文版 [`F08-release.md`](F08-release.md)。本文件是中文镜像。 |
 
 ## 1. 范围
@@ -50,6 +50,7 @@ python troy_flow.py release-test   --version <vX.Y> --junit <path>... [common op
 python troy_flow.py accept-version --tag <vX.Y.Z> --notes-file <path> [--date <YYYY-MM-DD>] [common options]
 python troy_flow.py release-notes  --tag <vX.Y.Z> --out <path> [common options]
 python troy_flow.py retro          --tag <vX.Y.Z> [common options]
+python troy_flow.py raise-version  --tag <vX.Y.Z> [common options]
 ```
 
 | 命令 | 作用 |
@@ -58,6 +59,7 @@ python troy_flow.py retro          --tag <vX.Y.Z> [common options]
 | `accept-version` | 在版本测试方案及其镜像里记录 Troy 的验收：验收记录里加一行（日期、带标签的 "Accepted"，以及 Troy 的备注），升到下一个主版本，状态改为 "Accepted by Troy on <日期>"，并按 D77 加一行修改记录（第 5.7 节）。 |
 | `release-notes` | 把 `origin/main` 上 `CHANGELOG.md` 里这个标签的那一节写进一个文件，作为 GitHub release 的说明。 |
 | `retro` | 从 GitHub 收集复盘需要的证据并分组（第 7 节）。它不做任何改动。 |
+| `raise-version` | R28，tstack #149：把标签对应的版本号（标签去掉 `v`）写进工作区里每个版本文件的版本号那一行：语言包的构建文件（`pyproject.toml` 里 `[project]` 的 `version`，或 `CMakeLists.txt` 第一个 `project()` 里的 `VERSION`），然后是配置里 `[version] files` 列出的每个文件。它报告每个文件的旧版本号和新版本号、`changed`、每个文件都已存有标签或者一个版本文件都没有时的 `skipped`，以及 `others`：其他存有旧版本号的已跟踪的行，每行附上它的类别和由谁更新（原型交给 PM4，测试交给 TE5 或 TE3，源码通过一个 `[rules]` PR 加进 `[version] files`）。某个文件的版本号行不正好是一行，或者存的版本号更高，就是问题：退出码 1，什么都不写（第 5.1 节）。和其他命令不同，它会写工作区，但仍然从不提交或推送。 |
 
 - `status` 增加发布状态和相应的下一步（第 3.2 和 3.3 节）。`brief` 学会 TM7 和 TE5，以及对版本测试 PR 的审查（第 5.3 节）。`approve` 增加 D77 的修改记录行（第 8 节）。
 - 构建时确定了细节。`status` 报告 `versions`（每个版本的功能、测试方案、已发布的标签，以及它的下一个补丁：其中的修复和挡住它的后续版本代码）和 `release`（进行中或该做的发布：第 5.2 节的就绪检查写在 `problems` 里，到发布测试这一步时它的命令写在 `checks` 里）。`next` 增加 `step`、`tag` 和 `commit`。`brief` 接受一个版本，比如 `--item v0.1`，用于 TM7、TE5、版本测试的审查和 CR2（第 5.9 节）。推迟的 bug 是发布 PR 上的评论 `Bug deferred by Troy: #<n>`。就绪检查不改变 `next`：技能逐个解决，后续版本的代码则带上 Troy 的选项升级上报。
@@ -85,7 +87,7 @@ python troy_flow.py retro          --tag <vX.Y.Z> [common options]
 | 下一步 | 什么时候 | 接下来 |
 | --- | --- | --- |
 | `version-test-plan` | 下一个功能所属的版本没有测试方案，或者方案列出的功能和需求文档给这个版本的功能不一致（第 4 节） | 在 `troy-mode/<vX.Y>-test-plan` 上运行 TM7，由 F07 合并 |
-| `release` | 最早一个还没发布的版本里，每个功能都已验收。`next.step` 根据状态给出发布的下一步：方案里有 Claude 运行的场景、而 `origin/main` 上还没有 `[vX.Y tests]` commit 时是 `version-tests`；然后，还没有发布 PR 时是 `release-pr`；接着，发布 PR 还没有安全审查、或者最近一次审查要求修改而之后发现的 bug 都已修好时是 `security-review`；再然后，只要还有未完成的后续事项既没处理、也没在发布 PR 上写明留着不做，就是 `follow-ups`；再然后，发布 PR 还没有运行过、或者它最近一次运行失败而之后发现的 bug 都已修好时是 `release-test`（F07 设计 6.7，R25） | 第 5 节 |
+| `release` | 最早一个还没发布的版本里，每个功能都已验收。`next.step` 根据状态给出发布的下一步：`origin/main` 上有版本文件没有存着标签对应的版本号时是 `version`（R28，tstack #149）；然后，方案里有 Claude 运行的场景、而 `origin/main` 上还没有 `[vX.Y tests]` commit 时是 `version-tests`；然后，还没有发布 PR 时是 `release-pr`；接着，发布 PR 还没有安全审查、或者最近一次审查要求修改而之后发现的 bug 都已修好时是 `security-review`；再然后，只要还有未完成的后续事项既没处理、也没在发布 PR 上写明留着不做，就是 `follow-ups`；再然后，发布 PR 还没有运行过、或者它最近一次运行失败而之后发现的 bug 都已修好时是 `release-test`（F07 设计 6.7，R25）。一个补丁标签的 `[version]` commit 比每个发布 commit 都新时，这次发布就是这个补丁，从 `release-pr` 开始 | 第 5 节 |
 | `tag` | 发布 commit 已在 `origin/main` 上，而 GitHub 上还没有这个标签的 release | 第 5.7 节 |
 | `retro` | 一个版本（不是补丁）已经发布，它的发布 PR 上还没有 `Retrospective:` 评论 | 第 7 节 |
 
@@ -111,13 +113,14 @@ python troy_flow.py retro          --tag <vX.Y.Z> [common options]
 | 步骤 | 做什么 | PR | 合并者 |
 | --- | --- | --- | --- |
 | 1. 就绪 | 第 5.2 节的检查 | 无 | |
-| 2. 版本测试 | TE5 为 Claude 运行的场景写测试。TM2 和 CR1 一起审查。没有场景由 Claude 运行时跳过。 | `[v0.1 tests] End-to-end and stress tests`，分支 `troy-mode/v0.1-tests` | F07 |
-| 3. 发布 PR | PM4 在主会话里起草 changelog 的这一节 | `[docs] Release v0.1.0`，分支 `troy-mode/release-v0.1.0` | Troy 验收之后由 F07 合并 |
-| 4. 安全审查、后续事项和发布测试 | CR2 审查这次发布的全部改动的安全性（第 5.9 节）。然后 F07 处理每个未完成的后续事项：一个点名它的旁支 PR、一条给后续功能的备注，或者带理由地放弃；留着不做的，在发布 PR 的描述里写一行 `Follow-up left open: #<PR>.<n>: <why>`（F07 设计 6.7，R25，tstack #146 D2）。然后在 Troy 的电脑上运行回归测试和版本测试。每份报告都发到发布 PR 上。 | 处理后续事项的旁支 PR | F07 |
-| 5. Troy 的测试 | Troy 在自己的设备上运行 Troy 负责的场景，然后回复 | 无 | |
-| 6. 验收 | PM4 设置状态，`accept-version` 填写验收记录。然后合并。 | 发布 PR | F07 |
-| 7. 标签 | 在发布 PR 的合并 commit 上创建 GitHub release `v0.1.0` | 无 | |
-| 8. 复盘 | 第 7 节 | 无 | |
+| 2. 版本号 | `raise-version` 把标签对应的版本号写进每个版本文件。不运行角色，也不做审查。遇到问题就停下：C/C++ 构建文件没有 `VERSION` 时，先在一个 `[refactor]` PR 里加上。troy-check 的 R28 检查这个 PR：它只改版本号那几行，每个版本文件都存有这个标签，而且每个文件之前存的版本号都更低。每个版本文件都存有标签之前，发布 PR 过不了 R28；其他 PR 都不能改版本号。 | `[version] Raise the version to v0.1.0`，分支 `troy-mode/version-v0.1.0` | F07 |
+| 3. 版本测试 | TE5 为 Claude 运行的场景写测试。TM2 和 CR1 一起审查。没有场景由 Claude 运行时跳过。 | `[v0.1 tests] End-to-end and stress tests`，分支 `troy-mode/v0.1-tests` | F07 |
+| 4. 发布 PR | PM4 在主会话里起草 changelog 的这一节，并更新 `raise-version` 在 `others` 里列出的每个原型 | `[docs] Release v0.1.0`，分支 `troy-mode/release-v0.1.0` | Troy 验收之后由 F07 合并 |
+| 5. 安全审查、后续事项和发布测试 | CR2 审查这次发布的全部改动的安全性（第 5.9 节）。然后 F07 处理每个未完成的后续事项：一个点名它的旁支 PR、一条给后续功能的备注，或者带理由地放弃；留着不做的，在发布 PR 的描述里写一行 `Follow-up left open: #<PR>.<n>: <why>`（F07 设计 6.7，R25，tstack #146 D2）。然后在 Troy 的电脑上运行回归测试和版本测试。每份报告都发到发布 PR 上。 | 处理后续事项的旁支 PR | F07 |
+| 6. Troy 的测试 | Troy 在自己的设备上运行 Troy 负责的场景，然后回复 | 无 | |
+| 7. 验收 | PM4 设置状态，`accept-version` 填写验收记录。然后合并。 | 发布 PR | F07 |
+| 8. 标签 | 在发布 PR 的合并 commit 上创建 GitHub release `v0.1.0` | 无 | |
+| 9. 复盘 | 第 7 节 | 无 | |
 
 ### 5.2 就绪
 
@@ -142,7 +145,7 @@ F08 检查以下各项，并为每个问题说明怎样解决：
 
 在从 `origin/main` 建出的 `troy-mode/release-v0.1.0` 上，用 `--role product-manager` 拍快照：
 
-- **PM4** 按 `changelog` 模板，在 `CHANGELOG.md` 及其镜像里加上这个版本的一节；项目第一次发布时，两个文件都由它新建。引擎的 `status` 根据 commit 标题列出这个版本的功能，以及上次发布以来修好的 bug。PM4 把它们分到 Added、Changed 和 Fixed 里。改动一个已验收功能的功能（F07 D65）放在 Changed 下。这一节的日期先写发布 PR 的日期，到第 6 步时由 PM4 改成 Troy 验收的日期。
+- **PM4** 按 `changelog` 模板，在 `CHANGELOG.md` 及其镜像里加上这个版本的一节；项目第一次发布时，两个文件都由它新建。引擎的 `status` 根据 commit 标题列出这个版本的功能，以及上次发布以来修好的 bug。PM4 把它们分到 Added、Changed 和 Fixed 里。改动一个已验收功能的功能（F07 D65）放在 Changed 下。这一节的日期先写发布 PR 的日期，到第 7 步时由 PM4 改成 Troy 验收的日期。PM4 在同一次运行里更新 `docs/prototypes/` 里 `raise-version` 列为存有旧版本号的每个原型，让它的记录显示这次发布的版本号（R28）。
 - **PR 说明**写明 Why（版本计划里这个版本的那一行）、What（changelog 的这一节和这些功能）以及 Checks。
 - F07 推送分支并开 PR。之后的每一步都在这个 PR 上留评论，所以新会话能在中断的地方找到这次发布。
 
@@ -209,7 +212,7 @@ Troy 验收之后：
 
 "发布 v0.1.1"会发布 v0.1.0 之后合入的 bug 修复。只有在 v0.1.0 之后还没有合入后续版本功能的 mock、测试、实现或验收 PR 时，才允许这样做。否则这些修复随下一个版本发布，F08 会说明这一点。
 
-补丁版本运行第 5.1 节的第 1 步和第 3 到 7 步。它的安全审查覆盖上一个标签之后的修复（第 5.9 节）。它不写版本测试方案，也不写版本测试。发布测试运行同样的回归测试和全部版本测试。Troy 测试修好的 bug 涉及的场景。changelog 的 `v0.1.1` 一节只有 Fixed。功能保持原来的状态。`accept-version` 在 v0.1 的验收记录里为 v0.1.1 加一行。补丁版本不做复盘。
+补丁版本运行第 5.1 节的第 1、2 步和第 4 到 8 步。和版本发布一样，第 2 步先把版本号提高到补丁的标签（R28）。它的安全审查覆盖上一个标签之后的修复（第 5.9 节）。它不写版本测试方案，也不写版本测试。发布测试运行同样的回归测试和全部版本测试。Troy 测试修好的 bug 涉及的场景。changelog 的 `v0.1.1` 一节只有 Fixed。功能保持原来的状态。`accept-version` 在 v0.1 的验收记录里为 v0.1.1 加一行。补丁版本不做复盘。
 
 ## 7. 复盘（D76）
 
@@ -361,3 +364,4 @@ F07 到 D69 为止，所以 F08 从 D70 开始。Troy 于 2026-11-08 接受了�
 | 1.9 | 2026-11-25 | F18 设计（D171 到 D180，Troy 已于 2026-11-25 批准）：`retro` 按编号汇报等待，以及裁定、前提尝试和推翻；发布的等待是 W4 和 W5；功能循环请求的范围一直延续到发布步骤里Troy 的设备测试；开了抽查时，清单 issue 为 Troy 还没回应的每个抽查 PR 加一个勾选框（第 5 和 7 节；F18 设计第 4.3、7.1 和 8 节）。这些改动随 F18 的构建落地。 |
 | 1.10 | 2026-11-25 | F18 第 1 部分的构建（F18 设计 4.2 和第 8 节）：`retro` 还按编号给出这个版本的等待和每次等了多久，把没有列出编号的等待列为 `unlisted`，并给出第 3 轮的裁定、前提尝试和 Troy 的推翻；发布的等待是 W4 和 W5（第 7 节）。 |
 | 1.11 | 2026-12-01 | v0.2 之后计划的第 S3 步（R25，tstack #146）：每次发布测试之前的发布步骤 `follow-ups`，带 `release.follow_ups` 和 `release.left_open`，以及复盘里的 `follow_ups` 和 `deferrals`，按 F07 设计 6.7 的说法（第 3.3、5.1 和 7 节）。 |
+| 1.12 | 2026-12-07 | v0.2 之后计划的第 S7 步（R28，tstack #149）：排在版本测试之前的发布步骤 `version`，补丁版本也一样，PR 是 `[version] Raise the version to <tag>`，不运行角色，也不做审查；引擎的 `raise-version`；合入 `[version]` commit 之后的 `target`；以及 PM4 更新的原型（第 3.1、3.3、5.1、5.4 和 6 节）。 |

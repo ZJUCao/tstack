@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.5 |
-| Date | 2026-11-28 |
+| Version | 0.6 |
+| Date | 2026-12-07 |
 | Source of truth | This English file. [`08-reference.zh-CN.md`](08-reference.zh-CN.md) is the Chinese mirror. |
 
 Lookup tables for daily use. The entry skill, [`skills/troy-mode/SKILL.md`](../../../skills/troy-mode/SKILL.md), is the source for every request, title, and heading here.
@@ -47,6 +47,7 @@ Every PR has one commit whose subject is the PR title (R01). "After your approva
 | Requirement change | `[docs] Change the requirements: <summary>` | `troy-mode/change-<slug>` | troy-mode, after your approval |
 | A feature's architecture change | `[docs] Change the architecture for F04` | `troy-mode/f04-architecture` | troy-mode, after your approval |
 | Version test plan | `[docs] Add the v0.1 test plan`, `[docs] Update the v0.1 test plan` | `troy-mode/v0.1-test-plan` | troy-mode |
+| Version | `[version] Raise the version to v0.1.0` | `troy-mode/version-v0.1.0` | troy-mode |
 | Version tests | `[v0.1 tests] End-to-end and stress tests`; a wrong version test is fixed in `[v0.1 tests] Fix <scenario ID>` | `troy-mode/v0.1-tests` | troy-mode |
 | Release | `[docs] Release v0.1.0` | `troy-mode/release-v0.1.0` | troy-mode, after you accept |
 | Your acceptance, merged on GitHub | `[docs] Record Troy's acceptance of v0.1.0` | `troy-mode/record-v0.1.0` | troy-mode |
@@ -123,6 +124,7 @@ Each role's write scope is enforced by hooks while it runs, and checked again af
 | `[limits]` | `function_lines`, `file_lines` | R04 and R06: 50 lines per function body, 500 per source file. |
 | `[tests]` | `legacy` | Test files whose names need no case ID (R10). They must still pass. |
 | `[lang]` | `name`, `source_roots` or `include_dirs`, `environment`, `series` | Set by the language step. |
+| `[version]` | `files` | R28: files that hold the version besides the build file, each a `path` and a `pattern` whose `version` group matches X.Y.Z. Default none. |
 | `[attribution]` | `mode` | R19: `strict` (default) or `trailers`, for a project about Claude. |
 | `[roles.<role>]` | `model`, `effort` | A role's model and effort in this project ([section 1.5](01-install.md#15-models-and-effort)). |
 | `[flow]` | `troy_approves_first` | How many features, first in the order, have PR 1 and PR 2 approved by you. Default 3; 0 means none. |
@@ -148,7 +150,7 @@ Each role's write scope is enforced by hooks while it runs, and checked again af
 | **A role's command still ran after its report.** `check-run` or `snapshot` stopped with a `running` problem that names an agent. | Nothing, usually. A command that passes the shell tool's time limit moves to the background, and the role cannot stop it. Since plugin 0.10.0, troy-mode's hooks record such a command, and troy-mode ends the named agent with `TaskStop` before it checks the run or starts the next one ([F05 design section 6.1](../design/F05-hooks.md#61-work-a-role-leaves-running-d231-d232)). Before that, in the pilot, such a command wrote its old change 11.5 hours late, during another role's run ([issue #49](https://github.com/ZJUCao/troy-pstack/issues/49)). If a permission refuses `TaskStop`, troy-mode names the agent and waits: stop it yourself, then type `continue`. |
 | **A CI check failed outside the author's files**, for example a download error on the runner, or "Repository not found" in the checkout step. | troy-mode stops and tells you; it does not re-run CI itself. A download error on the runner usually passes on a second run: you can re-run the failed jobs yourself, for example with `gh run rerun <run ID> --failed`, then type `continue`. In the pilot, "Repository not found" came from GitHub's side and cleared on the next push. |
 
-## 8.7 Rules R01 to R27, R30, and R31
+## 8.7 Rules R01 to R28, R30, and R31
 
 The full text is in the [rules template](../../../troy-mode/templates/rules.md), which every project copies into `docs/rules.md`, and in [requirements section 6](../requirements.md#6-rules). Hard blocks the merge, Soft needs a reason in the PR description, Review is checked by a role, and Process is followed by troy-mode itself.
 
@@ -181,5 +183,6 @@ The full text is in the [rules template](../../../troy-mode/templates/rules.md),
 | R25 | A review lists the work it leaves to a later PR under `Outside this PR:`, one line each; troy-mode keeps each as a follow-up until a merged PR names it, a note takes it over, or troy-mode drops it with a reason | Process |
 | R26 | When the last full test run took more than 100 seconds, a role runs only the PR's tests, and troy-mode runs the full suite, coverage, and `troy-check code` | Process |
 | R27 | A bug's test PR carries a model fix in its description, which CI applies: every test of the bug passes with it, and every other test that must pass still does; it never merges | Hard |
+| R28 | Each release, a patch release too, first raises the project's version to its tag in one `[version]` PR, before the version tests and the release PR; no other PR changes the version, and a release PR merges only when every version file holds its tag's version | Hard |
 | R30 | A bug whose fix changes an approved document gets one plan PR, ahead of PR A, with every document change; you decide once, on that PR, when it changes the architecture or a point you decided | Process |
 | R31 | A test found wrong after its feature's tests merged: the Test Manager rules before the test or the code changes, never the Product Manager | Process |

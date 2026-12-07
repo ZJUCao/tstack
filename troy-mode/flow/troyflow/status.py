@@ -37,6 +37,7 @@ _ACTIONS = {
     "teams": "Go on with each team's next action (teams).",
 }
 _STEPS = {
+    "version": "run raise-version --tag {tag}, then open {title} and merge it; no role runs.",
     "version-tests": "start TE5 for the version tests: {title}.",
     "release-pr": "open {title} with the changelog section (PM4).",
     "security-review": "make the review branch {branch}, run CR2's security review there, and "

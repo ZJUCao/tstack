@@ -89,9 +89,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
-        # The flow suite takes about 14 minutes on Windows, so it runs in two
-        # parts of about 6 and 8 minutes, split by file name: test_r*.py and
-        # test_[!r]*.py. Together they cover every test_*.py file in the folder.
+        # The flow suite takes about 37 minutes on Windows, so it runs in three
+        # parts of about 9, 13, and 15 minutes, split by file name: test_r*.py,
+        # test_[a-m]*.py, and test_[!a-mr]*.py. Together they cover every
+        # test_*.py file in the folder. Until tstack #149 it ran in two parts,
+        # test_r*.py and test_[!r]*.py, and the second passed the 30-minute
+        # limit on Windows.
         suite:
           - name: unit tests
             step: Run unit tests
@@ -105,9 +108,12 @@ jobs:
           - name: flow tests, test_r*
             step: Run flow tests in test_r*.py
             run: python -m unittest discover -s troy-mode/flow/tests -p 'test_r*.py' -v
+          - name: flow tests, test_a* to test_m*
+            step: Run flow tests in test_a*.py to test_m*.py
+            run: python -m unittest discover -s troy-mode/flow/tests -p 'test_[a-m]*.py' -v
           - name: flow tests, the rest
             step: Run flow tests in the other files
-            run: python -m unittest discover -s troy-mode/flow/tests -p 'test_[!r]*.py' -v
+            run: python -m unittest discover -s troy-mode/flow/tests -p 'test_[!a-mr]*.py' -v
           - name: role exam tests
             step: Run role exam tests
             run: python -m unittest discover -s troy-mode/exam/tests -v

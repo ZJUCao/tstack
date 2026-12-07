@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F08 in [requirements 1.24](../requirements.md#72-feature-list) |
-| Version | 1.11 |
-| Date | 2026-12-01 |
-| Status | Approved by Troy on 2026-11-08, with D70 to D78. Version 1.1 records Troy's standing permission for trials (section 11.3). Version 1.2 records the details the build settled and the facts its trial found. Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. Version 1.4 records F07 D261 to D263, from tstack issue #73, approved under Troy's standing yes of 2026-11-22. Version 1.5 records F07 D264 to D267, from tstack issue #74, approved the same way. Version 1.6 notes the changes of F20's design (D268 to D279, approved by Troy on 2026-11-22), which land with F20's build. Version 1.7 adds each release's security review, from F04's D280 to D283 for tstack issue #75, approved under Troy's standing yes of 2026-11-22 (section 5.9). Version 1.8 records what tstack #75's build and its probe settled (section 5.9). Version 1.9 notes the changes of F18's design (D171 to D180, approved by Troy on 2026-11-25), which land with F18's build. Version 1.10 adds F18 part 1's waits, rulings, premise attempts, and overturns to the retrospective (section 7). Version 1.11 adds R25's release step and the retrospective's follow-ups, from tstack #146, step S3 of [the plan after v0.2](plan-after-v0.2.md) (sections 3.3, 5.1, and 7). |
+| Version | 1.12 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-08, with D70 to D78. Version 1.1 records Troy's standing permission for trials (section 11.3). Version 1.2 records the details the build settled and the facts its trial found. Version 1.3 records F07 D201, which Troy approved on 2026-11-18 as tstack issue #46. Version 1.4 records F07 D261 to D263, from tstack issue #73, approved under Troy's standing yes of 2026-11-22. Version 1.5 records F07 D264 to D267, from tstack issue #74, approved the same way. Version 1.6 notes the changes of F20's design (D268 to D279, approved by Troy on 2026-11-22), which land with F20's build. Version 1.7 adds each release's security review, from F04's D280 to D283 for tstack issue #75, approved under Troy's standing yes of 2026-11-22 (section 5.9). Version 1.8 records what tstack #75's build and its probe settled (section 5.9). Version 1.9 notes the changes of F18's design (D171 to D180, approved by Troy on 2026-11-25), which land with F18's build. Version 1.10 adds F18 part 1's waits, rulings, premise attempts, and overturns to the retrospective (section 7). Version 1.11 adds R25's release step and the retrospective's follow-ups, from tstack #146, step S3 of [the plan after v0.2](plan-after-v0.2.md) (sections 3.3, 5.1, and 7). Version 1.12 adds R28's release step `version` and the engine's `raise-version`, from tstack #149, step S7 of the plan (sections 3.1, 3.3, 5.1, 5.4, and 6). |
 | Source of truth | This English file. [`F08-release.zh-CN.md`](F08-release.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -48,6 +48,7 @@ python troy_flow.py release-test   --version <vX.Y> --junit <path>... [common op
 python troy_flow.py accept-version --tag <vX.Y.Z> --notes-file <path> [--date <YYYY-MM-DD>] [common options]
 python troy_flow.py release-notes  --tag <vX.Y.Z> --out <path> [common options]
 python troy_flow.py retro          --tag <vX.Y.Z> [common options]
+python troy_flow.py raise-version  --tag <vX.Y.Z> [common options]
 ```
 
 | Command | What it does |
@@ -56,6 +57,7 @@ python troy_flow.py retro          --tag <vX.Y.Z> [common options]
 | `accept-version` | Records Troy's acceptance in the version test plan and its mirror: a row in the acceptance record (date, "Accepted" with the tag, and Troy's notes), the next major version, and the status "Accepted by Troy on <date>", with D77's change-log row (section 5.7). |
 | `release-notes` | Writes the tag's section of `CHANGELOG.md` on `origin/main` to a file, for the GitHub release's notes. |
 | `retro` | Gathers the evidence for the retrospective from GitHub and groups it (section 7). It changes nothing. |
+| `raise-version` | R28, tstack #149: writes the tag's version, the tag without its `v`, into the version line of every version file in the working tree: the language pack's build file (`pyproject.toml`'s `version` in `[project]`, or `VERSION` in `CMakeLists.txt`'s first `project()`), then each file in `[version] files` of the config. It reports each file's old and new version, `changed`, `skipped` when every file already holds the tag or there is none, and `others`: the other tracked lines that hold an older version, each with its class and who updates it (prototypes to PM4, tests to TE5 or TE3, source to `[version] files` through a `[rules]` PR). A file without exactly one version line, or that holds a higher version, is a problem: exit code 1, and nothing is written (section 5.1). Unlike the other commands, it writes the working tree; it still never commits or pushes. |
 
 - `status` gains the release state and its next actions (sections 3.2 and 3.3). `brief` learns TM7 and TE5, and the reviews of a version tests PR (section 5.3). `approve` gains D77's change-log row (section 8).
 - The build settled the details. `status` reports `versions` (each version's features, test plan, released tags, and its next patch with the fixes and the later-version code that blocks it) and `release` (the release in progress or due, with the ready checks of section 5.2 as `problems` and, at the release test, its commands as `checks`). `next` gains `step`, `tag`, and `commit`. `brief` takes a version, such as `--item v0.1`, for TM7, TE5, the version tests' reviews, and CR2 (section 5.9). A deferred bug is the release PR's comment `Bug deferred by Troy: #<n>`. The ready checks do not change `next`: the skill fixes each one, and escalates later-version code with Troy's options.
@@ -83,7 +85,7 @@ The release state lives in git and on GitHub, like the rest of F07's state (D58)
 | Action | When | What follows |
 | --- | --- | --- |
 | `version-test-plan` | The next feature's version has no test plan, or its plan lists other features than the requirements give that version (section 4) | TM7 on `troy-mode/<vX.Y>-test-plan`, merged by F07 |
-| `release` | Every feature of the earliest version without a release is accepted. `next.step` names the release's next step from the state: `version-tests` when the plan has scenarios that Claude runs and no `[vX.Y tests]` commit is on `origin/main`, then `release-pr` when no release PR exists, then `security-review` when the release PR has no security review, or its newest one requested changes and every bug found since is fixed, then `follow-ups` while an open follow-up is neither resolved nor left open on the release PR, then `release-test` when the release PR has no run or its newest run failed and every bug found since is fixed (F07 design 6.7, R25) | Section 5 |
+| `release` | Every feature of the earliest version without a release is accepted. `next.step` names the release's next step from the state: `version` when a version file on `origin/main` does not hold the tag's version (R28, tstack #149), then `version-tests` when the plan has scenarios that Claude runs and no `[vX.Y tests]` commit is on `origin/main`, then `release-pr` when no release PR exists, then `security-review` when the release PR has no security review, or its newest one requested changes and every bug found since is fixed, then `follow-ups` while an open follow-up is neither resolved nor left open on the release PR, then `release-test` when the release PR has no run or its newest run failed and every bug found since is fixed (F07 design 6.7, R25). After a `[version]` commit for a patch's tag, newer than every release commit, the release is that patch's from `release-pr` on | Section 5 |
 | `tag` | The release commit is on `origin/main` and GitHub has no release for its tag | Section 5.7 |
 | `retro` | A version, not a patch, is released and its release PR has no `Retrospective:` comment | Section 7 |
 
@@ -109,13 +111,14 @@ When the version's features change through a requirement change, the plan's feat
 | Step | What happens | PR | Merged by |
 | --- | --- | --- | --- |
 | 1. Ready | The checks of section 5.2 | None | |
-| 2. Version tests | TE5 writes the tests of the scenarios Claude runs. TM2 and CR1 review them together. Skipped when no scenario is Claude's. | `[v0.1 tests] End-to-end and stress tests`, on `troy-mode/v0.1-tests` | F07 |
-| 3. Release PR | PM4 drafts the changelog section, in the main session | `[docs] Release v0.1.0`, on `troy-mode/release-v0.1.0` | F07, after Troy accepts |
-| 4. Security review, follow-ups, and release test | CR2 reviews the release's changes for security (section 5.9). Then F07 resolves each open follow-up: a side PR that names it, a note for a later feature, or a drop with a reason, and one left open gets a `Follow-up left open: #<PR>.<n>: <why>` line in the release PR's description (F07 design 6.7, R25, tstack #146 D2). Then the regression and the version tests on Troy's PC. Each report goes on the release PR. | Side PRs for follow-ups | F07 |
-| 5. Troy's test | Troy runs Troy's scenarios on Troy's devices and replies | None | |
-| 6. Acceptance | PM4 sets the statuses, and `accept-version` fills the acceptance record. Then the merge. | The release PR | F07 |
-| 7. Tag | A GitHub release `v0.1.0` on the release PR's merge commit | None | |
-| 8. Retrospective | Section 7 | None | |
+| 2. Version | `raise-version` writes the tag's version into every version file. No role runs, and nothing is reviewed. A problem stops it: a C/C++ build file without `VERSION` gets it in a `[refactor]` PR first. troy-check's R28 checks the PR: it changes only version lines, every version file holds the tag, and each held a lower version before. A release PR fails R28 until every version file holds its tag, and no other PR may change a version. | `[version] Raise the version to v0.1.0`, on `troy-mode/version-v0.1.0` | F07 |
+| 3. Version tests | TE5 writes the tests of the scenarios Claude runs. TM2 and CR1 review them together. Skipped when no scenario is Claude's. | `[v0.1 tests] End-to-end and stress tests`, on `troy-mode/v0.1-tests` | F07 |
+| 4. Release PR | PM4 drafts the changelog section, in the main session, and updates each prototype that `raise-version` listed under `others` | `[docs] Release v0.1.0`, on `troy-mode/release-v0.1.0` | F07, after Troy accepts |
+| 5. Security review, follow-ups, and release test | CR2 reviews the release's changes for security (section 5.9). Then F07 resolves each open follow-up: a side PR that names it, a note for a later feature, or a drop with a reason, and one left open gets a `Follow-up left open: #<PR>.<n>: <why>` line in the release PR's description (F07 design 6.7, R25, tstack #146 D2). Then the regression and the version tests on Troy's PC. Each report goes on the release PR. | Side PRs for follow-ups | F07 |
+| 6. Troy's test | Troy runs Troy's scenarios on Troy's devices and replies | None | |
+| 7. Acceptance | PM4 sets the statuses, and `accept-version` fills the acceptance record. Then the merge. | The release PR | F07 |
+| 8. Tag | A GitHub release `v0.1.0` on the release PR's merge commit | None | |
+| 9. Retrospective | Section 7 | None | |
 
 ### 5.2 Ready
 
@@ -140,7 +143,7 @@ F08 checks, and reports each problem with what fixes it:
 
 On `troy-mode/release-v0.1.0` from `origin/main`, under a snapshot with `--role product-manager`:
 
-- **PM4** adds the version's section to `CHANGELOG.md` and its mirror, from the `changelog` template, and creates both files for a project's first release. The engine's `status` lists the version's features and the bugs fixed since the previous release, from the commit subjects. PM4 sorts them into Added, Changed, and Fixed. A feature that changes an accepted one (F07 D65) goes under Changed. The section's date is the day of the release PR, and PM4 changes it to the day of Troy's acceptance in step 6.
+- **PM4** adds the version's section to `CHANGELOG.md` and its mirror, from the `changelog` template, and creates both files for a project's first release. The engine's `status` lists the version's features and the bugs fixed since the previous release, from the commit subjects. PM4 sorts them into Added, Changed, and Fixed. A feature that changes an accepted one (F07 D65) goes under Changed. The section's date is the day of the release PR, and PM4 changes it to the day of Troy's acceptance in step 7. In the same run, PM4 updates each prototype in `docs/prototypes/` that `raise-version` listed as holding the old version, so its transcript shows the release's version (R28).
 - **The description** says Why (the version's line in the version plan), What (the changelog section and the features), and Checks.
 - F07 pushes the branch and opens the PR. Every later step comments on this PR, so a new session finds the release where it stopped.
 
@@ -207,7 +210,7 @@ The entry skill's release steps gain the step. Its section "Running a role" does
 
 "Release v0.1.1" releases the bug fixes merged since v0.1.0. It is allowed only while no mock, tests, implementation, or acceptance PR of a later version's feature has merged since v0.1.0. Otherwise the fixes ship with the next version, and F08 says so.
 
-A patch release runs steps 1 and 3 to 7 of section 5.1. Its security review covers the fixes since the previous tag (section 5.9). It writes no version test plan and no version tests. The release test runs the same regression and every version test. Troy tests the scenarios that the fixed bugs touched. The changelog section `v0.1.1` lists only Fixed. The features keep their statuses. `accept-version` adds a row for v0.1.1 to v0.1's acceptance record. A patch has no retrospective.
+A patch release runs steps 1, 2, and 4 to 8 of section 5.1. Step 2 raises the version to the patch's tag first, as for a version (R28). Its security review covers the fixes since the previous tag (section 5.9). It writes no version test plan and no version tests. The release test runs the same regression and every version test. Troy tests the scenarios that the fixed bugs touched. The changelog section `v0.1.1` lists only Fixed. The features keep their statuses. `accept-version` adds a row for v0.1.1 to v0.1's acceptance record. A patch has no retrospective.
 
 ## 7. Retrospective (D76)
 
@@ -359,3 +362,4 @@ Requirements 1.24 records the approved changes:
 | 1.9 | 2026-11-25 | F18's design (D171 to D180, approved by Troy on 2026-11-25): `retro` reports the waits by their IDs, rulings, premise attempts, and overturns; the release's waits are W4 and W5; a feature-loop request's reach goes on through the release's steps up to Troy's device test; with spot checks, the checklist issue gains a box for each sampled PR that Troy has not answered (sections 5 and 7; F18 design sections 4.3, 7.1, and 8). The changes land with F18's build. |
 | 1.10 | 2026-11-25 | F18 part 1's build (F18 design 4.2 and 8): `retro` also gives the version's waits by ID, with how long each waited, every wait without a listed ID as `unlisted`, the rulings at round 3, the premise attempts, and Troy's overturns, and the release's waits are W4 and W5 (section 7). |
 | 1.11 | 2026-12-01 | Step S3 of the plan after v0.2 (R25, tstack #146): the release step `follow-ups` before each release test, with `release.follow_ups` and `release.left_open`, and the retrospective's `follow_ups` and `deferrals`, as F07 design 6.7 gives them (sections 3.3, 5.1, and 7). |
+| 1.12 | 2026-12-07 | Step S7 of the plan after v0.2 (R28, tstack #149): the release step `version` before the version tests, for a patch too, with the PR `[version] Raise the version to <tag>`, no role run, and no review; the engine's `raise-version`; `target` after a merged `[version]` commit; and PM4's prototypes (sections 3.1, 3.3, 5.1, 5.4, and 6). |

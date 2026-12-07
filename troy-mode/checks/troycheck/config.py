@@ -5,6 +5,7 @@ replace them. An unknown key or a wrong type is an error, so a typo never
 turns a rule off silently.
 """
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 
@@ -36,6 +37,8 @@ SPOT_CHECK_EVERY_DEFAULT = 3
 SUMMARY_MAX_CHARS_DEFAULT = 2000
 # How many days hooks.log keeps its lines (F05 design D219).
 HOOKS_LOG_DAYS_DEFAULT = 30
+# The keys of each [version] files entry (R28, tstack #149).
+VERSION_FILE_KEYS = ("path", "pattern")
 
 LIMIT_DEFAULTS = {
     "source_lines": 500,
@@ -89,6 +92,9 @@ class Config:
             of the summary for Troy (F14 design 3.3).
         hooks_log_days: [hooks] log_days, how many days the hooks' log keeps
             its lines (F05 design D219).
+        version_files: [version] files, the files besides the pack's build
+            file that hold the project's version: each a dict with "path" and
+            "pattern", a regular expression with a group "version" (R28).
     """
 
     commit_email: str | None
@@ -105,6 +111,7 @@ class Config:
     spot_check_every: int = SPOT_CHECK_EVERY_DEFAULT
     summary_max_chars: int = SUMMARY_MAX_CHARS_DEFAULT
     hooks_log_days: int = HOOKS_LOG_DAYS_DEFAULT
+    version_files: list[dict[str, str]] = field(default_factory=list)
 
 
 def _check_value(section: str, key: str, value, expected: type) -> None:
@@ -160,6 +167,40 @@ def _validate_flow(flow) -> None:
             raise ConfigError(f"unknown key {key!r} in [flow]")
 
 
+def _validate_version_file(entry) -> None:
+    """Raises ConfigError for one [version] files entry that is not {path, pattern} (R28)."""
+    if not isinstance(entry, dict):
+        raise ConfigError("each [version] files entry must be a table with path and pattern")
+    for key in entry:
+        if key not in VERSION_FILE_KEYS:
+            raise ConfigError(f"unknown key {key!r} in a [version] files entry")
+    for key in VERSION_FILE_KEYS:
+        if not isinstance(entry.get(key), str) or not entry[key]:
+            raise ConfigError(f"a [version] files entry needs {key} as a string that is not "
+                              "empty")
+    try:
+        compiled = re.compile(entry["pattern"])
+    except re.error as exc:
+        raise ConfigError(f"[version] files pattern for {entry['path']} is not a valid "
+                          f"regular expression: {exc}") from exc
+    if "version" not in compiled.groupindex:
+        raise ConfigError(f"[version] files pattern for {entry['path']} has no group "
+                          "(?P<version>...)")
+
+
+def _validate_version(version) -> None:
+    """Raises ConfigError for a [version] table that breaks R28's files list."""
+    if not isinstance(version, dict):
+        raise ConfigError("[version] must be a table")
+    for key, value in version.items():
+        if key != "files":
+            raise ConfigError(f"unknown key {key!r} in [version]")
+        if not isinstance(value, list):
+            raise ConfigError("[version] files must be a list of tables")
+        for entry in value:
+            _validate_version_file(entry)
+
+
 def _validate(data: dict) -> None:
     """Raises ConfigError for unknown sections or keys and wrong types."""
     for section, values in data.items():
@@ -168,6 +209,9 @@ def _validate(data: dict) -> None:
             continue
         if section == "flow":
             _validate_flow(values)
+            continue
+        if section == "version":
+            _validate_version(values)
             continue
         if section not in _SCHEMA:
             raise ConfigError(f"unknown section [{section}]")
@@ -222,4 +266,5 @@ def parse_config(text: str | None) -> Config:
         spot_check_every=flow.get("spot_check_every", SPOT_CHECK_EVERY_DEFAULT),
         summary_max_chars=data.get("summary", {}).get("max_chars", SUMMARY_MAX_CHARS_DEFAULT),
         hooks_log_days=data.get("hooks", {}).get("log_days", HOOKS_LOG_DAYS_DEFAULT),
+        version_files=[dict(entry) for entry in data.get("version", {}).get("files", [])],
     )

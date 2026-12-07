@@ -84,10 +84,14 @@ class PackFileTests(unittest.TestCase):
         self.assertIn("include/troy/not_implemented.h", config.paths["config"])
 
     def test_new_project_cmakelists_has_the_three_lines(self) -> None:
-        """CMakeLists-project.txt sets the minimum version, names the project, and includes troy."""
+        """CMakeLists-project.txt sets the minimum version, names the project, and includes troy.
+
+        The project holds VERSION 0.1.0, R28's version line (step S7, tstack #149).
+        """
         lines = [line.strip() for line in text("CMakeLists-project.txt").splitlines()
                  if line.strip() and not line.lstrip().startswith("#")]
-        self.assertEqual(["cmake_minimum_required(VERSION 3.28)", "project({{project-name}} C CXX)",
+        self.assertEqual(["cmake_minimum_required(VERSION 3.28)",
+                          "project({{project-name}} VERSION 0.1.0 LANGUAGES C CXX)",
                           "include(cmake/troy.cmake)"], lines)
         self.assertEqual({"{{project-name}}"},
                          set(re.findall(r"\{\{[^}]*\}\}", text("CMakeLists-project.txt"))))
