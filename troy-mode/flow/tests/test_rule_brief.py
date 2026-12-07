@@ -390,9 +390,10 @@ class StopTests(FlowCase):
         "retired P03, TE6": ("rules", "P03", "[P03 test-fix] Apply P03 to tests", "TE6"),
         "retired P03, docs": ("rules", "P03", "[docs] Change the architecture for P03", "AR6"),
         "P07, neither a row nor next": ("rules", "P07", None, "AR6"),
-        # R30 is a row since step S5 and R27 since step S6 (step S6 contract 9); R28 is a gap
-        # below the next R ID, R32 (step S5 contract 8).
-        "R28, a gap below the next R ID": ("rules", "R28", None, "AR6"),
+        # R30 is a row since step S5, R27 since step S6 (step S6 contract 9), and R28 since
+        # step S7 (step S7 contract 9); R29 is a gap below the next R ID, R32 (step S5
+        # contract 8). This case named R28 until step S7.
+        "R29, a gap below the next R ID": ("rules", "R29", None, "AR6"),
         "next free P04 with a refactor title": ("rules", "P04", "[refactor] Apply P04 to x",
                                                 "DV5"),
         "next free P04 with a test-fix title": ("rules", "P04",

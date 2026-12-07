@@ -4,5 +4,5 @@
 # so it comes right after project(). Add each test executable with
 # troy_add_test (see cmake/troy.cmake).
 cmake_minimum_required(VERSION 3.28)
-project({{project-name}} C CXX)
+project({{project-name}} VERSION 0.1.0 LANGUAGES C CXX)
 include(cmake/troy.cmake)

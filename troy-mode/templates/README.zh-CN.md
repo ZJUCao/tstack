@@ -1,11 +1,11 @@
 # troy-mode 模板
 
-> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.2（2026-12-06）。两者如有出入，以英文版为准。
+> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.3（2026-12-07）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
-| 版本 | 1.2 |
-| 日期 | 2026-12-06 |
+| 版本 | 1.3 |
+| 日期 | 2026-12-07 |
 | 事实来源 | 英文版 [`README.md`](README.md)。本文件是中文镜像。 |
 
 `troy-init` 把这些模板复制到项目里，由 troy-mode 的各个角色填写。本 README 是各角色工作时查阅的参考。[F01 设计](../../docs/troy-mode/design/F01-templates.zh-CN.md)记录了每个选择的理由。
@@ -98,6 +98,7 @@ PR 标题为 `[<编号> <阶段>] <概要>`；不属于任何功能或 bug 的 P
 | 测试修正 | `[F04 test-fix] Wrong expected date format in F04-T03` | 测试 |
 | 规则测试清理 | `[P01 test-fix] Apply P01 to tests` | 按项目规则修正的测试 |
 | 版本测试 | `[v0.1 tests] End-to-end and stress tests` | `version-tests/` 里的测试 |
+| 版本号 | `[version] Raise the version to v0.2.0` | 每个版本号文件里的版本号那一行：语言包的构建文件和 `[version] files`，在版本测试之前提高到这次发布的标签（R28） |
 | 文档 | `[docs] Requirements change for offline mode` | 文档 |
 | 规则变更 | `[rules] Add P01, no global state` | 规则表和检查配置 |
 | 重构 | `[refactor] Split storage.py`，或规则清理：`[refactor] Apply P01 to storage` | 源码 |

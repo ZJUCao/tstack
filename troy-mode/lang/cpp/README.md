@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 1.2 |
-| Date | 2026-12-06 |
+| Version | 1.3 |
+| Date | 2026-12-07 |
 | Source of truth | This English file. [`README.zh-CN.md`](README.zh-CN.md) is the Chinese mirror. |
 
 The C/C++ pack makes troy-check's language rules run in a C or C++ project: R04 to R07 on the code, and R09 to R11 on the test run. `troy-init` (F06) copies it into a project. [The F03 design](../../../docs/troy-mode/design/F03-language-packs.md), section 9, records why each choice was made.
@@ -22,7 +22,7 @@ The C/C++ pack makes troy-check's language rules run in a C or C++ project: R04 
 | [`include/troy/not_implemented.h`](include/troy/not_implemented.h) | `include/troy/not_implemented.h` | `troy::NotImplemented`, which a mock's function bodies throw. |
 | [`config.toml`](config.toml) | Added to `.troy-mode/config.toml` | `[lang]` and the C/C++ path patterns. |
 | [`workflow-job.yml`](workflow-job.yml) | Added under `jobs:` in `.github/workflows/troy-mode.yml` | The `troy-mode code checks` job. |
-| [`CMakeLists-project.txt`](CMakeLists-project.txt) | `CMakeLists.txt`, when the project has none | `cmake_minimum_required(VERSION 3.28)`, `project(<name> C CXX)`, and `include(cmake/troy.cmake)`. `troy-init` fills in `{{project-name}}`. |
+| [`CMakeLists-project.txt`](CMakeLists-project.txt) | `CMakeLists.txt`, when the project has none | `cmake_minimum_required(VERSION 3.28)`, `project(<name> VERSION 0.1.0 LANGUAGES C CXX)`, and `include(cmake/troy.cmake)`. `troy-init` fills in `{{project-name}}`. |
 
 The top-level `CMakeLists.txt` includes `cmake/troy.cmake` right after `project()`, and adds each test executable with `troy_add_test`. The project also commits `requirements-tools.lock` (section 2), and its `.gitignore` lists `build/` and `reports/`.
 
@@ -76,6 +76,7 @@ troy-check needs lizard in a C/C++ project, so it runs with the environment's Py
 - **C++20 modules** are off, because their GCC flags stop clang-tidy.
 - **Tests** are GoogleTest tests whose names start with the case ID, for example `TEST(ExportCsv, F04_T07_WritesHeader)`. `troy_add_test` registers each test with CTest on its own, so each name reaches the JUnit report.
 - **Version tests** live in `version-tests/` and start with their scenario ID, for example `TEST(Version, V0_1_S01_CountsWordsAndLines)`. `troy_add_version_test` builds them only when the configure run sets `TROY_VERSION_TESTS=ON`, and labels them `version`, so every PR's checks leave them out (F08 design 5.3).
+- **Version.** The project's version is the `VERSION` of `project()` in the top `CMakeLists.txt`, 0.1.0 in a new project. troy-check reads it as the pack's version file, beside each file of `[version] files` in the config (R28). Each release raises it to its tag in `[version] Raise the version to <tag>`, which changes those lines only, and no other PR changes them. A project whose `project()` has no `VERSION` fails at its first release until a `[refactor]` PR adds it.
 
 ## 5. CI job
 

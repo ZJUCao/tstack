@@ -1,11 +1,11 @@
 # troy-mode Python 语言包
 
-> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.3（2026-12-06）。两者如有出入，以英文版为准。
+> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.4（2026-12-07）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
-| 版本 | 1.3 |
-| 日期 | 2026-12-06 |
+| 版本 | 1.4 |
+| 日期 | 2026-12-07 |
 | 事实来源 | 英文版 [`README.md`](README.md)。本文件是中文镜像。 |
 
 Python 语言包让 troy-check 的语言相关规则在 Python 项目里运行：R04 到 R07 检查代码，R09 到 R11 检查测试结果。`troy-init`（F06）把它复制到项目里。[F03 设计](../../../docs/troy-mode/design/F03-language-packs.zh-CN.md)第 8 节记录了每个选择的理由。
@@ -61,6 +61,7 @@ uv pip install -e . --no-deps
 - **mypy** 用严格模式检查 `src`。
 - **pytest** 在 `tests/` 里找测试，参数是 `-ra --strict-markers`。它不收集 `version-tests/` 里的版本测试，那些只在发布测试里运行（F08 设计第 5.3 节）。版本测试的名字以场景编号开头，比如 `test_v0_1_s01_counts_words_and_lines`。
 - **coverage** 统计 `src` 里的行覆盖和分支覆盖。
+- **版本号**是 `pyproject.toml` 中 `[project]` 表的 `version`，新项目是 0.1.0。troy-check 把它当作语言包的版本号文件来读，另外还有配置里 `[version] files` 列出的每个文件（R28）。每次发布都用 `[version] Raise the version to <tag>` 把它提高到这次的标签，这个 PR 只改这些行，其他 PR 都不改它们。
 
 项目自己的设置，比如 troy-voice 禁用的时间函数，加在语言包的设置后面。要去掉语言包的某项设置，走规则变更流程。
 

@@ -18,6 +18,9 @@ ALLOWED: dict[str, tuple[str, ...]] = {
     "test-fix": ("tests", "dependencies"),
     "version-tests": ("tests", "dependencies"),
     "rules": ("config", "dependencies"),
+    # R28: a "[version] Raise the version to <tag>" PR changes the version lines of
+    # the build file (dependencies) and of [version] files, which may be source.
+    "version": ("source", "dependencies"),
 }
 
 SOURCE_KINDS = ("mock", "impl", "fix", "refactor")

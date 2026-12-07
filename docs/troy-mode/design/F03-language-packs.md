@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F03 in [requirements 1.6](../requirements.md#72-feature-list) |
-| Version | 1.8 |
-| Date | 2026-12-06 |
-| Status | Approved by Troy on 2026-11-05, with D15 to D24. Version 1.1 adds D25 and D26, which Troy chose on 2026-11-06. Version 1.2 records the changes of F06's approved design (D49, D50). Version 1.6 adds D214, which Troy approved on 2026-11-18 as tstack issue #51. Version 1.7 adds R26's commands for a role on a slow suite, from tstack #147, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (sections 8.3 and 9.4). Version 1.8 adds R27's model fix, from tstack #148, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (section 4.3). |
+| Version | 1.9 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-05, with D15 to D24. Version 1.1 adds D25 and D26, which Troy chose on 2026-11-06. Version 1.2 records the changes of F06's approved design (D49, D50). Version 1.6 adds D214, which Troy approved on 2026-11-18 as tstack issue #51. Version 1.7 adds R26's commands for a role on a slow suite, from tstack #147, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (sections 8.3 and 9.4). Version 1.8 adds R27's model fix, from tstack #148, which Troy approved on 2026-11-29 and with the plan after v0.2 on 2026-11-30 (section 4.3). Version 1.9 adds each pack's version file for R28, from tstack #149, step S7 of the plan (sections 8.4 and 9.5). |
 | Source of truth | This English file. [`F03-language-packs.zh-CN.md`](F03-language-packs.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -264,6 +264,8 @@ dependencies = ["pyproject.toml", "environment.yml", "requirements*.lock"]
 lock = ["requirements*.lock"]
 ```
 
+**The version file (R28, tstack #149).** `pyproject.toml` is the pack's version file: its version line is `version = "X.Y.Z"` in the `[project]` table, which troy-init writes as 0.1.0 (F06). troy-check's R28 and the engine's `raise-version` read it (F02 design 6.8, F08 design 3.1). A version in another file, such as a `__version__`, goes in `[version] files` of the config.
+
 ### 8.5 CI job
 
 `workflow-job.yml` adds a job, `troy-mode code checks`, to the project workflow from F02. It checks out the full history, creates the environment with `mamba-org/setup-micromamba` pinned to a commit SHA, installs from the lock file, and runs the steps in section 8.3 with the PR's base, head, title, and description. Its first step after the checkout asks `git ls-files` whether the PR's head has any file under `src/`. Until the first mock PR it has none, so every later step is skipped and the job passes with "No code yet" in its summary (F06 design D50). In a bug's test PR, the step "Tests with the model fix" follows the coverage report and runs the tests again with the description's model fix applied (section 4.3).
@@ -333,6 +335,8 @@ lock = ["requirements*.lock"]
 ```
 
 CMake files count as dependencies, because adding a library happens there. Dependency files may change in source and test PRs (F02 design D9).
+
+**The version file (R28, tstack #149).** `CMakeLists.txt` is the pack's version file: its version line holds `VERSION X.Y.Z` in the first `project(` command, and the skeleton's is `project(<name> VERSION 0.1.0 LANGUAGES C CXX)` (F06). troy-check's R28 and the engine's `raise-version` read it (F02 design 6.8, F08 design 3.1). A project whose `project()` has no `VERSION` stops at its first release until a `[refactor]` PR adds it.
 
 ### 9.6 CI job
 
@@ -404,3 +408,4 @@ The architecture template's section 3 guidance changes with requirements 1.6 (D1
 | 1.6 | 2026-11-18 | D214, from tstack issue #51, approved by Troy on 2026-11-18: the Python pack's ruff leaves out `docs/`, so design code examples are no longer format-checked in CI. Existing projects take it through upgrade's report, and the Python sample's design shows it in CI (sections 8.2 and 12). |
 | 1.7 | 2026-11-30 | R26, from tstack #147 and step S2 of the plan after v0.2, approved by Troy on 2026-11-30: when the last full run took more than 100 seconds, a role's brief runs only the PR's tests into `reports/junit-pr.xml` (`pytest -k`, `ctest -R`), and `troy-check code` without `--coverage`; the main session runs the steps of sections 8.3 and 9.4 (F07 design 6.1). |
 | 1.8 | 2026-12-06 | R27, from tstack #148 and step S6 of the plan after v0.2, approved by Troy on 2026-11-30: the model fix. `troy-check model-fix` writes a bug's test PR's `## Model fix` block to a patch, or refuses it; `troy-check code` gains `--model-fix` and `--model-junit` and checks R27 after R11; both packs' CI jobs gain the step "Tests with the model fix", and both samples a bug PR (sections 3, 4.3, 8.5, 9.6, and 10). |
+| 1.9 | 2026-12-07 | R28, from tstack #149 and step S7 of the plan after v0.2: each pack's version file, `pyproject.toml`'s `version` in `[project]` and `CMakeLists.txt`'s `VERSION` in its first `project()`, and the C/C++ skeleton's `VERSION 0.1.0` (sections 8.4 and 9.5). |

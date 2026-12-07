@@ -1,13 +1,13 @@
 # F03 设计：语言包
 
-> 本文件是 [`F03-language-packs.md`](F03-language-packs.md) 的中文镜像，同步自英文版 1.8（2026-12-06）。两者如有出入，以英文版为准。
+> 本文件是 [`F03-language-packs.md`](F03-language-packs.md) 的中文镜像，同步自英文版 1.9（2026-12-07）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.6](../requirements.zh-CN.md#72-功能列表) 中的 F03 |
-| 版本 | 1.8 |
-| 日期 | 2026-12-06 |
-| 状态 | Troy 已于 2026-11-05 批准，含 D15 到 D24。1.1 版加入 Troy 于 2026-11-06 决定的 D25 和 D26。1.2 版记录 F06 已批准设计带来的修改（D49、D50）。1.6 版加入 D214，由 Troy 于 2026-11-18 作为 tstack issue #51 批准。1.7 版加入 R26 里测试很慢时角色运行的命令，来自 tstack #147，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 8.3 和 9.4 节）。1.8 版加入 R27 的模型修复，来自 tstack #148，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 4.3 节）。 |
+| 版本 | 1.9 |
+| 日期 | 2026-12-07 |
+| 状态 | Troy 已于 2026-11-05 批准，含 D15 到 D24。1.1 版加入 Troy 于 2026-11-06 决定的 D25 和 D26。1.2 版记录 F06 已批准设计带来的修改（D49、D50）。1.6 版加入 D214，由 Troy 于 2026-11-18 作为 tstack issue #51 批准。1.7 版加入 R26 里测试很慢时角色运行的命令，来自 tstack #147，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 8.3 和 9.4 节）。1.8 版加入 R27 的模型修复，来自 tstack #148，Troy 已于 2026-11-29 批准，并于 2026-11-30 随 v0.2 之后的计划批准（第 4.3 节）。1.9 版为 R28 加入每个语言包的版本文件，来自 tstack #149，即这份计划的第 S7 步（第 8.4 和 9.5 节）。 |
 | 事实来源 | 英文版 [`F03-language-packs.md`](F03-language-packs.md)。本文件是中文镜像。 |
 
 ## 1. 范围
@@ -266,6 +266,8 @@ dependencies = ["pyproject.toml", "environment.yml", "requirements*.lock"]
 lock = ["requirements*.lock"]
 ```
 
+**版本文件（R28，tstack #149）。** `pyproject.toml` 是这个语言包的版本文件：它的版本号行是 `[project]` 表里的 `version = "X.Y.Z"`，troy-init 把它写成 0.1.0（F06）。troy-check 的 R28 和引擎的 `raise-version` 读取它（F02 设计 6.8，F08 设计 3.1）。别的文件里的版本号，比如 `__version__`，放进配置里的 `[version] files`。
+
 ### 8.5 CI 任务
 
 `workflow-job.yml` 往 F02 的项目工作流里加一个任务 `troy-mode code checks`。它检出完整历史，用固定到 commit SHA 的 `mamba-org/setup-micromamba` 创建环境，按锁文件安装，然后用 PR 的基点、head、标题和描述运行第 8.3 节的各个步骤。检出之后的第一步用 `git ls-files` 查看 PR 的 head 里 `src/` 下有没有文件。第一个 mock PR 之前没有，所以后面的步骤全部跳过，任务通过，摘要里写着“No code yet”（F06 设计 D50）。在 bug 的测试 PR 里，覆盖率报告之后的“Tests with the model fix”这一步打上描述里的模型修复，把测试再跑一遍（第 4.3 节）。
@@ -335,6 +337,8 @@ lock = ["requirements*.lock"]
 ```
 
 CMake 文件算作依赖文件，因为添加库就是在这些文件里做的。依赖文件可以在源码 PR 和测试 PR 里修改（F02 设计 D9）。
+
+**版本文件（R28，tstack #149）。** `CMakeLists.txt` 是这个语言包的版本文件：它的版本号行是第一个 `project(` 命令里带 `VERSION X.Y.Z` 的那一行，骨架里是 `project(<name> VERSION 0.1.0 LANGUAGES C CXX)`（F06）。troy-check 的 R28 和引擎的 `raise-version` 读取它（F02 设计 6.8，F08 设计 3.1）。`project()` 没有 `VERSION` 的项目，在第一次发布时会停下，直到一个 `[refactor]` PR 把它加上。
 
 ### 9.6 CI 任务
 
@@ -406,3 +410,4 @@ Troy 已于 2026-11-05 批准全部十项提议，其中 D20 修改过一次。2
 | 1.6 | 2026-11-18 | D214，来自 tstack issue #51，由 Troy 于 2026-11-18 批准：Python 语言包的 ruff 不检查 `docs/`，所以设计里的代码示例不再在 CI 里做格式检查。已有项目通过升级报告拿到它，Python 示例项目的设计在 CI 里展示这一点（第 8.2 和 12 节）。 |
 | 1.7 | 2026-11-30 | R26，来自 tstack #147 和 v0.2 之后计划的第 S2 步，由 Troy 于 2026-11-30 批准：上一次完整运行超过 100 秒时，角色的任务简报只跑这个 PR 的测试，写入 `reports/junit-pr.xml`（`pytest -k`、`ctest -R`），`troy-check code` 不带 `--coverage`；第 8.3 和 9.4 节的步骤由主会话来跑（F07 设计 6.1）。 |
 | 1.8 | 2026-12-06 | R27，来自 tstack #148 和 v0.2 之后计划的第 S6 步，由 Troy 于 2026-11-30 批准：模型修复。`troy-check model-fix` 把 bug 测试 PR 里 `## Model fix` 的代码块写成补丁，或拒绝它；`troy-check code` 新增 `--model-fix` 和 `--model-junit`，在 R11 之后检查 R27；两个语言包的 CI 任务新增“Tests with the model fix”这一步，两个样例项目各新增一个 bug PR（第 3、4.3、8.5、9.6 和 10 节）。 |
+| 1.9 | 2026-12-07 | R28，来自 tstack #149 和 v0.2 之后计划的第 S7 步：每个语言包的版本文件，即 `pyproject.toml` 里 `[project]` 的 `version` 和 `CMakeLists.txt` 第一个 `project()` 里的 `VERSION`，以及 C/C++ 骨架的 `VERSION 0.1.0`（第 8.4 和 9.5 节）。 |

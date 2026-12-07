@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F06 in [requirements 1.16](../requirements.md#72-feature-list) |
-| Version | 1.8 |
-| Date | 2026-11-28 |
-| Status | Approved by Troy on 2026-11-06, with D47 to D56. Troy approved the R12 change of section 8 on 2026-11-07. Version 1.5 adds D213, which Troy approved on 2026-11-18 as tstack issue #48. Version 1.6 adds D289, the follow-up of D213 for the engine's other uv commands, approved under Troy's standing yes of 2026-11-22. Version 1.7 adds D291 to D295, R21's branch rule on GitHub (requirements 1.71), which Troy approved on 2026-11-28 with D293 as B. Version 1.8 records that Troy chose A for D293 later the same day, so all five decisions are as recommended. |
+| Version | 1.9 |
+| Date | 2026-12-07 |
+| Status | Approved by Troy on 2026-11-06, with D47 to D56. Troy approved the R12 change of section 8 on 2026-11-07. Version 1.5 adds D213, which Troy approved on 2026-11-18 as tstack issue #48. Version 1.6 adds D289, the follow-up of D213 for the engine's other uv commands, approved under Troy's standing yes of 2026-11-22. Version 1.7 adds D291 to D295, R21's branch rule on GitHub (requirements 1.71), which Troy approved on 2026-11-28 with D293 as B. Version 1.8 records that Troy chose A for D293 later the same day, so all five decisions are as recommended. Version 1.9 gives the C/C++ skeleton's `project()` a `VERSION`, for R28 (tstack #149, section 5). |
 | Source of truth | This English file. [`F06-troy-init.zh-CN.md`](F06-troy-init.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -234,7 +234,7 @@ The step stops when `pyproject.toml` already holds a table that the pack's table
 | `requirements-tools.lock` | Compiled (section 5.4). |
 | `CMakePresets.json`, `cmake/troy.cmake`, `.clang-format`, `.clang-tidy`, `include/troy/not_implemented.h` | Copied. |
 | `.troy-mode/lang/cpp/Doxyfile` | Copied. |
-| `CMakeLists.txt` | When it exists, the step checks that it includes `cmake/troy.cmake` and stops with the line to add if not. When it does not, it is created from a new pack file (`cmake_minimum_required(VERSION 3.28)`, `project(<name> C CXX)`, and `include(cmake/troy.cmake)`). |
+| `CMakeLists.txt` | When it exists, the step checks that it includes `cmake/troy.cmake` and stops with the line to add if not. When it does not, it is created from a new pack file (`cmake_minimum_required(VERSION 3.28)`, `project(<name> VERSION 0.1.0 LANGUAGES C CXX)`, whose `VERSION` is R28's version line, and `include(cmake/troy.cmake)`). |
 | `.github/workflows/troy-mode.yml` | The pack's job added under `jobs:`. |
 | `.gitignore` | `build/` and `reports/`. |
 
@@ -472,3 +472,4 @@ Requirements 1.16 records the approved changes:
 | 1.6 | 2026-11-24 | D289, the follow-up of D213, approved under Troy's standing yes of 2026-11-22: the first mock's `uv pip install -e . --no-deps` in DV1's checks and a real run's install fix start with `series`' uv variables, and the real run's message shows the folder as `<uv cache>` (sections 5.4, 11.1, 11.2, and 13). No requirement changes. |
 | 1.7 | 2026-11-28 | D291 to D295, approved by Troy on 2026-11-28, from requirements 1.71 and Troy's request of the same day: before setup's PR, and before an upgrade's when it is missing, troy-init adds R21's ruleset on `main` where GitHub allows it, and no longer marks `troy-mode checks` required (D293 B) (new section 4.7, sections 1, 3, 4.5, 6, 7, 8, 9, 11, 12, and 13). The repository stays private; a probe tells whether the plan allows the rule, and existing rulesets stay as they are. The rules template's stale rows and the role exam's view of templates change with it. |
 | 1.8 | 2026-11-28 | D293 is A, as Troy chose later on 2026-11-28: troy-init adds a second ruleset, "troy-mode checks must pass", which makes `troy-mode checks` required in place of the classic-protection step (sections 4.5, 4.7, 6, 7, 9, 11, and 13). The other decisions are unchanged. |
+| 1.9 | 2026-12-07 | R28, from tstack #149 and step S7 of the plan after v0.2: the C/C++ skeleton's `project()` gains `VERSION 0.1.0`, so a new C/C++ project has a version file (section 5). |

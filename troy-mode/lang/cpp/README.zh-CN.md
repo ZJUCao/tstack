@@ -1,11 +1,11 @@
 # troy-mode C/C++ 语言包
 
-> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.2（2026-12-06）。两者如有出入，以英文版为准。
+> 本文件是 [`README.md`](README.md) 的中文镜像，同步自英文版 1.3（2026-12-07）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
-| 版本 | 1.2 |
-| 日期 | 2026-12-06 |
+| 版本 | 1.3 |
+| 日期 | 2026-12-07 |
 | 事实来源 | 英文版 [`README.md`](README.md)。本文件是中文镜像。 |
 
 C/C++ 语言包让 troy-check 的语言相关规则在 C 或 C++ 项目里运行：R04 到 R07 检查代码，R09 到 R11 检查测试结果。`troy-init`（F06）把它复制到项目里。[F03 设计](../../../docs/troy-mode/design/F03-language-packs.zh-CN.md)第 9 节记录了每个选择的理由。
@@ -24,7 +24,7 @@ C/C++ 语言包让 troy-check 的语言相关规则在 C 或 C++ 项目里运行
 | [`include/troy/not_implemented.h`](include/troy/not_implemented.h) | `include/troy/not_implemented.h` | `troy::NotImplemented`，mock 的函数体抛出它。 |
 | [`config.toml`](config.toml) | 加进 `.troy-mode/config.toml` | `[lang]` 和 C/C++ 的路径规则。 |
 | [`workflow-job.yml`](workflow-job.yml) | 加到 `.github/workflows/troy-mode.yml` 的 `jobs:` 下 | `troy-mode code checks` 这个 CI 任务。 |
-| [`CMakeLists-project.txt`](CMakeLists-project.txt) | 项目没有 `CMakeLists.txt` 时，作为 `CMakeLists.txt` | `cmake_minimum_required(VERSION 3.28)`、`project(<name> C CXX)` 和 `include(cmake/troy.cmake)`。`troy-init` 填写 `{{project-name}}`。 |
+| [`CMakeLists-project.txt`](CMakeLists-project.txt) | 项目没有 `CMakeLists.txt` 时，作为 `CMakeLists.txt` | `cmake_minimum_required(VERSION 3.28)`、`project(<name> VERSION 0.1.0 LANGUAGES C CXX)` 和 `include(cmake/troy.cmake)`。`troy-init` 填写 `{{project-name}}`。 |
 
 顶层 `CMakeLists.txt` 在 `project()` 之后立刻引入 `cmake/troy.cmake`，每个测试程序都用 `troy_add_test` 添加。项目还要提交 `requirements-tools.lock`（第 2 节），并在 `.gitignore` 里列出 `build/` 和 `reports/`。
 
@@ -78,6 +78,7 @@ C/C++ 项目里 troy-check 要用 lizard，所以要用环境里的 Python 运�
 - **C++20 模块**关闭，因为它的 GCC 参数会让 clang-tidy 出错。
 - **测试**是 GoogleTest 测试，名字以测试用例编号开头，比如 `TEST(ExportCsv, F04_T07_WritesHeader)`。`troy_add_test` 把每个测试单独注册到 CTest，这样每个测试的名字都会出现在 JUnit 报告里。
 - **版本测试**放在 `version-tests/` 里，名字以场景编号开头，比如 `TEST(Version, V0_1_S01_CountsWordsAndLines)`。`troy_add_version_test` 只在那一次配置设了 `TROY_VERSION_TESTS=ON` 时才构建它们，并给它们打上 `version` 标签，所以每个 PR 的检查都不包含它们（F08 设计第 5.3 节）。
+- **版本号**是顶层 `CMakeLists.txt` 中 `project()` 的 `VERSION`，新项目是 0.1.0。troy-check 把它当作语言包的版本号文件来读，另外还有配置里 `[version] files` 列出的每个文件（R28）。每次发布都用 `[version] Raise the version to <tag>` 把它提高到这次的标签，这个 PR 只改这些行，其他 PR 都不改它们。`project()` 里没有 `VERSION` 的项目，在第一次发布时会失败，直到一个 `[refactor]` PR 把它加上。
 
 ## 5. CI 任务
 

@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.2 |
-| Date | 2026-11-17 |
+| Version | 0.3 |
+| Date | 2026-12-07 |
 | Source of truth | This English file. [`05-release.zh-CN.md`](05-release.zh-CN.md) is the Chinese mirror. |
 
 A version groups consecutive features of the order and is usable on its own. Its test plan is written before its first feature starts. At release, troy-mode runs the version's tests on your PC, then asks you to test it on your own devices. You accept it, and troy-mode tags it ([F08 design](../design/F08-release.md)).
@@ -32,15 +32,16 @@ After the version's last feature is accepted, type:
 | Step | What happens | PR | You |
 | --- | --- | --- | --- |
 | 1. Ready | Open PRs merge first. Open bugs are fixed first, unless you defer them. | None | Defer a bug, if you want |
-| 2. Version tests | The Test Engineer writes one test per scenario troy-mode runs, in `version-tests/` | `[v0.1 tests] End-to-end and stress tests` | |
-| 3. Release PR | The Product Manager adds the version's section to `CHANGELOG.md` and its mirror | `[docs] Release v0.1.0` on `troy-mode/release-v0.1.0` | |
-| 4. Release test | First troy-mode resolves each open follow-up, work a review left to a later PR: a side PR that does it, a note for a later feature, or a drop with a reason; one it leaves open is listed with why on the release PR ([F07 design section 6.7](../design/F07-entry-skill.md#67-follow-ups-r25-tstack-146)). Then the regression tests and the version tests run on your PC, then `real-run --all` runs the prototypes of every accepted feature the way you type them. A mismatch fails the release test. The report goes on the release PR. | None | |
-| 5. Your test | You run your scenarios on your devices and reply | None | Test and reply |
-| 6. Acceptance | Each feature's status becomes "Usable on Troy's devices", and the release PR merges | The release PR | |
-| 7. Tag | A GitHub release `v0.1.0` on the release PR's merge commit, with the changelog section as its notes | None | |
-| 8. Retrospective | Problems that repeated during the version, and rules that would prevent them | None | Pick rules, if you want |
+| 2. Version | troy-mode raises the project's version to the tag in every file that holds it: the build file, `pyproject.toml` or `CMakeLists.txt`, and each file in `[version] files` of the config. No role runs and nothing is reviewed (R28) | `[version] Raise the version to v0.1.0` on `troy-mode/version-v0.1.0` | |
+| 3. Version tests | The Test Engineer writes one test per scenario troy-mode runs, in `version-tests/` | `[v0.1 tests] End-to-end and stress tests` | |
+| 4. Release PR | The Product Manager adds the version's section to `CHANGELOG.md` and its mirror, and updates each prototype that still shows the old version | `[docs] Release v0.1.0` on `troy-mode/release-v0.1.0` | |
+| 5. Release test | First troy-mode resolves each open follow-up, work a review left to a later PR: a side PR that does it, a note for a later feature, or a drop with a reason; one it leaves open is listed with why on the release PR ([F07 design section 6.7](../design/F07-entry-skill.md#67-follow-ups-r25-tstack-146)). Then the regression tests and the version tests run on your PC, then `real-run --all` runs the prototypes of every accepted feature the way you type them. A mismatch fails the release test. The report goes on the release PR. | None | |
+| 6. Your test | You run your scenarios on your devices and reply | None | Test and reply |
+| 7. Acceptance | Each feature's status becomes "Usable on Troy's devices", and the release PR merges | The release PR | |
+| 8. Tag | A GitHub release `v0.1.0` on the release PR's merge commit, with the changelog section as its notes | None | |
+| 9. Retrospective | Problems that repeated during the version, and rules that would prevent them | None | Pick rules, if you want |
 
-From the release PR on, every step comments on it, so a new session finds the release where it stopped. The version tests PR merges even when some version tests fail: CI does not run them, and a failing scenario is a finding of the release test. Performance and stress tests run in step 4 too ([F08 design section 5.5](../design/F08-release.md#55-the-release-test)).
+From the release PR on, every step comments on it, so a new session finds the release where it stopped. The version tests PR merges even when some version tests fail: CI does not run them, and a failing scenario is a finding of the release test. Performance and stress tests run in step 5 too ([F08 design section 5.5](../design/F08-release.md#55-the-release-test)).
 
 ## 5.4 Your test on your devices
 
@@ -74,7 +75,7 @@ Reply in chat or in a comment on the release PR. There are three kinds of reply 
 
 | You reply | What happens next |
 | --- | --- |
-| Accepted, with any notes, for example "Accepted, no notes." | Acceptance, the tag, and the retrospective (steps 6 to 8). |
+| Accepted, with any notes, for example "Accepted, no notes." | Acceptance, the tag, and the retrospective (steps 7 to 9). |
 | A scenario failed, for example "v0.1-S03 failed on my phone: it shows an empty list." Say which scenario, on which device, and what you saw. | troy-mode records it, and the Test Manager triages it. A bug gets its issue and its two PRs ([section 4.1](04-bugs-and-changes.md#41-fix-a-bug)). A wrong version test is fixed. A misunderstood requirement becomes a requirement change. Then the changelog lists the fixes, the release test runs again as run 2, and you test again only the scenarios that failed, unless you ask for more. |
 | Not accepted, for a reason that is not a bug, such as a feature that is not what you wanted | The requirement change flow ([section 4.2](04-bugs-and-changes.md#42-change-a-requirement)). The release waits until the changed features are accepted again. |
 
@@ -96,7 +97,7 @@ If you merge the release PR on GitHub yourself, troy-mode records your acceptanc
 /tstack:troy-mode release v0.1.1
 ```
 
-A patch releases the bug fixes merged since v0.1.0. It has no version test plan of its own and no new version tests, but the release test runs every version test again, and you test the scenarios the fixed bugs touched. The changelog section lists only Fixed, and the features keep their statuses. A patch has no retrospective.
+A patch releases the bug fixes merged since v0.1.0. It has no version test plan of its own and no new version tests, but the release test runs every version test again, and you test the scenarios the fixed bugs touched. Its first step, as for a version, raises the version to the patch's tag in a `[version]` PR (R28). The changelog section lists only Fixed, and the features keep their statuses. A patch has no retrospective.
 
 A patch is possible only while no code of a later version's feature has merged since the tag. Otherwise troy-mode says that the fixes ship with the next version, and stops ([F08 design D75](../design/F08-release.md#13-decisions-for-troy)).
 

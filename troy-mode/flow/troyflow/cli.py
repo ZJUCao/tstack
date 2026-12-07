@@ -6,6 +6,7 @@ F20 adds team start and team end, a feature team's worktree.
 tstack #67 adds note, a note for a later feature (F07 design 6.6).
 F18 adds status --wait and brief --premise (F18 design 4.2 and 6).
 tstack #146 adds the follow-ups to status's and note's text (R25, F07 design 6.7).
+tstack #149 adds raise-version, the change of a release's [version] PR (R28, F08 design 5.1).
 """
 
 import argparse
@@ -14,9 +15,9 @@ import sys
 
 from troycheck.gitio import GitError
 
-from . import acceptversion, approve, brief, costs, issuesync, realreport, realrun, \
-    mergecheck, notecmd, releasetest, retro, rulerow, runs, series, skips, status, teams, \
-    textcheck, waitchecks
+from . import acceptversion, approve, brief, costs, issuesync, raiseversion, realreport, \
+    realrun, mergecheck, notecmd, releasetest, retro, rulerow, runs, series, skips, status, \
+    teams, textcheck, waitchecks
 from . import plan as batchplan
 from .errors import FlowError
 
@@ -56,7 +57,8 @@ def _common(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Builds the parser for F07's nine commands, F08's four, F09's two, and F12's one."""
+    """Builds the parser for F07's commands, F08's five with R28's raise-version, F09's two,
+    and F12's one."""
     parser = _Parser(prog="troy_flow.py", description="troy-mode's flow engine.")
     sub = parser.add_subparsers(dest="command", required=True, parser_class=_Parser)
     cmd = sub.add_parser("status", help="the state, the next action, and the progress file")
@@ -96,6 +98,8 @@ def build_parser() -> argparse.ArgumentParser:
     cmd.add_argument("--tag", required=True, help="the tag, for example v0.1.0")
     cmd.add_argument("--notes-file", required=True, help="Troy's notes")
     cmd.add_argument("--date")
+    cmd = sub.add_parser("raise-version", help="raise the version files to a tag (R28)")
+    cmd.add_argument("--tag", required=True, help="the tag, for example v0.2.0")
     cmd = sub.add_parser("release-notes", help="write the tag's changelog section (F08)")
     cmd.add_argument("--tag", required=True)
     cmd.add_argument("--out", required=True)
@@ -142,7 +146,8 @@ def build_parser() -> argparse.ArgumentParser:
                           'follow-up ID first, such as "#57.2, ...", takes it over (R25)')
     cmd.add_argument("--file", required=True, help="the file with the note's text")
     for name in ("status", "brief", "snapshot", "check-run", "approve", "check-text",
-                 "check-skips", "series", "release-test", "accept-version", "release-notes",
+                 "check-skips", "series", "release-test", "accept-version", "raise-version",
+                 "release-notes",
                  "retro", "rule-id", "rule-row", "real-run", "issues", "wait-checks", "costs",
                  "team", "plan", "merge-check", "note"):
         _common(sub.choices[name])
@@ -184,6 +189,12 @@ def _text(report: dict) -> str:
         lines += [f"issue     #{report['issue']}", f"post      {report['gh']}"]
         if report.get("follow_up"):
             lines.append(f"takes     {report['follow_up']}")
+    if report["command"] == "raise-version":
+        lines += [f"changed   {f['path']}: {f['from']} -> {f['to']}"
+                  for f in report.get("files", []) if f["changed"]]
+        lines.append(f"title     {report['title']}")
+        lines += [f"other     {o['path']}:{o['line']} ({o['class']}, {o['to']})"
+                  for o in report.get("others", [])]
     if report["command"] == "team" and report.get("worktree"):
         lines.append(f"worktree  {report['worktree']}")
     if report["command"] == "issues":
@@ -211,6 +222,7 @@ COMMANDS = {"status": status.run_status, "brief": brief.build, "snapshot": runs.
             "check-text": textcheck.run_check_text, "check-skips": skips.run_check_skips,
             "series": series.run_series, "release-test": releasetest.run_release_test,
             "accept-version": acceptversion.run_accept_version,
+            "raise-version": raiseversion.run_raise_version,
             "release-notes": acceptversion.run_release_notes, "retro": retro.run_retro,
             "rule-id": rulerow.run_rule_id, "rule-row": rulerow.run_rule_row,
             "real-run": realrun.run_real_run, "issues": issuesync.run_issues,

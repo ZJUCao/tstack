@@ -38,13 +38,13 @@ UPGRADE_STAGE = sorted([
 ])
 # The fake new rule of the next plugin version goes after the template's last real R row,
 # R31 since step S5 (step S5 contract 10), which adds R30 and R31 after R26; step S6 adds
-# R27 after R26 (step S6 contract 9), and R28 and R29 come with later steps. Until step S5
-# the last row was R26 and the fake rule R27.
+# R27 after R26 (step S6 contract 9), step S7 adds R28 after R27 (step S7 contract 9), and
+# R29 comes with a later step. Until step S5 the last row was R26 and the fake rule R27.
 LAST_R_ID = "R31"
 NEW_R_ID = "R32"
-# The template's real R rows since step S6: R01 to R27, R30, and R31 (R01 to R26, R30, and
-# R31 after step S5).
-TEMPLATE_R_IDS = [f"R{n:02d}" for n in range(1, 28)] + ["R30", "R31"]
+# The template's real R rows since step S7: R01 to R28, R30, and R31 (R01 to R26, R30, and
+# R31 after step S5; R01 to R27, R30, and R31 after step S6).
+TEMPLATE_R_IDS = [f"R{n:02d}" for n in range(1, 29)] + ["R30", "R31"]
 NEW_RULE = {
     "docs/rules.md": "| R32 | Every PR description names the rules it relies on. "
                      "| Review | Product Manager | troy-mode | {{init-date}} |",

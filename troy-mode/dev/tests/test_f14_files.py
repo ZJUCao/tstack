@@ -184,18 +184,21 @@ class RulesTemplateTests(unittest.TestCase):
         return [row for table in tables(read(TEMPLATES / name)) for row in table
                 if re.fullmatch(r"R\d{2}", row[0])]
 
-    def test_r_rows_are_r01_to_r27_r30_and_r31_in_order(self):
-        """Both templates hold R01 to R27, R30, and R31, in order (R23 from tstack #64, R24 from
-        F20, R26 from tstack #147, R25 from tstack #146, R27 from tstack #148, R30 from tstack
-        #151, R31 from tstack #152). Named ``test_r_rows_are_r01_to_r24_and_r26_in_order`` until
+    def test_r_rows_are_r01_to_r28_r30_and_r31_in_order(self):
+        """Both templates hold R01 to R28, R30, and R31, in order (R23 from tstack #64, R24 from
+        F20, R26 from tstack #147, R25 from tstack #146, R27 from tstack #148, R28 from tstack
+        #149, R30 from tstack #151, R31 from tstack #152). Named
+        ``test_r_rows_are_r01_to_r24_and_r26_in_order`` until
         step S4, which adds R25 between R24 and R26 (step S4 contract 4),
         ``test_r_rows_are_r01_to_r26_in_order`` until step S5, which adds R30 and R31 after R26
-        (step S5 contract 10), and ``test_r_rows_are_r01_to_r26_r30_and_r31_in_order`` until
-        step S6, which adds R27 after R26 (step S6 contract 9)."""
+        (step S5 contract 10), ``test_r_rows_are_r01_to_r26_r30_and_r31_in_order`` until step
+        S6, which adds R27 after R26 (step S6 contract 9), and
+        ``test_r_rows_are_r01_to_r27_r30_and_r31_in_order`` until step S7, which adds R28 after
+        R27 (step S7 contract 9)."""
         for name, _ in self.CASES:
             with self.subTest(template=name):
                 self.assertEqual([row[0] for row in self.rows(name)],
-                                 [f"R{n:02d}" for n in range(1, 28)] + ["R30", "R31"])
+                                 [f"R{n:02d}" for n in range(1, 29)] + ["R30", "R31"])
 
     def test_r22_is_hard_and_enforced_by_ci(self):
         """R22's Type is Hard (硬) and its Enforced by is CI."""

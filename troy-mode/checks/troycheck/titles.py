@@ -12,6 +12,8 @@ _BUG = r"B[1-9]\d*"
 _RULE = r"P\d{2,3}"
 _NUMBER = r"(?:0|[1-9]\d*)"
 _VERSION = rf"v{_NUMBER}\.{_NUMBER}"
+# A release tag, vMAJOR.MINOR.PATCH, in a "[version]" PR's title (R28, tstack #149).
+TAG = rf"v{_NUMBER}\.{_NUMBER}\.{_NUMBER}"
 
 _PATTERNS = [
     re.compile(rf"\[(?P<id>{_FEATURE}) (?P<n>[1-6])/6 (?P<name>[a-z-]+)\] {_SUMMARY}"),
@@ -20,6 +22,7 @@ _PATTERNS = [
     re.compile(rf"\[(?P<id>{_FEATURE}|{_BUG}|{_RULE}) (?P<kind>test-fix)\] {_SUMMARY}"),
     re.compile(rf"\[(?P<kind>docs|rules|refactor)\] {_SUMMARY}"),
     re.compile(rf"\[(?P<id>{_VERSION}) (?P<version_tests>tests)\] {_SUMMARY}"),
+    re.compile(rf"\[(?P<kind>version)\] (?P<summary>Raise the version to (?P<id>{TAG}))"),
 ]
 # The kind of a version's tests PR, "[v0.1 tests] ...", written by the Test
 # Engineer at a release (F08 design 5.3).
@@ -31,11 +34,11 @@ class Title:
     """A parsed PR title.
 
     Attributes:
-        kind: PR kind, for example "mock", "test", "fix", "test-fix", "docs", or
-            "version-tests".
+        kind: PR kind, for example "mock", "test", "fix", "test-fix", "docs",
+            "version-tests", or "version".
         id: Feature or bug ID, the version ("v0.1") of a version-tests PR, the
-            P ID of a rule's test-fix PR, or None for docs, rules, and refactor
-            PRs.
+            tag ("v0.2.0") of a version PR, the P ID of a rule's test-fix PR, or
+            None for docs, rules, and refactor PRs.
         stage: "3/6" for a feature stage, "A/B" or "B/B" for a bug PR, else None.
         summary: The text after the bracket.
     """
