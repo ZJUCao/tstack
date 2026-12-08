@@ -9,7 +9,7 @@ mirror: "rules.zh-CN.md"
 
 # {{project-name}} rules
 
-<!-- template: troy-init fills in {{project-name}} and {{init-date}}. Rules R01 to R31 come from troy-mode, except R29, which a later version adds. This project's own rules are added below them as P01, P02, and so on, through the rule change flow (troy-mode requirements 5.8). Write None for a section, field, or table that has nothing to hold. Remove every template comment and every {{marker}} before the document merges. -->
+<!-- template: troy-init fills in {{project-name}} and {{init-date}}. Rules R01 to R31 come from troy-mode. This project's own rules are added below them as P01, P02, and so on, through the rule change flow (troy-mode requirements 5.8). Write None for a section, field, or table that has nothing to hold. Remove every template comment and every {{marker}} before the document merges. -->
 
 ## 1. Rule types
 
@@ -50,6 +50,7 @@ mirror: "rules.zh-CN.md"
 | R26 | When the last full test run took more than 100 seconds, by the time in `reports/junit.xml`, the brief of a role that runs code checks names only the PR's tests: the tests whose names start with the PR's feature or bug ID, and the test files the PR changes. The brief says that the main session runs the full suite, coverage, and `troy-check code`. A role's command that runs past two minutes moves to the background, and the role reports without its result. When no full run's time exists, the brief names the full suite. | Process | troy-mode: the engine's brief | troy-mode | {{init-date}} |
 | R27 | A bug's test PR (`[B<n> A/B test]`) carries a model fix in its description: one patch that fixes the bug as the design and the Test Manager's triage say, and changes only files that a fix PR may change. With the patch applied, every test of the bug passes, and every other test that must pass still passes. The model fix never merges: the Developer writes the fix in PR B. | Hard | CI; the Test Manager and the Code Reviewer review the patch | troy-mode | {{init-date}} |
 | R28 | Each release, a patch release too, first raises the project's version to the release's tag in one PR titled `[version] Raise the version to <tag>`, before the version tests and the release PR. That PR changes only the version, in every file that holds it: the language pack's build file and each file in `[version] files` of `.troy-mode/config.toml`. No other PR changes the version, and a release PR merges only when each of those files holds its tag's version. | Hard | CI; troy-mode's release steps open the `[version]` PR | troy-mode | {{init-date}} |
+| R29 | Troy can accept a version without running some or all of Troy's device-test scenarios. The acceptance record then names each scenario not run, and the version's features keep their status labels, because nobody used the version on Troy's devices (R13). They become "Usable on Troy's devices" only after a later device test passes every scenario not run. | Process | troy-mode: `accept-version` records the scenarios not run and sets the statuses | troy-mode | {{init-date}} |
 | R30 | When a bug's fix needs an approved architecture, ADR, interface design, or test plan to change, such as a security finding against a risk Troy accepted, the Architect plans every document and test change in one run, and one `[docs]` PR holds all the document changes, ahead of PR A. Troy decides once, on that PR, when it changes the architecture or a point Troy decided. PR A then holds the reproduction test with the changes to existing tests, and PR B the fix. | Process | troy-mode: the engine keeps the order | troy-mode | {{init-date}} |
 | R31 | When a role finds a test wrong after its feature's tests have merged, the Test Manager rules on it before the test or the code changes, at stage 5, at stage 6, or after acceptance; the Product Manager never decides it. A wrong test is fixed in the feature's test-fix PR, whose description opens with the ruling. Wrong code goes back to the Developer before the implementation merges, and to the bug flow after it has merged. | Process | troy-mode | troy-mode | {{init-date}} |
 
@@ -59,4 +60,4 @@ mirror: "rules.zh-CN.md"
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | {{init-date}} | Seeded with R01 to R31 from troy-mode, without R29. |
+| 1.0 | {{init-date}} | Seeded with R01 to R31 from troy-mode. |

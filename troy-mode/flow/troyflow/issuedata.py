@@ -4,6 +4,8 @@ troy-mode's own issues are found by the first line of their body: the
 progress issue of a feature and the device-test checklist of a version. Every
 other open issue with the idea label, or with no label, is one of Troy's
 ideas. troy-mode's comments start with a fixed English heading (design 8.4).
+tstack #150 adds the later device test's checklist: the version's checklist
+issue with a second marker line, and no accept box (R29, design 6.6).
 """
 
 import re
@@ -17,6 +19,7 @@ from .versions import SCENARIO_ID
 PROGRESS_MARK = re.compile(r"<!-- troy-mode: progress (F\d{2,3}) -->")
 CHECKLIST_MARK = re.compile(r"<!-- troy-mode: device-test (v\d+\.\d+\.\d+) -->")
 SCENARIOS_MARK = re.compile(r"<!-- troy-mode: scenarios ([^ ]*) -->")
+LATER_MARK = "<!-- troy-mode: later device test -->"
 PROGRESS, CHECKLIST, IDEA = "progress", "device-test", "idea"
 _NOT_IDEA = frozenset({"bug", PROGRESS, CHECKLIST})
 TURNED_OFF = "issues are turned off"
@@ -212,6 +215,7 @@ class Ticks:
         named: The scenario list of a patch release's marker line, or None.
         samples: Each spot check box's PR number and whether it is ticked, in
             body order (F18 design 7.1).
+        later: The checklist of a later device test (R29).
     """
 
     scenarios: dict[str, bool] = field(default_factory=dict)
@@ -219,6 +223,7 @@ class Ticks:
     run: int | None = None
     named: list[str] | None = None
     samples: dict[int, bool] = field(default_factory=dict)
+    later: bool = False
 
 
 def read_ticks(body: str) -> Ticks:
@@ -227,6 +232,9 @@ def read_ticks(body: str) -> Ticks:
     english = body.find("<details>")
     for line in (body[:english] if english >= 0 else body).split("\n"):
         stripped = line.strip()
+        if stripped == LATER_MARK:
+            ticks.later = True
+            continue
         marker = SCENARIOS_MARK.fullmatch(stripped)
         if marker:
             ticks.named = [s for s in marker.group(1).split(",") if s]
@@ -252,8 +260,14 @@ def read_ticks(body: str) -> Ticks:
 
 
 def device_result(ticks: Ticks) -> str:
-    """waiting, ticked, or incomplete (design 3.3); every spot check box counts (F18 7.1)."""
+    """waiting, ticked, or incomplete (design 3.3); every spot check box counts (F18 7.1).
+
+    A later device test's checklist has no accept box: it is ticked once every
+    scenario box is (R29).
+    """
     every = all(ticks.scenarios.values()) and all(ticks.samples.values())
+    if ticks.later:
+        return "ticked" if ticks.scenarios and every else "waiting"
     if ticks.accept and every:
         return "ticked"
     if ticks.accept:

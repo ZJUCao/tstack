@@ -221,12 +221,13 @@ class SetupWithHooksTest(InitCase):
         self.assertEqual(headings, [f"# {PROJECT} rules", f"# {PROJECT} 规则"])
 
     def test_setup_rules_rows_are_the_templates_since_the_setup_date(self):
-        """Both tables hold R01 to R28, R30, and R31 (R27 from tstack #148, R28 from tstack
-        #149, R30 from tstack #151, and R31 from tstack #152, after R26), each with the setup
-        date. Until step S4 the tables held R01 to R24 and R26; step S4 adds R25 (step S4
+        """Both tables hold R01 to R31 (R27 from tstack #148, R28 from tstack #149, R29 from
+        tstack #150, R30 from tstack #151, and R31 from tstack #152, after R26), each with the
+        setup date. Until step S4 the tables held R01 to R24 and R26; step S4 adds R25 (step S4
         contract 4), step S5 adds R30 and R31 (step S5 contract 10), step S6 adds R27 (step S6
-        contract 9), and step S7 adds R28, with R29 left for a later step (step S7 contract
-        9)."""
+        contract 9), step S7 adds R28 (step S7 contract 9), and step S8 adds R29 (step S8
+        contract 8.1), so the rows have no gap; on ``origin/main`` (``098d959``) this test
+        fails, since R29 is missing there."""
         for path in RULES:
             with self.subTest(path=path):
                 rows = rule_rows(self.project.read(path))

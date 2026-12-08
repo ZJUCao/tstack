@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 1.3 |
-| Date | 2026-12-07 |
+| Version | 1.4 |
+| Date | 2026-12-08 |
 | Source of truth | This English file. [`README.zh-CN.md`](README.zh-CN.md) is the Chinese mirror. |
 
 `troy-init` copies these templates into a project, and troy-mode's roles fill them in. This README is the reference roles use while they work. [The F01 design](../../docs/troy-mode/design/F01-templates.md) records why each choice was made.
@@ -69,14 +69,14 @@ A PR that changes an English document raises its `version` and changes the mirro
 
 ## 5. Feature status labels
 
-The features table in `docs/requirements.md` changes only in PR 6, at version acceptance, and through the change flow. The stage in between lives in the progress file.
+The features table in `docs/requirements.md` changes only in PR 6, at version acceptance, at a later device test (R29), and through the change flow. The stage in between lives in the progress file.
 
 | Label | Set when |
 | --- | --- |
 | Not started | The requirements are approved. |
 | Passes tests on main | PR 6 merges. The feature's tests are now must-pass. |
 | Ran for real on Troy's PC | PR 6 merges with a real run in which the feature's own commands ran on Troy's PC and matched, apart from those that wait for a later feature (F12). |
-| Usable on Troy's devices | Troy accepts the version that contains it. |
+| Usable on Troy's devices | Troy accepts the version that contains it with every scenario of Troy's run, or a later device test runs the scenarios that the acceptance left unrun (R29). troy-mode's `accept-version` sets it. |
 | Needs rework | An approved change affects it. The label names the change. |
 
 ## 6. PR kinds

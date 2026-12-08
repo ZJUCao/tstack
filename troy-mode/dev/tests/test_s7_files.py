@@ -54,6 +54,13 @@ and the guide still name the old ranges, no file names the ``[version]`` PR, and
 the sample have no ``VERSION``. ``SkeletonTests.test_python_skeleton_version`` passes there by
 design: contract 8 keeps the Python skeleton's ``version = "0.1.0"`` unchanged.
 
+Step S8 (step S8 contract 8.1 and 9; tstack #150) adds R29 after R28: the R rows become R01 to
+R31 with no gap, the comment "Rules R01 to R31 come from troy-mode.", and the seed row "Seeded
+with R01 to R31 from troy-mode.", with the Chinese words in the mirror; the guide says "R01 to
+R31" ("R01 到 R31") and 8.7's heading "## 8.7 Rules R01 to R31". This module now expects those,
+so its tests of the R rows, the comment, section 6, and the guide's ranges fail on
+``origin/main`` (``098d959``).
+
 Run from the repository root:
 python -m unittest discover -s troy-mode/dev/tests -p test_s7_files.py -v
 """
@@ -96,25 +103,28 @@ R16_BY = {
                  "PR's change of the version line (R28)."),
     "rules.zh-CN.md": "架构师。CI 会标出所有依赖文件的改动，`[version]` PR 对版本号那一行的改动除外（R28）。",
 }
-# Per template: the comment's words, the seed row's text, and step S6's words (contract 9).
+# Per template: the comment's words, the seed row's text, and step S6's and step S7's words
+# (contract 9; since step S8, step S8 contract 8.1).
 COMMENTS = {
-    "rules.md": ("Rules R01 to R31 come from troy-mode, except R29, which a later version adds.",
-                 "Seeded with R01 to R31 from troy-mode, without R29.",
-                 ("except R28 and R29", "without R28 and R29")),
-    "rules.zh-CN.md": ("R01 到 R31 来自 troy-mode，R29 除外，它在以后的版本加入。",
-                       "初始化，包含来自 troy-mode 的 R01 到 R31，不含 R29。",
-                       ("R28 和 R29 除外", "不含 R28 和 R29")),
+    "rules.md": ("Rules R01 to R31 come from troy-mode.",
+                 "Seeded with R01 to R31 from troy-mode.",
+                 ("except R28 and R29", "without R28 and R29", "except R29", "without R29")),
+    "rules.zh-CN.md": ("R01 到 R31 来自 troy-mode。",
+                       "初始化，包含来自 troy-mode 的 R01 到 R31。",
+                       ("R28 和 R29 除外", "不含 R28 和 R29", "R29 除外", "不含 R29")),
 }
-R_IDS = [f"R{n:02d}" for n in range(1, 29)] + ["R30", "R31"]
+# R01 to R31 since step S8 (step S8 contract 8.1); R01 to R28, R30, and R31 until then.
+R_IDS = [f"R{n:02d}" for n in range(1, 32)]
 R_ROW = re.compile(r"^\| (R\d{2}) \|")
-# Per guide page: the new range text and the old one (contract 9).
-EN_RANGE = ("R01 to R28, R30, and R31", "R01 to R27, R30, and R31")
-ZH_RANGE = ("R01 到 R28、R30 和 R31", "R01 到 R27、R30 和 R31")
+# Per guide page: the new range text and the old one (contract 9); the new one is step S8's
+# (step S8 contract 8.3), "R01 to R28, R30, and R31" until then.
+EN_RANGE = ("R01 to R31", "R01 to R27, R30, and R31")
+ZH_RANGE = ("R01 到 R31", "R01 到 R27、R30 和 R31")
 GUIDE_RANGES = {
     "06-rules.md": EN_RANGE, "06-rules.zh-CN.md": ZH_RANGE,
     "README.md": EN_RANGE, "README.zh-CN.md": ZH_RANGE,
 }
-REFERENCE_HEADING = "## 8.7 Rules R01 to R28, R30, and R31"
+REFERENCE_HEADING = "## 8.7 Rules R01 to R31"
 VERSION_TITLE = "`[version] Raise the version to v0.2.0`"
 CPP_LINE = "project({{project-name}} VERSION 0.1.0 LANGUAGES C CXX)"
 SAMPLE_LINE = "project(textstats VERSION 0.1.0 LANGUAGES C CXX)"
@@ -170,8 +180,8 @@ class RulesTemplateTests(unittest.TestCase):
     """R28's row, R16's Enforced by, the template comment, and the seed row (contract 9)."""
 
     def test_r_rows_are_r01_to_r28_r30_and_r31(self):
-        """Both templates hold R01 to R28, then R30 and R31, each once, in order: R28 right after
-        R27 and before R30, and no row for R29."""
+        """Both templates hold R01 to R31, each once, in order: R28 right after R27 and before
+        R29 (until step S8, before R30, with no row for R29)."""
         for name in ROWS:
             with self.subTest(template=name):
                 self.assertEqual(r_ids(read(TEMPLATES / name)), R_IDS)
@@ -198,9 +208,10 @@ class RulesTemplateTests(unittest.TestCase):
                 self.assertEqual(found[0][2:], [kinds[name], by, "troy-mode", "{{init-date}}"])
 
     def test_comment_and_seed_row(self):
-        """The first template comment says that R01 to R31 come from troy-mode, except R29; the
-        change log's 1.0 row says it was seeded with R01 to R31 without R29; step S6's words
-        "except R28 and R29" and "without R28 and R29" are gone."""
+        """The first template comment says that R01 to R31 come from troy-mode (except R29 until
+        step S8); the change log's 1.0 row says it was seeded with R01 to R31 (without R29 until
+        step S8); step S6's words "except R28 and R29" and "without R28 and R29" and step S7's
+        "except R29" and "without R29" are gone."""
         for name, (comment, seed, old) in COMMENTS.items():
             with self.subTest(template=name):
                 text = read(TEMPLATES / name)
@@ -217,8 +228,9 @@ class RequirementsTests(unittest.TestCase):
     """R28's row and R16's Enforced by in requirements section 6, both languages (plan P1)."""
 
     def test_section_6_holds_r28(self):
-        """Section 6 holds R01 to R28, then R30 and R31, each once; R28's Type and Enforced by are
-        the templates', and its Rule cell holds the issue's text."""
+        """Section 6 holds R01 to R31 (since step S8; R01 to R28, R30, and R31 until then), each
+        once; R28's Type and Enforced by are the templates', and its Rule cell holds the issue's
+        text."""
         for name, (text, kind, by) in ROWS.items():
             lines = r_lines(section(read(REQUIREMENTS[name]), "## 6."))
             with self.subTest(document=REQUIREMENTS[name].name):
@@ -262,8 +274,8 @@ class GuideRangeTests(unittest.TestCase):
     """The guide's range texts and section 8.7 (contract 9)."""
 
     def test_pages_name_the_new_range(self):
-        """``06-rules`` and ``README`` say "R01 to R28, R30, and R31" ("R01 到 R28、R30 和 R31" in
-        the mirrors), and no longer "R01 to R27, R30, and R31"."""
+        """``06-rules`` and ``README`` say "R01 to R31" ("R01 到 R31" in the mirrors; "R01 to R28,
+        R30, and R31" until step S8), and no longer "R01 to R27, R30, and R31"."""
         for name, (new, old) in GUIDE_RANGES.items():
             with self.subTest(page=name):
                 text = read(GUIDE / name)
@@ -272,8 +284,8 @@ class GuideRangeTests(unittest.TestCase):
                 self.assertNotIn(old, text)
 
     def test_reference_heading(self):
-        """Section 8.7's heading is "## 8.7 Rules R01 to R28, R30, and R31"; the mirror's 8.7
-        heading names "R01 到 R28、R30 和 R31"."""
+        """Section 8.7's heading is "## 8.7 Rules R01 to R31" (with "R01 to R28, R30, and R31"
+        until step S8); the mirror's 8.7 heading names "R01 到 R31"."""
         for name, want in (("08-reference.md", EN_RANGE[0]),
                            ("08-reference.zh-CN.md", ZH_RANGE[0])):
             with self.subTest(page=name):
@@ -285,8 +297,8 @@ class GuideRangeTests(unittest.TestCase):
                     self.assertEqual(headings[0], REFERENCE_HEADING)
 
     def test_reference_table_lists_r28(self):
-        """The table under 8.7 lists R01 to R28, then R30 and R31, each once, in order, and
-        R28's type is Hard (硬 in the mirror)."""
+        """The table under 8.7 lists R01 to R31 (R01 to R28, R30, and R31 until step S8), each
+        once, in order, and R28's type is Hard (硬 in the mirror)."""
         for name, kind in (("08-reference.md", "Hard"), ("08-reference.zh-CN.md", "硬")):
             with self.subTest(page=name):
                 text = section(read(GUIDE / name), "## 8.7")

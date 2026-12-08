@@ -9,7 +9,7 @@ mirror-of: "rules.md"
 
 # {{project-name}} 规则
 
-<!-- template: troy-init 填写 {{project-name}} 和 {{init-date}}。R01 到 R31 来自 troy-mode，R29 除外，它在以后的版本加入。本项目自己的规则通过规则变更流程（troy-mode 需求文档 5.8）加在它们后面，编号为 P01、P02，依此类推。没有内容的章节、字段或表格写“无”。文档合入前，删除所有 template 注释和所有 {{标记}}。 -->
+<!-- template: troy-init 填写 {{project-name}} 和 {{init-date}}。R01 到 R31 来自 troy-mode。本项目自己的规则通过规则变更流程（troy-mode 需求文档 5.8）加在它们后面，编号为 P01、P02，依此类推。没有内容的章节、字段或表格写“无”。文档合入前，删除所有 template 注释和所有 {{标记}}。 -->
 
 ## 1. 规则类型
 
@@ -50,6 +50,7 @@ mirror-of: "rules.md"
 | R26 | 上一次完整测试运行超过 100 秒时（以 `reports/junit.xml` 里记的时间为准），要跑代码检查的角色，brief 只给它这个 PR 的测试：名字以 PR 的功能编号或 bug 编号开头的测试，以及 PR 改动的测试文件；brief 还说明完整测试、覆盖率和 `troy-check code` 由主会话来跑。角色的命令运行超过两分钟就会转到后台，角色拿不到结果就交了报告。还没有完整运行的时间时，brief 照常给出完整测试。 | 流程 | troy-mode：引擎的 brief | troy-mode | {{init-date}} |
 | R27 | bug 的测试 PR（`[B<n> A/B test]`）在描述里附上一个模型修复：一个补丁，按设计和测试经理的分类结论修复这个 bug，并且只改修复 PR 可以改的文件。打上这个补丁后，这个 bug 的每个测试都通过，其他每个必须通过的测试也仍然通过。模型修复永远不合入：真正的修复由开发工程师在 PR B 里写。 | 硬 | CI；测试经理和代码审查员审查补丁 | troy-mode | {{init-date}} |
 | R28 | 每次发布（补丁发布也一样）都先用一个标题为 `[version] Raise the version to <tag>` 的 PR 把项目的版本号提高到这次发布的标签，排在版本测试和发布 PR 之前。这个 PR 只改版本号，而且要改遍存有版本号的每个文件：语言包的构建文件，以及 `.troy-mode/config.toml` 中 `[version] files` 列出的每个文件。其他 PR 都不改版本号；只有这些文件都存有标签对应的版本号时，发布 PR 才能合并。 | 硬 | CI；troy-mode 的发布步骤会开 `[version]` PR | troy-mode | {{init-date}} |
+| R29 | Troy 可以不运行部分或全部设备测试场景就验收一个版本。这时验收记录写明每个没运行的场景，这个版本的功能保留原来的状态标签，因为没有人在 Troy 的设备上用过这个版本（R13）。只有之后的设备测试让每个没运行的场景都通过，这些功能才变成“在 Troy 的设备上可用”。 | 流程 | troy-mode：`accept-version` 记录没有运行的场景，并设置状态 | troy-mode | {{init-date}} |
 | R30 | 修复一个 bug 需要改动已批准的架构、ADR、接口设计或测试方案时（例如安全审查发现的问题正是 Troy 接受过的风险），由架构师在一次运行里规划所有文档和测试的改动，并在 PR A 之前用一个 `[docs]` PR 承载全部文档改动。这个 PR 改动架构或 Troy 做过的决定时，Troy 只在这个 PR 上决定一次。之后 PR A 包含重现测试和对已有测试的改动，PR B 包含修复。 | 流程 | troy-mode：引擎保证顺序 | troy-mode | {{init-date}} |
 | R31 | 功能的测试合入之后，如果某个角色发现其中某个测试有错，要先由测试经理裁定，再改测试或代码，第 5 阶段、第 6 阶段和验收之后都一样；产品经理不能自己决定。测试有错，就在这个功能的 test-fix PR 里修正，PR 描述以这个裁定开头。代码有错：实现合入之前交回开发工程师，合入之后走修 bug 流程。 | 流程 | troy-mode | troy-mode | {{init-date}} |
 
@@ -59,4 +60,4 @@ mirror-of: "rules.md"
 
 | 版本 | 日期 | 修改 |
 | --- | --- | --- |
-| 1.0 | {{init-date}} | 初始化，包含来自 troy-mode 的 R01 到 R31，不含 R29。 |
+| 1.0 | {{init-date}} | 初始化，包含来自 troy-mode 的 R01 到 R31。 |

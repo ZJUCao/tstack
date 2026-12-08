@@ -137,9 +137,11 @@ class UpgradeChangesTest(InitCase):
 
     def test_upgrade_keeps_p_rows_after_the_r_rows_in_order(self):
         """P01 and P02 stay in both tables, right after the fake R32, in their order; the R rows
-        before it are R01 to R28, R30, and R31 (R01 to R24 and R26 until step S4 added R25, R01
-        to R26 until step S5 added R30 and R31, R01 to R26, R30, and R31 until step S6 added
-        R27, and R01 to R27, R30, and R31 until step S7 added R28)."""
+        before it are R01 to R31 (R01 to R24 and R26 until step S4 added R25, R01 to R26 until
+        step S5 added R30 and R31, R01 to R26, R30, and R31 until step S6 added R27, R01 to
+        R27, R30, and R31 until step S7 added R28, and R01 to R28, R30, and R31 until step S8
+        added R29); on ``origin/main`` (``098d959``) this test fails, since R29 is missing
+        there."""
         self.report()
         expected_ids = TEMPLATE_R_IDS + [NEW_R_ID, "P01", "P02"]
         for path in RULES:

@@ -1,13 +1,13 @@
 # F15 设计：给 Troy 的 issue
 
-> 本文件是 [`F15-issues.md`](F15-issues.md) 的中文镜像，同步自英文版 1.8（2026-12-07）。两者如有出入，以英文版为准。
+> 本文件是 [`F15-issues.md`](F15-issues.md) 的中文镜像，同步自英文版 1.9（2026-12-08）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
 | 功能 | [需求文档 1.39](../requirements.zh-CN.md#72-功能列表) 中的 F15 |
-| 版本 | 1.8 |
-| 日期 | 2026-12-07 |
-| 状态 | Troy 已于 2026-11-16 批准，含 D141 到 D150。1.1 版记录构建和试运行确认的事实。1.2 版记下 F20 设计（D268 到 D279，Troy 已于 2026-11-22 批准）带来的改动，这些改动随 F20 的构建落地。1.3 版跟随 F07 为 tstack issue #67 定的 D284 到 D287，依据 Troy 2026-11-22 的长期同意批准：给后续功能的备注是 troy-mode 在进度 issue 上的评论（第 3.3、4.2、4.4 和 8.4 节）。1.4 版记录 tstack #67 的构建把备注一行放在哪里（第 4.2 节）。1.5 版记下 F18 设计（D171 到 D180，Troy 已于 2026-11-25 批准）带来的改动，这些改动随 F18 的构建落地。 1.6 版加入 F18 第 1 部分的各行和标题（第 4.2、5.3 和 8.4 节），1.7 版加入第 2 部分的抽查各行和清单里的框（第 3.3、4.2 和 6.2 节）。1.8 版跟随需求 1.86 对 5.5 的重新编号：发布测试和它的清单 issue 是第 4 步（第 14 和 16 节）。 |
+| 版本 | 1.9 |
+| 日期 | 2026-12-08 |
+| 状态 | Troy 已于 2026-11-16 批准，含 D141 到 D150。1.1 版记录构建和试运行确认的事实。1.2 版记下 F20 设计（D268 到 D279，Troy 已于 2026-11-22 批准）带来的改动，这些改动随 F20 的构建落地。1.3 版跟随 F07 为 tstack issue #67 定的 D284 到 D287，依据 Troy 2026-11-22 的长期同意批准：给后续功能的备注是 troy-mode 在进度 issue 上的评论（第 3.3、4.2、4.4 和 8.4 节）。1.4 版记录 tstack #67 的构建把备注一行放在哪里（第 4.2 节）。1.5 版记下 F18 设计（D171 到 D180，Troy 已于 2026-11-25 批准）带来的改动，这些改动随 F18 的构建落地。 1.6 版加入 F18 第 1 部分的各行和标题（第 4.2、5.3 和 8.4 节），1.7 版加入第 2 部分的抽查各行和清单里的框（第 3.3、4.2 和 6.2 节）。1.8 版跟随需求 1.86 对 5.5 的重新编号：发布测试和它的清单 issue 是第 4 步（第 14 和 16 节）。1.9 版加入 R29 的之后的设备测试的清单，以及清单关闭时的评论，来自 tstack #150，即 [v0.2 之后的计划](plan-after-v0.2.zh-CN.md)的第 S8 步（第 3.2、3.3、6.5、6.6、8.4 和 14 节）。 |
 | 事实来源 | 英文版 [`F15-issues.md`](F15-issues.md)。本文件是中文镜像。 |
 
 ## 1. 范围
@@ -56,7 +56,7 @@ bug 保留 bug 流程里它自己的 issue（F07 设计 11.1）：PR A 提到它
 ### 3.2 引擎命令 `issues`
 
 ```text
-python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [common options]
+python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [--later-device-test <vX.Y.Z>] [common options]
 ```
 
 `issues` 像 `status` 一样读取状态，再加上仓库的标签和 issue，然后比较每个进度 issue 和清单应该是什么样、现在是什么样。它什么也不改。它的报告列出：
@@ -64,13 +64,14 @@ python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [common option
 | 字段 | 内容 |
 | --- | --- |
 | `labels` | 仓库缺少的每个第 8.1 节的标签，以及创建它的 `gh label create` 命令。 |
-| `actions` | 每项改动，按顺序：`create`、`edit`、`close`、`reopen` 或 `close-duplicate`，附上 issue 的种类、条目（`F04` 或 `v0.1.0`）、编号、标题和标签，它写在 `<git dir>/troy-mode/flow/issues/` 下的正文文件，以及确切的 `gh` 命令。 |
+| `actions` | 每项改动，按顺序：`create`、`edit`、`comment`、`close`、`reopen` 或 `close-duplicate`，附上 issue 的种类、条目（`F04` 或 `v0.1.0`）、编号、标题和标签，它写在 `<git dir>/troy-mode/flow/issues/` 下的正文文件，以及确切的 `gh` 命令。 |
 | `skipped` | 它略过了什么、为什么，比如关闭了 issue 功能的仓库。 |
 | `problems` | 它不得不缩短的正文（第 8.3 节）。 |
 
 - 正文每次都从状态重新生成，所以一次失败或没跑的同步，会由下一次修好。
 - 只有标题或正文和重新生成的不同时，才会出现 `edit`。对清单来说，先读出并保留 Troy 的勾选，所以单纯勾选从不引起编辑（第 6.3 节）。
 - 主会话创建补丁版本的清单时，用 `--device-test-scenarios` 指定场景，因为哪些场景被修复影响到是一个判断（F08 设计 6）。之后的同步从清单自己的文字里保留这份列表。
+- `--later-device-test` 把这个版本的清单变成之后的设备测试的清单，只在 Troy 要求时使用（R29，第 6.6 节）。标签不是 `vMAJOR.MINOR.PATCH` 时退出码为 2。
 - 退出码和 F07 一样：能读出状态时为 0，不能时为 2。
 
 ### 3.3 `status` 增加了什么
@@ -79,7 +80,7 @@ python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [common option
 
 - `issues.ideas`：每个开着的想法 issue（第 5.1 节）及其评论；troy-mode 还没回答过它，或者 troy-mode 上次评论之后 Troy 又写了东西时，标为 `new`。
 - `issues.troy_comments`：每个进度 issue 和清单上，troy-mode 上次评论之后 Troy 写的评论。`Note for <ID>` 评论（第 8.4 节）不算 troy-mode 的上次评论，所以备注不会把 Troy 等着回复的评论盖掉。
-- `issues.device_test`：开着的清单的标签版本、轮次、各个场景及其勾选、验收框，以及 `result`：`waiting`、`ticked`（每个场景和验收框都勾了），或 `incomplete`（勾了验收框，但有场景没勾）。F18 之后，`samples` 列出抽查的框及其勾选，`ticked` 也要求这些框都勾了（F18 设计 7.1）。
+- `issues.device_test`：开着的清单的标签版本、轮次、各个场景及其勾选、验收框，以及 `result`：`waiting`、`ticked`（每个场景和验收框都勾了），或 `incomplete`（勾了验收框，但有场景没勾）。F18 之后，`samples` 列出抽查的框及其勾选，`ticked` 也要求这些框都勾了（F18 设计 7.1）。从 R29 起，之后的设备测试的清单的 `later` 为 true，它的 `result` 是 `ticked` 或 `waiting`（第 6.6 节）。
 - `issues.pending`：`issues` 会做几项改动。
 - `next.issue`：功能的进度 issue 编号，出现在 `stage` 或 `continue-pr` 条目上。
 - **`ideas` 动作**（第 5.2 节）。
@@ -277,7 +278,16 @@ Troy 仍然可以像现在一样在聊天里或发布 PR 上回复（F08 设计 
 
 ### 6.5 随发布关闭
 
-发布 PR 合并之后，下一次同步把清单以"已完成"关闭。它的勾选和评论留下来，作为 Troy 这次测试的记录，和版本测试计划里的验收记录放在一起。
+发布 PR 合并之后，下一次同步把清单以"已完成"关闭。它的勾选和评论留下来，作为 Troy 这次测试的记录，和版本测试计划里的验收记录放在一起。Troy 不运行部分场景就验收了一个版本的第一个标签时，关闭之前先有引擎写的评论 `Device test closed: v0.2.0`，中英文都有，写明这些场景，并说明之后怎样测试它们（R29）。没有没运行的场景时，关闭时不写评论。
+
+### 6.6 之后的设备测试的清单（R29，tstack #150）
+
+Troy 不运行部分场景就验收一个版本时（F08 设计 5.10），清单在评论 `Device test closed: <tag>` 之后关闭（第 6.5 节）。Troy 要求时，比如“在我的设备上测试 v0.2.0”，主会话运行 `issues --later-device-test v0.2.0`，这个版本的清单（和现在一样，取编号最小的 issue）变成之后的设备测试的清单：没有清单时是 `create`，否则是 `reopen` 和 `edit`。标签没有留下没运行的场景时就是问题，不为它做任何清单的改动。
+
+- **显示什么。** 由 `issuetext.py` 生成；`device-test-issue.md` 不变。它带有标记 `<!-- troy-mode: later device test -->`，以及一行 `scenarios` 标记，列出创建它时没运行的场景，而且只列这些，每个场景的写法和现在的清单一样。它写明要测的版本，即 `origin/main` 上最新的标签，附上它的提交，并链接版本测试方案。它没有轮次、验收框和抽查框。
+- **勾选。** `issues.device_test` 增加 `later`。对之后的设备测试的清单，每个场景框都勾上时 `result` 是 `ticked`，否则是 `waiting`。某个场景没勾、Troy 写了评论，就是最新标签的失败，交给修 bug 流程。
+- **之后的同步**：只要它的场景里还有没运行的，就让它开着，并按它自己的标记列表重建，所以不带这个选项的同步也保留它。
+- **记录。** PR `[docs] Record the device test of v0.2.0` 合并之后（F08 设计 5.10），这些场景都运行过了，下一次同步在评论 `Device test recorded: v0.2.0` 之后把清单以“已完成”关闭，评论写明这些场景。
 
 ## 7. 从手机回复（D145）
 
@@ -342,6 +352,7 @@ Troy 在手机上读这些 issue，先读中文，和给 Troy 的摘要一样（
 - `Waiting for Troy: <question>`（F07 的标题）；
 - `Reply to Troy`；
 - `Device test, run <n>: ready`（第 6.3 节）；
+- `Device test closed: <tag>` 和 `Device test recorded: <tag>`，R29 里引擎写的关闭评论（第 6.5 和 6.6 节）；
 - `Note for <feature ID>, from <source>`，在进度 issue 上，用英文，因为是角色来读（F07 设计 6.6）；
 - `Overturn: <裁定的链接>`，troy-mode 对 Troy 推翻裁定的回应，以及执行推翻的 PR 都合并后的 `Overturn carried out: <裁定的链接>`，都在进度 issue 上（F18 设计 5.3）。
 
@@ -521,6 +532,7 @@ F15 的构建 PR 提高插件的次版本号，合并时取下一个空闲的：
 | 第 6 节，R19 | 第 10 节 |
 | 第 8 节：隐私、可接续和语言 | 第 8.2、8.3 和第 9 节 |
 | Q10：每个功能一个 PR | 第 1 节 |
+| R29：之后的设备测试的清单 | 第 6.5 和 6.6 节 |
 
 ## 15. 不在 F15 里
 
@@ -571,3 +583,4 @@ F12、F13 和 F14 用了 D101 到 D137，D151 起留给 F16，D191 起留给 F19
 | 1.6 | 2026-11-25 | F18 第 1 部分的构建（F18 设计 4.2、4.3 和 5.3）："等你"一行以等待的编号开头；进度 issue 为这个功能每个有裁定的 PR 加一行，为每次推翻加一行；troy-mode 用 `Overturn: <裁定的链接>` 回应 Troy 的推翻，用 `Overturn carried out: <链接>` 结束它；Troy 关掉想法后，它的变更 PR 直接关闭（第 4.2、5.3 和 8.4 节）。 |
 | 1.7 | 2026-11-26 | F18 第 2 部分的构建（F18 设计 7.1 和 7.2）：开启抽查时，进度 issue 说明它的功能是否在抽查样本里，并给出它的 PR 1 或 PR 2 的风险标记；清单为每个 Troy 还没回复的抽中 PR 加一个框，这些框都勾了 `device_test.result` 才是 `ticked`（第 3.3、4.2 和 6.2 节）。 |
 | 1.8 | 2026-12-07 | 需求 1.86 给 5.5 重新编号，新的第 3 步是 `[version]` PR（R28）：发布测试和它的清单 issue 是第 4 步（第 14 和 16 节）。 |
+| 1.9 | 2026-12-08 | v0.2 之后计划的第 S8 步（R29，tstack #150）：`issues --later-device-test`，由 `issuetext.py` 生成的之后的设备测试的清单，`device_test.later`，动作 `comment`，以及关闭评论 `Device test closed:` 和 `Device test recorded:`（第 3.2、3.3、6.5、6.6、8.4 和 14 节）。 |

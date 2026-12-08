@@ -8,6 +8,11 @@ checks each file with check-text and runs the commands (D141).
 
 F18 adds a wait's ID to the "Waiting for you" line, a line per ruled PR, and a
 line per overturn (F18 design 5.3 and 8).
+
+tstack #150 adds the later device test's checklist, on Troy's request with
+--later-device-test, which reuses the version's checklist issue and lists only
+the scenarios not run, and the comment that comes before a checklist closes
+when scenarios were left unrun (R29, design 6.5 and 6.6).
 """
 
 import re
@@ -19,8 +24,9 @@ from . import repo as git
 from .errors import FlowError
 from .issuedata import CHECKLIST, IDEA, PROGRESS, Issue, Issues
 from .issuetext import FEATURE_STATES, MAX_BODY, PR_STATES, SKIPPED_MOCK, Box, ChecklistFacts, \
-    ProgressFacts, Scenario, checklist_body, checklist_title, overturn_texts, progress_body, \
-    progress_title, review_texts, ruling_texts, waiting_texts
+    LaterFacts, ProgressFacts, Scenario, checklist_body, checklist_title, closed_comment, \
+    later_body, overturn_texts, progress_body, progress_title, recorded_comment, review_texts, \
+    ruling_texts, waiting_texts
 from .realrun import prototype_table
 from .repo import MAIN
 from .requirements import FEATURE_ID
@@ -38,7 +44,7 @@ REQUIREMENTS_ZH = "docs/requirements.zh-CN.md"
 IDEA_TEMPLATE = ".github/ISSUE_TEMPLATE/idea.md"
 _SAFE = re.compile(r"[A-Za-z0-9_./:=@%+,-]+")
 _BIG_X = re.compile(r"(?m)^- \[X\] ")
-_ORDER = {"close-duplicate": 0, "reopen": 1, "create": 2, "edit": 2, "close": 3}
+_ORDER = {"close-duplicate": 0, "reopen": 1, "create": 2, "edit": 2, "comment": 3, "close": 4}
 
 
 def quote(word: str) -> str:
@@ -73,6 +79,8 @@ class Wanted:
         title: The title.
         body: The body, or None when no issue should be created or edited.
         new_run: A checklist rebuilt for a new release test run.
+        comment: The heading and body of the comment posted before the issue
+            closes, or None (R29).
     """
 
     kind: str
@@ -82,6 +90,7 @@ class Wanted:
     title: str = ""
     body: str | None = None
     new_run: bool = False
+    comment: tuple[str, str] | None = None
 
 
 @dataclass
@@ -94,6 +103,7 @@ class Sync:
         prs: Every PR, open, merged, and closed.
         url: The repository's URL, such as https://github.com/o/r.
         scenarios: The scenarios given with --device-test-scenarios, or None.
+        later: The tag given with --later-device-test, or None (R29).
         problems: Problems found while building bodies.
     """
 
@@ -102,6 +112,7 @@ class Sync:
     prs: list[dict]
     url: str
     scenarios: list[str] | None = None
+    later: str | None = None
     problems: list[str] = field(default_factory=list)
     _cache: dict = field(default_factory=dict)
 
@@ -584,9 +595,66 @@ def wanted_checklists(sync: Sync) -> list[Wanted]:
                             new_run))
     released = {c[2] for c in releases.release_commits(state)}
     for tag, issue in kept.items():
-        if tag != target_tag and issue.open and tag in released:
-            found.append(Wanted(CHECKLIST, tag, "closed", "completed"))
+        if tag != target_tag and tag != sync.later:
+            found += _settled(sync, tag, issue, tag in released)
+    if sync.later and sync.later != target_tag:
+        found += _later_wanted(sync, sync.later)
     return found
+
+
+def _not_run(sync: Sync, tag: str) -> list[str]:
+    """The scenarios of a version's first tag still not run on origin/main (R29)."""
+    parsed = parse_tag(tag)
+    plan = sync.state.plans.get(parsed[0]) if parsed else None
+    return list(plan.not_run) if plan is not None and parsed[1] == 0 else []
+
+
+def _settled(sync: Sync, tag: str, issue: Issue, released: bool) -> list[Wanted]:
+    """An open checklist of a tag that is not the release in progress (design 6.5, 6.6)."""
+    if not issue.open:
+        return []
+    ticks = issuedata.read_ticks(issue.body)
+    pending = _not_run(sync, tag)
+    if ticks.later:
+        named = list(ticks.named or [])
+        if any(sid in pending for sid in named):
+            return [_later(sync, tag, named, ticks)]
+        return [Wanted(CHECKLIST, tag, "closed", "completed",
+                       comment=recorded_comment(tag, named))]
+    if not released:
+        return []
+    return [Wanted(CHECKLIST, tag, "closed", "completed",
+                   comment=closed_comment(tag, pending) if pending else None)]
+
+
+def _later_wanted(sync: Sync, tag: str) -> list[Wanted]:
+    """The checklist that --later-device-test asks for, or a problem (R29, design 6.6)."""
+    pending = _not_run(sync, tag)
+    if not pending:
+        sync.problems.append(f"{tag} left no scenario unrun on Troy's devices: no later "
+                             "device test.")
+        return []
+    issue = sync.kept(CHECKLIST).get(tag)
+    ticks = issuedata.read_ticks(issue.body) if issue is not None else None
+    return [_later(sync, tag, pending, ticks if ticks and ticks.later else None)]
+
+
+def _later(sync: Sync, tag: str, named: list[str], ticks) -> Wanted:
+    """The later device test's checklist: only the named scenarios, on the newest tag."""
+    version = parse_tag(tag)[0]
+    commits = releases.release_commits(sync.state)
+    newest, commit = (commits[0][2], commits[0][1]) if commits else (None, "")
+    plan_en, plan_zh = plan_path(version), plan_path(version).replace(".md", ".zh-CN.md")
+    facts = LaterFacts(tag, newest, commit, (sync.blob(plan_zh), sync.blob(plan_en)),
+                       _features_line(sync, version), named,
+                       _scenarios(sync, version, named, ticks))
+    body = later_body(facts)
+    if len(body) > MAX_BODY:
+        facts.short = True
+        body = later_body(facts)
+        sync.problems.append(f"The checklist of {tag} would pass {MAX_BODY:,} characters: each "
+                             "scenario's steps are a link to the plan.")
+    return Wanted(CHECKLIST, tag, "open", None, checklist_title(tag), body)
 
 
 # --------------------------------------------------------------------------- actions
@@ -621,6 +689,9 @@ def actions_for(sync: Sync, wanted: Wanted) -> list[dict]:
         if wanted.body is not None and not (same(kept.title, wanted.title)
                                             and same(kept.body, wanted.body)):
             found.append(_action("edit", wanted, kept, body=wanted.body))
+        if kept.open and wanted.comment and not any(
+                github.heading(body) == wanted.comment[0] for body in kept.comments):
+            found.append(_action("comment", wanted, kept, body=wanted.comment[1]))
         if kept.open:
             found.append(_action("close", wanted, kept, reason=wanted.reason))
     return found
@@ -640,7 +711,8 @@ def finish(actions: list[dict], folder: Path | None) -> list[dict]:
         body = entry.pop("body", None)
         if body is not None and folder is not None:
             folder.mkdir(parents=True, exist_ok=True)
-            path = folder / f"{entry['kind']}-{entry['item']}.md"
+            suffix = "-comment" if entry["action"] == "comment" else ""
+            path = folder / f"{entry['kind']}-{entry['item']}{suffix}.md"
             path.write_bytes(body.encode("utf-8"))
             entry["body_file"] = path.as_posix()
         number = str(entry["number"])
@@ -653,6 +725,8 @@ def finish(actions: list[dict], folder: Path | None) -> list[dict]:
                     entry["body_file"] or ""]
         elif kind == "close":
             argv = ["issue", "close", number, "--reason", entry["reason"]]
+        elif kind == "comment":
+            argv = ["issue", "comment", number, "--body-file", entry["body_file"] or ""]
         elif kind == "reopen":
             argv = ["issue", "reopen", number]
         else:
@@ -702,6 +776,10 @@ def run_issues(args) -> tuple[dict, int]:
     Raises:
         FlowError: A git or gh read failed.
     """
+    later = getattr(args, "later_device_test", None)
+    if later is not None and parse_tag(later) is None:
+        raise FlowError(f"--later-device-test {later!r} is not a tag of the form "
+                        "vMAJOR.MINOR.PATCH")
     state = read_state(args.repo)
     if state.repo is None:
         raise FlowError("not inside a git repository")
@@ -724,7 +802,7 @@ def run_issues(args) -> tuple[dict, int]:
     existing = {str(item.get("name")) for item in github.gh_list(
         state.repo, "label", "list", "--limit", "100", "--json", "name")}
     sync = Sync(state, issues, issuedata.read_prs(state.repo), report["repository"] or "",
-                _scenario_list(getattr(args, "device_test_scenarios", None)))
+                _scenario_list(getattr(args, "device_test_scenarios", None)), later)
     state.issues, state.all_prs = issues, sync.prs
     spot.load(state, report["notes"])
     report["labels"] = label_entries(existing)
@@ -810,7 +888,8 @@ def device_test(state: State, issues: Issues) -> dict | None:
     return {"number": issue.number, "tag": issue.mark()[1], "run": ticks.run,
             "scenarios": [{"id": sid, "ticked": on} for sid, on in ticks.scenarios.items()],
             "samples": [{"pr": number, "ticked": on} for number, on in ticks.samples.items()],
-            "accept": ticks.accept, "result": issuedata.device_result(ticks)}
+            "accept": ticks.accept, "result": issuedata.device_result(ticks),
+            "later": ticks.later}
 
 
 def progress_number(state: State, fid: str | None) -> int | None:

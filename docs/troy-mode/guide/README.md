@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.4 |
-| Date | 2026-12-07 |
+| Version | 0.5 |
+| Date | 2026-12-08 |
 | Source of truth | This English file. [`README.zh-CN.md`](README.zh-CN.md) is the Chinese mirror. |
 
 > **troy-mode is Troy's own work.** Troy designed it and built it in this fork. It is not part of Lauren Tan's pstack, and Lauren Tan and Cursor have not reviewed or endorsed it. It reuses pstack skills such as `how`, `why`, `interrogate`, and `correct` without changing them, and it does not change how `poteto-mode` behaves. It is under the same MIT License as the rest of tstack.
@@ -48,6 +48,6 @@ Read them in this order the first time.
 
 This guide says what you type and what you see. How each step works inside is in the requirements and the designs, and the guide links to them instead of repeating them:
 
-- [Requirements](../requirements.md): the goal, the process, the rules R01 to R28, R30, and R31, and the feature list.
+- [Requirements](../requirements.md): the goal, the process, the rules R01 to R31, and the feature list.
 - [Designs](../design/): one per feature, F01 to F14. [F07](../design/F07-entry-skill.md) is the entry skill and the feature loop, [F08](../design/F08-release.md) the release, and [F09](../design/F09-rule-change.md) the rule change.
 - The skills that run it: [`skills/troy-mode/SKILL.md`](../../../skills/troy-mode/SKILL.md) and [`skills/troy-init/SKILL.md`](../../../skills/troy-init/SKILL.md).

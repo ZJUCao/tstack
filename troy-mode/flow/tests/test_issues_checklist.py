@@ -12,6 +12,10 @@ Planted bugs of design 13.2 caught here:
 - "``ticked`` with one scenario unticked": ``TickTests.test_results``.
 - "a checklist ticked by the engine": ``CreateTests.test_scenarios_in_both_languages`` and
   ``NewRunTests.test_engine_never_ticks_a_box``.
+
+Step S8 of the plan after v0.2 (R29, tstack #150; step S8 contract 6.5) adds ``later`` to
+``issues.device_test``, false for a release's checklist, so ``TickTests.test_results`` now
+expects it and fails on ``origin/main`` (``098d959``).
 """
 
 import unittest
@@ -232,12 +236,13 @@ class TickTests(ChecklistCase):
         for name, (ticks, accept, result) in expected.items():
             with self.subTest(case=name):
                 # F18 part 2 (contract 7): device_test gains samples, [] without sample boxes.
+                # Step S8 (contract 6.5): it gains later, false for a release's checklist.
                 self.assertEqual(self.device_test(name), {
                     "number": 9, "tag": TAG, "run": 1,
                     "scenarios": [{"id": scenario, "ticked": done}
                                   for scenario, done in zip(("v0.1-S02", "v0.1-S04",
                                                              "v0.1-S05"), ticks)],
-                    "samples": [], "accept": accept, "result": result})
+                    "samples": [], "accept": accept, "result": result, "later": False})
 
     def test_release_entry_names_the_checklist(self):
         """``next.issue`` on the ``troy-test`` release entry is checklist #9."""

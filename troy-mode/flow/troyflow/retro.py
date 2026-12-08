@@ -16,6 +16,10 @@ ends it in status, such as the answer from Troy (tstack #145, D301).
 tstack #146 adds the version's follow-ups, opened, closed, dropped, taken over,
 and open, and the lines that defer work in free words outside a block; a
 review's findings stop at its block (R25, F07 design 6.7).
+
+tstack #150 adds the tag's acceptance row with the scenarios of Troy's not run,
+and every version's scenarios still not run on Troy's devices (R29, F08 design
+7).
 """
 
 import datetime
@@ -30,8 +34,9 @@ from . import repo as git
 from .errors import FlowError
 from .nextstep import title_task
 from .repo import MAIN, Repo
+from .requirements import parse_features
 from .stages import feature_stage, parse_subject, plain
-from .versions import is_patch, parse_tag, release_tag
+from .versions import is_patch, parse_plan, parse_tag, plan_path, release_tag, versions_of
 
 RULE_ID = re.compile(r"\b([RP]\d{2})\b")
 FINDING = re.compile(r"^\s*\d+[.)]\s+(.+)$")
@@ -263,8 +268,28 @@ def run_retro(args) -> tuple[dict, int]:
                   ci_other=ci_other, **_wait_totals(found["waits"]),
                   rulings=found["rulings"], premise_attempts=found["premise_attempts"],
                   overturns=_overturns(issues, prs, report["notes"]), follow_ups=follow_ups,
-                  deferrals=deferrals)
+                  deferrals=deferrals, **_acceptance(repo, tag))
     return report, 0
+
+
+def _acceptance(repo: Repo, tag: str) -> dict:
+    """The tag's acceptance row and every version's scenarios still not run (R29).
+
+    Returns:
+        `acceptance`: the row's tag, date, and scenarios not run, or None; and
+        `pending`: each version whose plan on origin/main has scenarios not run.
+    """
+    features = parse_features(git.read(repo, MAIN, "docs/requirements.md"))
+    plans = {version: parse_plan(git.read(repo, MAIN, plan_path(version)))
+             for version in versions_of(features)}
+    own = plans.get(parse_tag(tag)[0])
+    row = next((r for r in own.rows if r["kind"] == "accepted" and r["tag"] == tag),
+               None) if own is not None else None
+    acceptance = ({"tag": tag, "date": row["date"], "not_run": list(row["not_run"])}
+                  if row else None)
+    pending = [{"version": version, "not_run": list(plan.not_run)}
+               for version, plan in plans.items() if plan is not None and plan.not_run]
+    return {"acceptance": acceptance, "pending": pending}
 
 
 def _follow_ups(repo: Repo, issues, since, until, notes: list[str]) -> dict | None:

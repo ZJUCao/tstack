@@ -21,6 +21,12 @@ Planted bugs of F08 design 11.2 caught here:
   ``test_later_versions_mock_blocks_the_patch``,
   ``test_squashed_later_code_blocks_by_its_subject``, and
   ``test_open_patch_release_names_the_later_code``.
+
+Step S8 of the plan after v0.2 (R29, tstack #150; step S8 contract 5) adds ``not_run`` to each
+entry of ``versions`` and ``not_run`` and ``unticked`` to ``release``, so
+``ReleaseTests.test_release_object_when_ready`` and ``PatchTests.test_versions_entries`` now
+expect them, and fail on ``origin/main`` (``098d959``); and the step ``accept`` no longer has PM4
+set the statuses (``accept-version`` does).
 """
 
 import re
@@ -269,14 +275,17 @@ class ReleaseTests(FlowCase):
 
     def test_release_object_when_ready(self):
         """Every key of ``release`` for a version that is ready (note 3.3), with R25's
-        ``follow_ups`` and ``left_open`` (F07 design 6.7)."""
+        ``follow_ups`` and ``left_open`` (F07 design 6.7), and R29's ``not_run`` and
+        ``unticked`` (step S8 contract 5.2 and 5.3: null without a release PR's accepted
+        comment and without the tag's checklist)."""
         self.assertEqual(self.report("ready")["release"], {
             "version": "v0.1", "tag": TAG, "patch": False, "features": ["F01", "F02"],
             "accepted": True, "plan": PLAN1, "plan_features": ["F01", "F02"],
             "plan_matches": True, "claude_scenarios": ["v0.1-S01", "v0.1-S03"],
             "troy_scenarios": ["v0.1-S02"], "tests_merged": False, "pr": None, "runs": [],
             "deferred": [], "open_bugs": [], "checks": [], "problems": [], "security": [],
-            "review": None, "follow_ups": [], "left_open": []})
+            "review": None, "follow_ups": [], "left_open": [], "not_run": None,
+            "unticked": None})
 
     def test_release_pr_after_the_version_tests(self):
         """A ``[v0.1 tests]`` commit on origin/main: PM4 opens the release PR next."""
@@ -458,7 +467,8 @@ class ReleasePrTests(FlowCase):
                          ["Looks fine so far, still testing on the laptop."])
 
     def test_troys_acceptance_goes_to_pm4(self):
-        """``Release test by Troy, run 1: accepted``: PM4 sets the statuses, then the merge."""
+        """``Release test by Troy, run 1: accepted``: PM4 dates the changelog section, then
+        ``accept-version`` (which sets the statuses since step S8, R29) and the merge."""
         report = self.report("accepted")
         self.assert_next(report, step="accept", task="PM4", **RELEASE_PR_NEXT)
         self.assertEqual(report["open_prs"][0]["troy_comments"], [])
@@ -696,14 +706,17 @@ class PatchTests(FlowCase):
         return self.report_of(self.outs[name][0], 0, "status")
 
     def test_versions_entries(self):
-        """``versions``: v0.1 released with a patch allowed, v0.2 not started (note 3.1)."""
+        """``versions``: v0.1 released with a patch allowed, v0.2 not started (note 3.1); each
+        entry's ``not_run`` is [] (step S8 contract 5.1: v0.1's row ``Accepted as v0.1.0``
+        means every scenario ran, and v0.2 has no acceptance)."""
         self.assertEqual(self.report("allowed")["versions"], [
             {"version": "v0.1", "features": ["F01", "F02"], "accepted": True, "plan": PLAN1,
              "plan_features": ["F01", "F02"], "plan_matches": True, "released": [TAG],
              "patch": {"tag": "v0.1.1", "fixes": ["B14", "B9"], "blocked_by": [],
-                       "allowed": True}},
+                       "allowed": True}, "not_run": []},
             {"version": "v0.2", "features": ["F03"], "accepted": False, "plan": PLAN2,
-             "plan_features": ["F03"], "plan_matches": True, "released": [], "patch": None}])
+             "plan_features": ["F03"], "plan_matches": True, "released": [], "patch": None,
+             "not_run": []}])
 
     def test_next_versions_documents_do_not_block(self):
         """F03's design and test plan merged since v0.1.0: the patch is still allowed."""
