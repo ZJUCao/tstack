@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Plan | F17's steps 3 and 4 with the `interrogate` replay, the seven rules for every project from recipe-menu's v0.2.0 retrospective (tstack #146 to #152), and tstack issue #145 |
-| Version | 1.8 |
+| Version | 1.9 |
 | Date | 2026-12-09 |
-| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. Version 1.1 records S1's status in section 5.1, 1.2 S2's, 1.3 S3's, 1.4 S4's, 1.5 S5's, 1.6 S6's, 1.7 S7's, and 1.8 S8's. |
+| Status | Approved by Troy on 2026-11-30 ("全按推荐"), with D296 to D303, every recommended answer, the requirement text proposals P1 to P8 as written, and the budget of $217.20 to $424.40. Requirements 1.74 records the decisions; each P lands with the step that section 6 names. Version 1.1 records S1's status in section 5.1, 1.2 S2's, 1.3 S3's, 1.4 S4's, 1.5 S5's, 1.6 S6's, 1.7 S7's, 1.8 S8's, and 1.9 the statuses of S9 and S10 with the batch's spend. |
 | Source of truth | This English file. [`plan-after-v0.2.zh-CN.md`](plan-after-v0.2.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -184,8 +184,8 @@ Each step is one PR with one commit, except S10, a probe. S1 comes first. S2 to 
 | S6 | The model fix | R27 (#148) | TE2, TM2, CR1 on bug PR A, TM5 | None | $0 | $0 | Built in tstack PR #164 (plugin 0.26.0): written and checked by tests, no exam case affected, $0 spent; the model fix ran on the bug PRs of the Python and C/C++ sample projects in tstack's CI; not yet used on a real project |
 | S7 | The `[version]` PR | R28 (#149) | None | None | $0 | $0 | Built in tstack PR #166 (plugin 0.27.0): written and checked by tests, no exam case affected, $0 spent; not yet used on a real project |
 | S8 | An acceptance without some device-test scenarios | R29 (#150) | None | None | $0 | $0 | Built in tstack PR #168 (plugin 0.28.0): written and checked by tests, no exam case affected, $0 spent; not yet used on a real project |
-| S9 | `reflect` in the retrospective, and its replay | F17 step 4 | None | None, plus the replay | $15.00 | $25.00 | Not started |
-| S10 | The `interrogate` replay | F17 D167 | None | None, no PR unless it passes | $15.00 | $25.00 | Not started |
+| S9 | `reflect` in the retrospective, and its replay | F17 step 4 | None | None, plus the replay | $15.00 | $25.00 | Built in tstack PR #170 (plugin 0.29.0): written and checked by tests and planted bugs, no exam case affected; the replay of recipe-menu v0.1's records found 2 of the four lessons #94 missed (tests that check less than their case, and waits for Troy and stops), $12.86 spent; not yet used on a real project |
+| S10 | The `interrogate` replay | F17 D167 | None | None, no PR unless it passes | $15.00 | $25.00 | Replayed on F15 1.0 and F14 1.0 (design 0.1 before review): failed, with 8 verified findings but none on #118's line ends or #103's two layouts; $21.07 spent; not part of the Architect's review (dropped until a later version shows a design fault that the next stage found again, F17 D170) |
 
 **The figures.**
 
@@ -301,3 +301,4 @@ Troy approved every decision on 2026-11-30 with the recommendation ("全按推�
 | 1.6 | 2026-12-06 | S6's status in section 5.1: built in tstack PR #164 (plugin 0.26.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. The model fix ran on the bug PRs of the Python and C/C++ sample projects in tstack's CI, so the C/C++ model fix of section 8 has now run on a sample. Requirements 1.83 adds R27's row (P1), and 1.84 P3's sentence for R27, P8's clauses for R27 in F02 and F03, and the statuses of F02, F03, and F07. |
 | 1.7 | 2026-12-07 | S7's status in section 5.1: built in tstack PR #166 (plugin 0.27.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. Requirements 1.85 adds R28's row and R16's Enforced by (P1), and 1.86 P5's item for R28 in 5.5, P8's clauses for R28 in F02, F03, and F08, and the statuses of F02, F03, F07, and F08. Troy chose on 2026-12-07 that P5's new item is item 3 and the items after it become 4 to 7, so sections 4.9 and 6 name the retrospective item 7, and P5's sentence for R29 goes into item 4, the release test. |
 | 1.8 | 2026-12-09 | S8's status in section 5.1: built in tstack PR #168 (plugin 0.28.0), written and checked by tests, $0 spent, no exam case affected, and not yet used on a real project. Requirements 1.87 adds R29's row (P1), and 1.88 P2's sentence for R29 in 3.3, P5's sentence for R29 in 5.5, P8's clauses for R29 in F08 and F15, and the statuses of F07, F08, and F15. |
+| 1.9 | 2026-12-09 | S9's status in section 5.1: built in tstack PR #170 (plugin 0.29.0), written and checked by tests and planted bugs, no exam case affected; its replay of recipe-menu v0.1's records found 2 of the four lessons #94 missed, $12.86 spent; not yet used on a real project. S10's status: the `interrogate` replay failed, $21.07 spent, and `interrogate` is dropped (F17 D170). The batch spent $307.72 in all, $273.79 (S4) + $12.86 (S9) + $21.07 (S10), within Troy's $217.20 to $424.40. Requirements 1.89 lands F17's P3 row for `reflect` and its P5 sentence, and 1.90 F17's status. |
