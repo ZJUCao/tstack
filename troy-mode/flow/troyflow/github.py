@@ -7,7 +7,9 @@ overturns (F18 design 4.2 and 5.3), and for spot checks the comment after a
 sampled PR's merge, the Architect's Risky line, and TM8's rulings on a real
 run (F18 design 7). tstack #145 adds the answer to an escalation that Troy
 gave in chat (D301). tstack #146 adds the follow-ups' two headings, which, like a
-note, say nothing about the PR they are on (R25, F07 design 6.7).
+note, say nothing about the PR they are on (R25, F07 design 6.7). tstack #150
+adds the `Not run:` line of Troy's acceptance and the two comments that close a
+device-test checklist (R29, F08 design 5.6, F15 design 6.5).
 
 The engine only reads GitHub. Every call here is read-only.
 """
@@ -50,6 +52,12 @@ SECURITY = re.compile(r"^Security review, run ([1-9][0-9]*): (approved|changes-r
 IDEA = re.compile(r"^Idea: (requirement change|bug|rule|answered|later|in the requirements)")
 REPLY = re.compile(r"^Reply to Troy")
 DEVICE_RUN = re.compile(r"^Device test, run ([1-9][0-9]*): ready$")
+# The comments that close a checklist after an acceptance that left scenarios
+# unrun, and after the later device test that ran them (R29, F15 design 6.5).
+DEVICE_CLOSED = re.compile(r"^Device test closed: (v\d+\.\d+\.\d+)$")
+DEVICE_RECORDED = re.compile(r"^Device test recorded: (v\d+\.\d+\.\d+)$")
+# The second line of Troy's acceptance: the scenarios Troy did not run (R29).
+NOT_RUN = re.compile(r"^\s*Not run:\s*(.*?)\s*$")
 # F18's headings: a ruling at a review loop's round 3 on a PR, and Troy's
 # overturn of one on a progress issue, with its end (F18 design 5.3, D174).
 RULING = re.compile(r"^(Architect|Product Manager) ruling, round ([1-9][0-9]*): "
@@ -68,7 +76,7 @@ RISKY = re.compile(r"^\s*Risky:\s*(.*?)\s*$")
 _COMMIT = re.compile(r"^Commit tested: ([0-9a-f]{7,40})\s*$", re.M)
 _OWN = (REVIEW, ATTEMPT, ESCALATION, WAITING, ANSWER, RELEASE_RUN, TROY_RUN, RETROSPECTIVE,
         DEFERRED, SECURITY, IDEA, REPLY, DEVICE_RUN, RULING, OVERTURN_DONE, OVERTURN, SPOT,
-        TM_RULING, RECORDED, DROPPED)
+        TM_RULING, RECORDED, DROPPED, DEVICE_CLOSED, DEVICE_RECORDED)
 
 
 @dataclass
@@ -91,6 +99,8 @@ class Comments:
         retrospectives: The tags of the Retrospective comments.
         commits: The commit each passed release test run names, by run (F15 6.2).
         troy_failed: The scenario IDs each failed run of Troy's names, by run (F15 6.3).
+        troy_not_run: The `Not run:` line of each accepted run of Troy's, by run:
+            its IDs, [] for none, or None without a readable line (R29).
         security: The security reviews, oldest first: run and result (F08 design 5.9).
         wait: The wait ID of F07's last comment while it waits or escalates,
             "unlisted" without a listed one, else None (F18 D171).
@@ -126,6 +136,7 @@ class Comments:
     retrospectives: list[str] = field(default_factory=list)
     commits: dict[int, str] = field(default_factory=dict)
     troy_failed: dict[int, list[str]] = field(default_factory=dict)
+    troy_not_run: dict[int, list[str] | None] = field(default_factory=dict)
     security: list[dict] = field(default_factory=list)
     wait: str | None = None
     rulings: list[dict] = field(default_factory=list)
@@ -155,12 +166,15 @@ def is_f07(body: str) -> bool:
 
 
 def is_aside(body: str) -> bool:
-    """Tells whether a comment says nothing about its PR: a note, or a follow-up record (R25).
+    """Tells whether a comment says nothing about its PR: a note, a follow-up record (R25),
+    or the comment that closes a device-test checklist (R29).
 
     Such a comment is neither Troy's nor F07's last comment, so it ends no wait.
     """
     first = heading(body)
-    return notes.is_note(body) or bool(RECORDED.match(first) or DROPPED.match(first))
+    return notes.is_note(body) or bool(RECORDED.match(first) or DROPPED.match(first)
+                                       or DEVICE_CLOSED.match(first)
+                                       or DEVICE_RECORDED.match(first))
 
 
 def attempt_number(text: str) -> int:
@@ -297,6 +311,8 @@ def _read_release(result: Comments, first: str, body: str = "") -> None:
                 rest = (body or "").split("\n", 1)[1] if "\n" in (body or "") else ""
                 result.troy_failed[run] = list(dict.fromkeys(
                     m.group(0) for m in SCENARIO_ID.finditer(rest)))
+            if by == "troy" and outcome == "accepted":
+                result.troy_not_run[run] = not_run_line(body)
     deferred = DEFERRED.match(first)
     if deferred and int(deferred.group(1)) not in result.deferred:
         result.deferred.append(int(deferred.group(1)))
@@ -306,6 +322,24 @@ def _read_release(result: Comments, first: str, body: str = "") -> None:
     retro = RETROSPECTIVE.match(first)
     if retro:
         result.retrospectives.append(retro.group(1))
+
+
+def not_run_line(body: str) -> list[str] | None:
+    """Reads the `Not run:` line of Troy's acceptance comment (R29).
+
+    Returns:
+        Its scenario IDs, each once, in order; [] for `Not run: none`; None when
+        the comment has no such line, or the line names no ID and is not none.
+    """
+    for line in _lines(body):
+        found = NOT_RUN.match(line)
+        if not found:
+            continue
+        if found.group(1).lower() == "none":
+            return []
+        ids = list(dict.fromkeys(m.group(0) for m in SCENARIO_ID.finditer(found.group(1))))
+        return ids or None
+    return None
 
 
 def _gh(repo: Repo, *args: str):

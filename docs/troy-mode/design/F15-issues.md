@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Feature | F15 in [requirements 1.39](../requirements.md#72-feature-list) |
-| Version | 1.8 |
-| Date | 2026-12-07 |
-| Status | Approved by Troy on 2026-11-16, with D141 to D150. Version 1.1 records the facts the build and its trial settled. Version 1.2 notes the changes of F20's design (D268 to D279, approved by Troy on 2026-11-22), which land with F20's build. Version 1.3 follows F07's D284 to D287 for tstack issue #67, approved under Troy's standing yes of 2026-11-22: notes for later features are troy-mode's comments on progress issues (sections 3.3, 4.2, 4.4, and 8.4). Version 1.4 records where tstack #67's build put the notes line (section 4.2). Version 1.5 notes the changes of F18's design (D171 to D180, approved by Troy on 2026-11-25), which land with F18's build. Version 1.6 adds F18 part 1's lines and headings (sections 4.2, 5.3, and 8.4), and 1.7 part 2's spot check lines and checklist boxes (sections 3.3, 4.2, and 6.2). Version 1.8 follows requirements 1.86, which renumbers 5.5: the release test and its checklist issue are step 4 (sections 14 and 16). |
+| Version | 1.9 |
+| Date | 2026-12-08 |
+| Status | Approved by Troy on 2026-11-16, with D141 to D150. Version 1.1 records the facts the build and its trial settled. Version 1.2 notes the changes of F20's design (D268 to D279, approved by Troy on 2026-11-22), which land with F20's build. Version 1.3 follows F07's D284 to D287 for tstack issue #67, approved under Troy's standing yes of 2026-11-22: notes for later features are troy-mode's comments on progress issues (sections 3.3, 4.2, 4.4, and 8.4). Version 1.4 records where tstack #67's build put the notes line (section 4.2). Version 1.5 notes the changes of F18's design (D171 to D180, approved by Troy on 2026-11-25), which land with F18's build. Version 1.6 adds F18 part 1's lines and headings (sections 4.2, 5.3, and 8.4), and 1.7 part 2's spot check lines and checklist boxes (sections 3.3, 4.2, and 6.2). Version 1.8 follows requirements 1.86, which renumbers 5.5: the release test and its checklist issue are step 4 (sections 14 and 16). Version 1.9 adds R29's later device test's checklist and the checklist's closing comments, from tstack #150, step S8 of [the plan after v0.2](plan-after-v0.2.md) (sections 3.2, 3.3, 6.5, 6.6, 8.4, and 14). |
 | Source of truth | This English file. [`F15-issues.zh-CN.md`](F15-issues.zh-CN.md) is the Chinese mirror. |
 
 ## 1. Scope
@@ -54,7 +54,7 @@ A bug keeps its own issue from the bug flow (F07 design 11.1): PR A mentions it 
 ### 3.2 The engine command `issues`
 
 ```text
-python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [common options]
+python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [--later-device-test <vX.Y.Z>] [common options]
 ```
 
 `issues` reads the state as `status` does, plus the repository's labels and its issues, and compares what each progress and checklist issue should be with what it is. It changes nothing. Its report lists:
@@ -62,13 +62,14 @@ python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [common option
 | Field | What it holds |
 | --- | --- |
 | `labels` | Each label of section 8.1 that the repository lacks, with the `gh label create` command that makes it. |
-| `actions` | Each change, in order: `create`, `edit`, `close`, `reopen`, or `close-duplicate`, with the issue's kind, item (`F04` or `v0.1.0`), number, title, and labels, the body file it wrote under `<git dir>/troy-mode/flow/issues/`, and the exact `gh` command. |
+| `actions` | Each change, in order: `create`, `edit`, `comment`, `close`, `reopen`, or `close-duplicate`, with the issue's kind, item (`F04` or `v0.1.0`), number, title, and labels, the body file it wrote under `<git dir>/troy-mode/flow/issues/`, and the exact `gh` command. |
 | `skipped` | What it left out and why, such as a repository with issues turned off. |
 | `problems` | A body it had to shorten (section 8.3). |
 
 - A body is rebuilt from the state each time, so a sync that failed or never ran is repaired by the next one.
 - `edit` appears only when the title or body differs from the rebuilt one. For a checklist, Troy's ticks are read first and kept, so ticking alone never causes an edit (section 6.3).
 - `--device-test-scenarios` names the scenarios of a patch release's checklist when the main session creates it, because which scenarios a fix touched is a judgment (F08 design 6). The checklist's own text keeps that list for later syncs.
+- `--later-device-test` makes the version's checklist the later device test's, on Troy's request only (R29, section 6.6). A tag that is not `vMAJOR.MINOR.PATCH` is exit code 2.
 - Exit codes are F07's: 0 when it could read the state, 2 when it could not.
 
 ### 3.3 What `status` adds
@@ -77,7 +78,7 @@ python troy_flow.py issues [--device-test-scenarios <ID>,<ID>...] [common option
 
 - `issues.ideas`: each open idea issue (section 5.1), with its comments, and `new` when troy-mode has not answered it or Troy has written since troy-mode's last comment.
 - `issues.troy_comments`: Troy's comments on progress and checklist issues since troy-mode's last comment on each. A `Note for <ID>` comment (section 8.4) does not count as troy-mode's last comment, so a note never hides a comment of Troy's that waits for an answer.
-- `issues.device_test`: the open checklist's tag, run, the scenarios with their ticks, the accept box, and `result`: `waiting`, `ticked` (every scenario and the accept box ticked), or `incomplete` (the accept box ticked while a scenario is not). Since F18, `samples` lists the spot check boxes with their ticks, and `ticked` needs each of them ticked too (F18 design 7.1).
+- `issues.device_test`: the open checklist's tag, run, the scenarios with their ticks, the accept box, and `result`: `waiting`, `ticked` (every scenario and the accept box ticked), or `incomplete` (the accept box ticked while a scenario is not). Since F18, `samples` lists the spot check boxes with their ticks, and `ticked` needs each of them ticked too (F18 design 7.1). Since R29, `later` is true for the later device test's checklist, whose `result` is `ticked` or `waiting` (section 6.6).
 - `issues.pending`: how many changes `issues` would make.
 - `next.issue`: the feature's progress issue number, on a `stage` or `continue-pr` entry.
 - **The `ideas` action** (section 5.2).
@@ -275,7 +276,16 @@ Troy can still reply in chat or on the release PR, as today (F08 design 5.6). An
 
 ### 6.5 Closed with the release
 
-Once the release PR has merged, the next sync closes the checklist as completed. Its ticks and comments stay as the record of Troy's test, next to the acceptance record in the version test plan.
+Once the release PR has merged, the next sync closes the checklist as completed. Its ticks and comments stay as the record of Troy's test, next to the acceptance record in the version test plan. When Troy accepted a version's first tag without running some scenarios, the close comes after the engine's comment `Device test closed: v0.2.0`, in both languages, which names them and says how to test them later (R29). With none unrun, it closes with no comment.
+
+### 6.6 The later device test's checklist (R29, tstack #150)
+
+When Troy accepted a version without running some of Troy's scenarios (F08 design 5.10), the checklist closes after the comment `Device test closed: <tag>` (section 6.5). On Troy's request, such as "test v0.2.0 on my devices", the main session runs `issues --later-device-test v0.2.0`, and the version's checklist, the issue with the lowest number as today, becomes the later checklist: `create` when there is none, else `reopen` and `edit`. A tag that left no scenario unrun is a problem, and no checklist action is made for it.
+
+- **What it shows.** `issuetext.py` renders it; `device-test-issue.md` does not change. It has the marker `<!-- troy-mode: later device test -->` and a `scenarios` marker with the scenarios not run when it was made, and only those, each as today's checklist shows a scenario. It names the version to test, the newest tag on `origin/main`, with its commit, and links the version test plan. It has no run number, no accept box, and no spot check box.
+- **Ticks.** `issues.device_test` gains `later`. For a later checklist, `result` is `ticked` when every scenario box is ticked, and otherwise `waiting`. A scenario left unticked with Troy's comment is a failure of the newest tag, for the bug flow.
+- **Later syncs** keep it open and rebuild it from its own marker list while one of its scenarios is still not run, so a sync without the option keeps it.
+- **The record.** After the PR `[docs] Record the device test of v0.2.0` merges (F08 design 5.10), none of them is unrun, and the next sync closes the checklist as completed, after the comment `Device test recorded: v0.2.0`, which names them.
 
 ## 7. Replies from the phone (D145)
 
@@ -340,6 +350,7 @@ Each starts the comment's first line, so `status` can tell troy-mode's comments 
 - `Waiting for Troy: <question>` (F07's heading);
 - `Reply to Troy`;
 - `Device test, run <n>: ready` (section 6.3);
+- `Device test closed: <tag>` and `Device test recorded: <tag>`, the engine's closing comments of R29 (sections 6.5 and 6.6);
 - `Note for <feature ID>, from <source>`, on progress issues, in English, since roles read it (F07 design 6.6);
 - `Overturn: <link to the ruling>`, troy-mode's answer to Troy's overturn of a ruling, and `Overturn carried out: <link to the ruling>`, once the PRs that carry it out have merged, on progress issues (F18 design 5.3).
 
@@ -519,6 +530,7 @@ The trial ran on `ZJUCao/troy-mode-trial` in seven nested sessions, with tstack 
 | Section 6, R19 | Section 10 |
 | Section 8: Privacy, Resumable, and Language | Sections 8.2, 8.3, and 9 |
 | Q10: one PR per feature | Section 1 |
+| R29: the later device test's checklist | Sections 6.5 and 6.6 |
 
 ## 15. Not in F15
 
@@ -569,3 +581,4 @@ Requirements 1.39 records the approved changes:
 | 1.6 | 2026-11-25 | F18 part 1's build (F18 design 4.2, 4.3, and 5.3): the "Waiting for you" line starts with the wait's ID; a progress issue gains a line per ruled PR of the feature and a line per overturn; troy-mode answers Troy's overturn with `Overturn: <link to the ruling>` and ends it with `Overturn carried out: <link>`; a change PR whose idea Troy closed is closed (sections 4.2, 5.3, and 8.4). |
 | 1.7 | 2026-11-26 | F18 part 2's build (F18 design 7.1 and 7.2): while spot checks are on, a progress issue says when its feature is in the sample and gives the risky marks of its PR 1 or PR 2; the checklist gains a box for each sampled PR that Troy has not answered, and `device_test.result` is `ticked` only with each of them ticked (sections 3.3, 4.2, and 6.2). |
 | 1.8 | 2026-12-07 | Requirements 1.86 renumbers 5.5, whose new step 3 is the `[version]` PR (R28): the release test and its checklist issue are step 4 (sections 14 and 16). |
+| 1.9 | 2026-12-08 | Step S8 of the plan after v0.2 (R29, tstack #150): `issues --later-device-test`, the later device test's checklist rendered by `issuetext.py`, `device_test.later`, the action `comment`, and the closing comments `Device test closed:` and `Device test recorded:` (sections 3.2, 3.3, 6.5, 6.6, 8.4, and 14). |

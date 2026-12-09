@@ -1,11 +1,11 @@
 # 8. 参考
 
-> 本文件是 [`08-reference.md`](08-reference.md) 的中文镜像，同步自英文版 0.6（2026-12-07）。两者如有出入，以英文版为准。
+> 本文件是 [`08-reference.md`](08-reference.md) 的中文镜像，同步自英文版 0.7（2026-12-08）。两者如有出入，以英文版为准。
 
 | | |
 | --- | --- |
-| 版本 | 0.6 |
-| 日期 | 2026-12-07 |
+| 版本 | 0.7 |
+| 日期 | 2026-12-08 |
 | 事实来源 | 英文版 [`08-reference.md`](08-reference.md)。本文件是中文镜像。 |
 
 日常查阅用的表。这里的每个请求、标题和评论标题，都以入口技能 [`skills/troy-mode/SKILL.md`](../../../skills/troy-mode/SKILL.md) 为准。
@@ -53,6 +53,7 @@
 | 版本测试 | `[v0.1 tests] End-to-end and stress tests`；写错的版本测试在 `[v0.1 tests] Fix <scenario ID>` 里修 | `troy-mode/v0.1-tests` | troy-mode |
 | 发布 | `[docs] Release v0.1.0` | `troy-mode/release-v0.1.0` | troy-mode，在你验收之后 |
 | 你的验收，在 GitHub 上合并时 | `[docs] Record Troy's acceptance of v0.1.0` | `troy-mode/record-v0.1.0` | troy-mode |
+| 你要求的之后的设备测试（R29） | `[docs] Record the device test of v0.1.0` | `troy-mode/device-test-v0.1.0` | troy-mode |
 | 规则 | `[rules] Add P01, <summary>`、`[rules] Change P01, <summary>`、`[rules] Retire P01, <summary>` | `troy-mode/rule-p01`、`troy-mode/rule-p01-change`、`troy-mode/rule-p01-retire` | troy-mode |
 | 规则的架构改动 | `[docs] Change the architecture for P01` | `troy-mode/p01-architecture` | troy-mode |
 | 规则的清理 | `[refactor] Apply P01 to <area>`、`[P01 test-fix] Apply P01 to tests` | `troy-mode/p01-cleanup-<area>`、`troy-mode/p01-test-fix` | troy-mode |
@@ -76,7 +77,7 @@ troy-mode 把每次审查、每次失败的尝试、每次升级上报，以及�
 | `Waiting for Troy: accept <tag>` | 发布等你在自己的设备上测试时。 |
 | `Real run output, part <n>` | PR 6 真跑的真实输出放不进描述时，放在这里。 |
 | `Release test, run <n>: passed` 或 `failed` | 发布测试的报告；跑了 `real-run --all` 时带一段 “Real run”。 |
-| `Release test by Troy, run <n>: accepted`、`failed` 或 `not accepted` | 你对发布的回复，附上你的原话。 |
+| `Release test by Troy, run <n>: accepted`、`failed` 或 `not accepted` | 你对发布的回复，附上你的原话。验收的第二行是 `Not run: <编号>` 或 `Not run: none`（R29）。 |
 | `Bug deferred by Troy: #<n>` | 你把一个未关闭的 bug 推迟到这次发布之后时。 |
 | `Retrospective: <tag>` | 复盘，它结束这次发布。 |
 | `Follow-up dropped: #<PR>.<n>` | troy-mode 放弃了一个后续事项，下一行是理由。 |
@@ -84,7 +85,7 @@ troy-mode 把每次审查、每次失败的尝试、每次升级上报，以及�
 
 审查把工作留给以后的 PR 时，在审查意见之后的 `Outside this PR:` 下列出，每项一行 `- `。每一行是一个后续事项，编号 `#<PR>.<n>`，直到某个已合并的 PR 在描述的 `Follow-ups:` 行里点名它、一条给后续功能的备注接手它，或者 troy-mode 放弃它，才结束（[F07 设计第 6.7 节](../design/F07-entry-skill.zh-CN.md#67-后续事项r25tstack-146)）。
 
-在 issue 上，troy-mode 的评论以 `Idea: requirement change`、`Idea: bug`、`Idea: rule`、`Idea: answered`、`Idea: later`、`Idea: in the requirements`、`Waiting for Troy: <问题>`、`Reply to Troy` 或 `Device test, run <n>: ready` 开头，用你写的语言。引擎命令 `troy_flow.py issues` 算出每个进度 issue 和清单；标签是 `idea`、`progress` 和 `device-test`（[第 7.6 节](07-taking-part.zh-CN.md#76-在手机上)）。
+在 issue 上，troy-mode 的评论以 `Idea: requirement change`、`Idea: bug`、`Idea: rule`、`Idea: answered`、`Idea: later`、`Idea: in the requirements`、`Waiting for Troy: <问题>`、`Reply to Troy` 或 `Device test, run <n>: ready` 开头，用你写的语言。清单关闭时，如果有你没运行的场景，引擎写 `Device test closed: <tag>`；之后的设备测试运行了它们后，写 `Device test recorded: <tag>`，两种语言都有（R29）。引擎命令 `troy_flow.py issues` 算出每个进度 issue 和清单；标签是 `idea`、`progress` 和 `device-test`（[第 7.6 节](07-taking-part.zh-CN.md#76-在手机上)）。
 
 ## 8.4 项目里的文件
 
@@ -152,7 +153,7 @@ troy-mode 把每次审查、每次失败的尝试、每次升级上报，以及�
 | **角色报告之后，它的一条命令还在运行。** `check-run` 或 `snapshot` 因 `running` 问题停下，并点名一个代理。 | 通常什么都不用做。一条命令超过 shell 工具的时间上限后会转到后台，角色自己停不掉它。从插件 0.10.0 起，troy-mode 的 hook 会记录这样的命令，troy-mode 在检查这次运行或开始下一次运行之前，用 `TaskStop` 结束点名的代理（[F05 设计第 6.1 节](../design/F05-hooks.zh-CN.md#61-角色留在后台运行的工作d231d232)）。在那之前，试点中这样的一条命令晚了 11.5 小时才写下它的旧改动，那时另一个角色正在运行（[issue #49](https://github.com/ZJUCao/troy-pstack/issues/49)）。如果权限拒绝了 `TaskStop`，troy-mode 会点名这个代理并等待：你自己停掉它，然后输入 `continue`。 |
 | **CI 检查在产出方的文件之外失败了**，比如运行器上的下载错误，或者检出步骤里的 “Repository not found”。 | troy-mode 停下来告诉你；它自己不重新运行 CI。运行器上的下载错误通常在第二次运行时就能通过：你可以自己重新运行失败的任务，比如用 `gh run rerun <run ID> --failed`，然后输入“继续”。试点中，“Repository not found” 来自 GitHub 那边，下一次推送时就消失了。 |
 
-## 8.7 规则 R01 到 R28、R30 和 R31
+## 8.7 规则 R01 到 R31
 
 完整的规则文字在[规则模板](../../../troy-mode/templates/rules.zh-CN.md)里，每个项目都把它复制成 `docs/rules.md`；也在[需求文档第 6 节](../requirements.zh-CN.md#6-规则)里。硬规则不满足就不能合并，软规则要在 PR 描述里写明原因，审查由某个角色检查，流程由 troy-mode 自己遵守。
 
@@ -186,5 +187,6 @@ troy-mode 把每次审查、每次失败的尝试、每次升级上报，以及�
 | R26 | 上一次完整测试运行超过 100 秒时，角色只跑这个 PR 的测试，完整测试、覆盖率和 `troy-check code` 由 troy-mode 来跑 | 流程 |
 | R27 | bug 的测试 PR 在描述里附上一个模型修复，CI 会打上它：这个 bug 的每个测试都通过，其他必须通过的测试也仍然通过；它永远不合入 | 硬 |
 | R28 | 每次发布（补丁发布也一样）都先用一个 `[version]` PR 把项目的版本号提高到它的标签，排在版本测试和发布 PR 之前；其他 PR 都不改版本号，只有每个版本文件都存有标签对应的版本号时，发布 PR 才能合并 | 硬 |
+| R29 | 你可以不运行部分或全部设备测试场景就验收一个版本；验收记录写明每个没运行的场景，这个版本的功能保留原来的状态，直到你要求的之后的设备测试运行了它们 | 流程 |
 | R30 | 修复需要改动已批准文档的 bug，先在 PR A 之前开一个计划 PR，装下全部文档改动；它改动架构或你做过的决定时，你只在这个 PR 上决定一次 | 流程 |
 | R31 | 功能的测试合入之后发现某个测试有错：先由测试经理裁定，再改测试或代码，产品经理不能自己决定 | 流程 |

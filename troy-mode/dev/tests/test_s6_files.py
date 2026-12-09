@@ -46,6 +46,13 @@ R30, and R31, the comment "Rules R01 to R31 come from troy-mode, except R29, whi
 version adds.", and the seed row "Seeded with R01 to R31 from troy-mode, without R29.", with
 the Chinese words in the mirror; this module now expects those.
 
+Step S8 (step S8 contract 8.1 and 9; tstack #150) adds R29 after R28: the R rows become R01 to
+R31 with no gap, the comment "Rules R01 to R31 come from troy-mode.", and the seed row "Seeded
+with R01 to R31 from troy-mode.", with the Chinese words in the mirror; the guide says "R01 to
+R31" ("R01 到 R31") and 8.7's heading "## 8.7 Rules R01 to R31". This module now expects those,
+so its tests of the R rows, the comment, section 6, and the guide's ranges fail on
+``origin/main`` (``098d959``).
+
 Run from the repository root:
 python -m unittest discover -s troy-mode/dev/tests -p test_s6_files.py -v
 """
@@ -80,25 +87,28 @@ ROWS = {
 }
 # Per template: the comment's words, the seed row's text, and step S5's words (contract 9).
 COMMENTS = {
-    "rules.md": ("Rules R01 to R31 come from troy-mode, except R29, which a later "
-                 "version adds.", "Seeded with R01 to R31 from troy-mode, without R29.",
+    "rules.md": ("Rules R01 to R31 come from troy-mode.",
+                 "Seeded with R01 to R31 from troy-mode.",
                  ("except R27 to R29", "without R27 to R29", "except R28 and R29",
-                  "without R28 and R29")),
-    "rules.zh-CN.md": ("R01 到 R31 来自 troy-mode，R29 除外，它在以后的版本加入。",
-                       "初始化，包含来自 troy-mode 的 R01 到 R31，不含 R29。",
-                       ("R27 到 R29 除外", "不含 R27 到 R29", "R28 和 R29 除外", "不含 R28 和 R29")),
+                  "without R28 and R29", "except R29", "without R29")),
+    "rules.zh-CN.md": ("R01 到 R31 来自 troy-mode。",
+                       "初始化，包含来自 troy-mode 的 R01 到 R31。",
+                       ("R27 到 R29 除外", "不含 R27 到 R29", "R28 和 R29 除外", "不含 R28 和 R29",
+                        "R29 除外", "不含 R29")),
 }
-R_IDS = [f"R{n:02d}" for n in range(1, 29)] + ["R30", "R31"]
+# R01 to R31 since step S8 (step S8 contract 8.1); R01 to R28, R30, and R31 until then.
+R_IDS = [f"R{n:02d}" for n in range(1, 32)]
 R_ROW = re.compile(r"^\| (R\d{2}) \|")
 # Per guide page: the new range text and the old one (contract 9).
-EN_RANGE = ("R01 to R28, R30, and R31", "R01 to R27, R30, and R31")
-ZH_RANGE = ("R01 到 R28、R30 和 R31", "R01 到 R27、R30 和 R31")
+# The new range is step S8's (step S8 contract 8.3), "R01 to R28, R30, and R31" until then.
+EN_RANGE = ("R01 to R31", "R01 to R27, R30, and R31")
+ZH_RANGE = ("R01 到 R31", "R01 到 R27、R30 和 R31")
 GUIDE_RANGES = {
     "06-rules.md": EN_RANGE, "06-rules.zh-CN.md": ZH_RANGE,
     "08-reference.md": EN_RANGE, "08-reference.zh-CN.md": ZH_RANGE,
     "README.md": EN_RANGE, "README.zh-CN.md": ZH_RANGE,
 }
-REFERENCE_HEADING = "## 8.7 Rules R01 to R28, R30, and R31"
+REFERENCE_HEADING = "## 8.7 Rules R01 to R31"
 # The PR template's sections, in order (contract 10).
 PR_SECTIONS = ["## Why", "## What", "## Checks", "## Model fix", "## Soft-limit reason"]
 # The words of the PR template comment's new line, and of the skill's step "PR A" (contract 10).
@@ -160,7 +170,8 @@ class RulesTemplateTests(unittest.TestCase):
 
     def test_r_rows_are_r01_to_r27_r30_and_r31(self):
         """Both templates hold R01 to R27, then R30 and R31, each once, in order: R27 right after
-        R26 and before R30, and no row for R29; since step S7, R28 between R27 and R30."""
+        R26 and before R30, and no row for R29; since step S7, R28 between R27 and R30, and
+        since step S8, R29 between R28 and R30, so the rows are R01 to R31."""
         for name in ROWS:
             with self.subTest(template=name):
                 ids = [R_ROW.match(line).group(1) for line in r_lines(read(TEMPLATES / name))]
@@ -177,9 +188,10 @@ class RulesTemplateTests(unittest.TestCase):
                 self.assertEqual(found, [["R27", text, kind, by, "troy-mode", "{{init-date}}"]])
 
     def test_comment_and_seed_row(self):
-        """The first template comment says that R01 to R31 come from troy-mode, except R29 (R28
-        and R29 until step S7); the change log's 1.0 row says it was seeded with R01 to R31
-        without R29; step S5's and step S6's words are gone."""
+        """The first template comment says that R01 to R31 come from troy-mode (except R28 and
+        R29 until step S7, except R29 until step S8); the change log's 1.0 row says it was
+        seeded with R01 to R31 (without R29 until step S8); step S5's, step S6's, and step S7's
+        words are gone."""
         for name, (comment, seed, old) in COMMENTS.items():
             with self.subTest(template=name):
                 text = read(TEMPLATES / name)
@@ -196,9 +208,9 @@ class RequirementsTests(unittest.TestCase):
     """R27's row in requirements section 6, in both languages (step S6 contract 9; plan P1)."""
 
     def test_section_6_holds_r27(self):
-        """Section 6 holds R01 to R27 (R28 too since step S7), then R30 and R31, each once; R27's
-        Type and Enforced by are
-        the templates', and its Rule cell holds the issue's text."""
+        """Section 6 holds R01 to R27 (R28 too since step S7, R29 since step S8), then R30 and
+        R31, each once; R27's Type and Enforced by are the templates', and its Rule cell holds
+        the issue's text."""
         for name, (text, kind, by) in ROWS.items():
             lines = r_lines(section(read(REQUIREMENTS[name]), "## 6."))
             with self.subTest(document=REQUIREMENTS[name].name):
@@ -213,9 +225,9 @@ class GuideRangeTests(unittest.TestCase):
     """The guide's range texts (step S6 contract 9)."""
 
     def test_pages_name_the_new_range(self):
-        """``06-rules``, ``08-reference``, and ``README`` say "R01 to R28, R30, and R31" ("R01 到
-        R28、R30 和 R31" in the mirrors) since step S7, and no longer "R01 to R27, R30, and
-        R31", the range of step S6."""
+        """``06-rules``, ``08-reference``, and ``README`` say "R01 to R31" ("R01 到 R31" in the
+        mirrors) since step S8 ("R01 to R28, R30, and R31" in step S7), and no longer "R01 to
+        R27, R30, and R31", the range of step S6."""
         for name, (new, old) in GUIDE_RANGES.items():
             with self.subTest(page=name):
                 text = read(GUIDE / name)
@@ -224,8 +236,8 @@ class GuideRangeTests(unittest.TestCase):
                 self.assertNotIn(old, text)
 
     def test_reference_heading(self):
-        """Section 8.7's heading is "## 8.7 Rules R01 to R28, R30, and R31" since step S7; the
-        mirror's 8.7 heading names "R01 到 R28、R30 和 R31"."""
+        """Section 8.7's heading is "## 8.7 Rules R01 to R31" since step S8 (with "R01 to R28,
+        R30, and R31" in step S7); the mirror's 8.7 heading names "R01 到 R31"."""
         for name, want in (("08-reference.md", EN_RANGE[0]),
                            ("08-reference.zh-CN.md", ZH_RANGE[0])):
             with self.subTest(page=name):
@@ -238,7 +250,8 @@ class GuideRangeTests(unittest.TestCase):
 
     def test_reference_table_lists_r27(self):
         """The table under 8.7, which its heading names, lists R01 to R27, then R30 and R31,
-        each once, in order: R27 right after R26, and since step S7 R28 after R27."""
+        each once, in order: R27 right after R26, since step S7 R28 after R27, and since step S8
+        R29 after R28."""
         for name in ("08-reference.md", "08-reference.zh-CN.md"):
             with self.subTest(page=name):
                 lines = r_lines(section(read(GUIDE / name), "## 8.7"))

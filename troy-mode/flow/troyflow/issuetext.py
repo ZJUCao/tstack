@@ -4,6 +4,11 @@
 The templates progress-issue.md and device-test-issue.md give these shapes;
 this module renders them. Bodies hold the Chinese part first and the English
 part folded below it, the boxes in the Chinese part only, and no time stamp.
+
+tstack #150 adds the later device test's checklist, which this module renders
+while device-test-issue.md stays as it is, and the two comments that close a
+checklist after an acceptance that left scenarios unrun (R29, design 6.5 and
+6.6).
 """
 
 from dataclasses import dataclass, field
@@ -27,6 +32,11 @@ PROGRESS_FOOTER = ("troy-mode 维护这段文字，改动会被替换。想对 t
 CHECKLIST_HELP = ("测完一项、结果和预期一样，就勾上它。哪一项不对，就不勾，写一条评论说明。全部通过后，勾最后一项。",
                   "When a scenario works as expected, tick it. If one does not, leave it unticked "
                   "and write a comment. When all pass, tick the last box.")
+LATER_HELP = ("测完一项、结果和预期一样，就勾上它。哪一项不对，就不勾，写一条评论说明。每一项都勾上后，"
+              "troy-mode 记下这次设备测试。",
+              "When a scenario works as expected, tick it. If one does not, leave it unticked "
+              "and write a comment. Once every box is ticked, troy-mode records the device test.")
+LATER_MARK = "<!-- troy-mode: later device test -->"
 DOC_NAMES = {"requirements": ("需求", "requirements"), "design": ("设计", "design"),
              "test-plan": ("测试计划", "test plan"), "prototype": ("原型", "prototype")}
 MAX_BODY = 60_000
@@ -228,3 +238,79 @@ def checklist_body(facts: ChecklistFacts) -> str:
            "<details><summary>English</summary>", ""]
     en += ["", "</details>"]
     return "\n".join(zh + en) + "\n"
+
+
+
+@dataclass
+class LaterFacts:
+    """Everything a later device test's checklist shows (R29, design 6.6).
+
+    Attributes:
+        tag: The version's first tag, whose acceptance left the scenarios unrun.
+        newest: The newest tag on origin/main, the version to test.
+        commit: That tag's release commit.
+        plan: The plan's links, Chinese and English.
+        features: The version's features with their statuses.
+        named: The scenarios of the marker line.
+        scenarios: Those scenarios, in both languages, with Troy's ticks.
+        short: Steps are links to the plan.
+    """
+
+    tag: str
+    newest: str | None
+    commit: str
+    plan: tuple[str, str]
+    features: list[tuple[str, str]]
+    named: list[str]
+    scenarios: list[Scenario]
+    short: bool = False
+
+
+def later_body(facts: LaterFacts) -> str:
+    """Renders a later device test's checklist: only the scenarios not run, no accept box."""
+    commit = facts.commit[:7] if facts.commit else ""
+    zh = [f"<!-- troy-mode: device-test {facts.tag} -->", LATER_MARK,
+          f"<!-- troy-mode: scenarios {','.join(facts.named)} -->",
+          f"**在你的设备上测试 {facts.tag} 没有运行的场景** · 要测的版本：{facts.newest or '未知'} · "
+          f"提交：{commit or '未知'}",
+          link("版本测试方案", facts.plan[0]),
+          "功能：" + "；".join(f[0] for f in facts.features), "", LATER_HELP[0], ""]
+    en = [f"**Test the scenarios of {facts.tag} that were not run, on your devices** · version "
+          f"to test: {facts.newest or 'unknown'} · commit: {commit or 'unknown'}",
+          link("version test plan", facts.plan[1]),
+          "Features: " + "; ".join(f[1] for f in facts.features), "", LATER_HELP[1]]
+    for scenario in facts.scenarios:
+        box = "x" if scenario.ticked else " "
+        steps_zh = f"见{link('版本测试方案', facts.plan[0])}" if facts.short else scenario.steps[0]
+        steps_en = (f"see {link('the version test plan', facts.plan[1])}" if facts.short
+                    else scenario.steps[1])
+        zh += [f"- [{box}] **{scenario.id} {scenario.title[0]}**",
+               f"  设备：{scenario.devices[0]}。", f"  步骤：{steps_zh}", f"  预期：{scenario.expected[0]}"]
+        en += ["", f"{scenario.id} {scenario.title[1]}",
+               f"Device: {scenario.devices[1]}. Steps: {steps_en} Expected: {scenario.expected[1]}"]
+    zh += ["", "<details><summary>English</summary>", ""]
+    en += ["", "</details>"]
+    return "\n".join(zh + en) + "\n"
+
+
+def closed_comment(tag: str, ids: list[str]) -> tuple[str, str]:
+    """The heading and body of the comment that closes a checklist with scenarios not run."""
+    heading = f"Device test closed: {tag}"
+    zh = (f"你验收了 {tag}，没有运行这些场景：{'、'.join(ids)}。这个版本的功能保留原来的状态，"
+          "直到之后的设备测试让这些场景都通过。想测的时候，告诉 troy-mode："
+          f"“在我的设备上测试 {tag}”。")
+    en = (f"You accepted {tag} without running these scenarios: {', '.join(ids)}. The version's "
+          "features keep their statuses until a later device test passes them. To test them, "
+          f'tell troy-mode "test {tag} on my devices".')
+    return heading, f"{heading}\n\n{zh}\n\n{en}\n"
+
+
+def recorded_comment(tag: str, ids: list[str]) -> tuple[str, str]:
+    """The heading and body of the comment that closes a later device test's checklist."""
+    heading = f"Device test recorded: {tag}"
+    zh = (f"你在设备上测完了 {tag} 没有运行的场景：{'、'.join(ids)}。版本测试方案的验收记录写下了这次"
+          "测试，这个版本的功能现在是“在 Troy 的设备上可用”。")
+    en = (f"You tested the scenarios that {tag} left unrun: {', '.join(ids)}. The version test "
+          "plan's acceptance record holds this test, and the version's features are now "
+          "\"Usable on Troy's devices\".")
+    return heading, f"{heading}\n\n{zh}\n\n{en}\n"

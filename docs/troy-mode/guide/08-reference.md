@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.6 |
-| Date | 2026-12-07 |
+| Version | 0.7 |
+| Date | 2026-12-08 |
 | Source of truth | This English file. [`08-reference.zh-CN.md`](08-reference.zh-CN.md) is the Chinese mirror. |
 
 Lookup tables for daily use. The entry skill, [`skills/troy-mode/SKILL.md`](../../../skills/troy-mode/SKILL.md), is the source for every request, title, and heading here.
@@ -51,6 +51,7 @@ Every PR has one commit whose subject is the PR title (R01). "After your approva
 | Version tests | `[v0.1 tests] End-to-end and stress tests`; a wrong version test is fixed in `[v0.1 tests] Fix <scenario ID>` | `troy-mode/v0.1-tests` | troy-mode |
 | Release | `[docs] Release v0.1.0` | `troy-mode/release-v0.1.0` | troy-mode, after you accept |
 | Your acceptance, merged on GitHub | `[docs] Record Troy's acceptance of v0.1.0` | `troy-mode/record-v0.1.0` | troy-mode |
+| A later device test that you ask for (R29) | `[docs] Record the device test of v0.1.0` | `troy-mode/device-test-v0.1.0` | troy-mode |
 | Rule | `[rules] Add P01, <summary>`, `[rules] Change P01, <summary>`, `[rules] Retire P01, <summary>` | `troy-mode/rule-p01`, `troy-mode/rule-p01-change`, `troy-mode/rule-p01-retire` | troy-mode |
 | A rule's architecture | `[docs] Change the architecture for P01` | `troy-mode/p01-architecture` | troy-mode |
 | A rule's cleanup | `[refactor] Apply P01 to <area>`, `[P01 test-fix] Apply P01 to tests` | `troy-mode/p01-cleanup-<area>`, `troy-mode/p01-test-fix` | troy-mode |
@@ -74,7 +75,7 @@ troy-mode posts every review, failed attempt, escalation, and request to you as 
 | `Waiting for Troy: accept <tag>` | The release waits for your test on your devices. |
 | `Real run output, part <n>` | The real output of PR 6's real run, when it does not fit the description. |
 | `Release test, run <n>: passed` or `failed` | The release test's report, with a "Real run" part for `real-run --all`. |
-| `Release test by Troy, run <n>: accepted`, `failed`, or `not accepted` | Your reply to the release, with your words. |
+| `Release test by Troy, run <n>: accepted`, `failed`, or `not accepted` | Your reply to the release, with your words. An acceptance's second line is `Not run: <IDs>` or `Not run: none` (R29). |
 | `Bug deferred by Troy: #<n>` | You deferred an open bug past the release. |
 | `Retrospective: <tag>` | The retrospective, which ends the release. |
 | `Follow-up dropped: #<PR>.<n>` | troy-mode dropped a follow-up, with the reason on the next line. |
@@ -82,7 +83,7 @@ troy-mode posts every review, failed attempt, escalation, and request to you as 
 
 A review that leaves work to a later PR lists it after its findings under `Outside this PR:`, one `- ` line each. Each line is a follow-up, `#<PR>.<n>`, open until a merged PR names it on the `Follow-ups:` line of its description, a note for a later feature takes it over, or troy-mode drops it ([F07 design section 6.7](../design/F07-entry-skill.md#67-follow-ups-r25-tstack-146)).
 
-On issues, troy-mode's comments start with `Idea: requirement change`, `Idea: bug`, `Idea: rule`, `Idea: answered`, `Idea: later`, `Idea: in the requirements`, `Waiting for Troy: <question>`, `Reply to Troy`, or `Device test, run <n>: ready`, in the language you wrote in. The engine command `troy_flow.py issues` works out each progress issue and checklist; the labels are `idea`, `progress`, and `device-test` ([section 7.6](07-taking-part.md#76-from-your-phone)).
+On issues, troy-mode's comments start with `Idea: requirement change`, `Idea: bug`, `Idea: rule`, `Idea: answered`, `Idea: later`, `Idea: in the requirements`, `Waiting for Troy: <question>`, `Reply to Troy`, or `Device test, run <n>: ready`, in the language you wrote in. When a checklist closes with scenarios you did not run, the engine writes `Device test closed: <tag>`, and after the later device test that runs them, `Device test recorded: <tag>`, in both languages (R29). The engine command `troy_flow.py issues` works out each progress issue and checklist; the labels are `idea`, `progress`, and `device-test` ([section 7.6](07-taking-part.md#76-from-your-phone)).
 
 ## 8.4 Files in a project
 
@@ -150,7 +151,7 @@ Each role's write scope is enforced by hooks while it runs, and checked again af
 | **A role's command still ran after its report.** `check-run` or `snapshot` stopped with a `running` problem that names an agent. | Nothing, usually. A command that passes the shell tool's time limit moves to the background, and the role cannot stop it. Since plugin 0.10.0, troy-mode's hooks record such a command, and troy-mode ends the named agent with `TaskStop` before it checks the run or starts the next one ([F05 design section 6.1](../design/F05-hooks.md#61-work-a-role-leaves-running-d231-d232)). Before that, in the pilot, such a command wrote its old change 11.5 hours late, during another role's run ([issue #49](https://github.com/ZJUCao/troy-pstack/issues/49)). If a permission refuses `TaskStop`, troy-mode names the agent and waits: stop it yourself, then type `continue`. |
 | **A CI check failed outside the author's files**, for example a download error on the runner, or "Repository not found" in the checkout step. | troy-mode stops and tells you; it does not re-run CI itself. A download error on the runner usually passes on a second run: you can re-run the failed jobs yourself, for example with `gh run rerun <run ID> --failed`, then type `continue`. In the pilot, "Repository not found" came from GitHub's side and cleared on the next push. |
 
-## 8.7 Rules R01 to R28, R30, and R31
+## 8.7 Rules R01 to R31
 
 The full text is in the [rules template](../../../troy-mode/templates/rules.md), which every project copies into `docs/rules.md`, and in [requirements section 6](../requirements.md#6-rules). Hard blocks the merge, Soft needs a reason in the PR description, Review is checked by a role, and Process is followed by troy-mode itself.
 
@@ -184,5 +185,6 @@ The full text is in the [rules template](../../../troy-mode/templates/rules.md),
 | R26 | When the last full test run took more than 100 seconds, a role runs only the PR's tests, and troy-mode runs the full suite, coverage, and `troy-check code` | Process |
 | R27 | A bug's test PR carries a model fix in its description, which CI applies: every test of the bug passes with it, and every other test that must pass still does; it never merges | Hard |
 | R28 | Each release, a patch release too, first raises the project's version to its tag in one `[version]` PR, before the version tests and the release PR; no other PR changes the version, and a release PR merges only when every version file holds its tag's version | Hard |
+| R29 | You can accept a version without running some or all of your device-test scenarios; the acceptance record names each one not run, and the version's features keep their statuses until a later device test, which you ask for, runs them | Process |
 | R30 | A bug whose fix changes an approved document gets one plan PR, ahead of PR A, with every document change; you decide once, on that PR, when it changes the architecture or a point you decided | Process |
 | R31 | A test found wrong after its feature's tests merged: the Test Manager rules before the test or the code changes, never the Product Manager | Process |

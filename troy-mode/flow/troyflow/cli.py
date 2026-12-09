@@ -7,6 +7,8 @@ tstack #67 adds note, a note for a later feature (F07 design 6.6).
 F18 adds status --wait and brief --premise (F18 design 4.2 and 6).
 tstack #146 adds the follow-ups to status's and note's text (R25, F07 design 6.7).
 tstack #149 adds raise-version, the change of a release's [version] PR (R28, F08 design 5.1).
+tstack #150 adds accept-version's --not-run, --notes-zh-file, --device-test, and --ran, and
+issues --later-device-test (R29, F08 design 5.10, F15 design 6.6).
 """
 
 import argparse
@@ -96,7 +98,12 @@ def build_parser() -> argparse.ArgumentParser:
     cmd.add_argument("--real-run", help="the JSON report of real-run --all (F12)")
     cmd = sub.add_parser("accept-version", help="record Troy's acceptance of a version (F08)")
     cmd.add_argument("--tag", required=True, help="the tag, for example v0.1.0")
-    cmd.add_argument("--notes-file", required=True, help="Troy's notes")
+    cmd.add_argument("--notes-file", required=True, help="Troy's notes in English")
+    cmd.add_argument("--notes-zh-file", required=True, help="Troy's notes in Chinese (R29)")
+    cmd.add_argument("--not-run", help="the IDs of Troy's scenarios not run, or none (R29)")
+    cmd.add_argument("--device-test", action="store_true",
+                     help="record a later device test of the version (R29)")
+    cmd.add_argument("--ran", help="with --device-test: the scenarios Troy ran (R29)")
     cmd.add_argument("--date")
     cmd = sub.add_parser("raise-version", help="raise the version files to a tag (R28)")
     cmd.add_argument("--tag", required=True, help="the tag, for example v0.2.0")
@@ -125,6 +132,8 @@ def build_parser() -> argparse.ArgumentParser:
     cmd = sub.add_parser("issues", help="the changes to troy-mode's issues (F15)")
     cmd.add_argument("--device-test-scenarios",
                      help="a patch release's scenarios for its checklist, separated by commas")
+    cmd.add_argument("--later-device-test", metavar="TAG",
+                     help="on Troy's request: the checklist of the scenarios TAG left unrun (R29)")
     cmd = sub.add_parser("costs", help="a feature's or a version's role runs and cost (D264)")
     cmd.add_argument("--item", help="the feature, bug, or other item, for example F04")
     cmd.add_argument("--tag", help="the version's tag, for example v0.1.0")
@@ -195,6 +204,10 @@ def _text(report: dict) -> str:
         lines.append(f"title     {report['title']}")
         lines += [f"other     {o['path']}:{o['line']} ({o['class']}, {o['to']})"
                   for o in report.get("others", [])]
+    if report["command"] == "accept-version" and report.get("ok"):
+        unrun = report.get("not_run", report.get("left")) or []
+        lines.append(f"not run   {', '.join(unrun) or 'none'}")
+        lines.append(f"statuses  {', '.join(report['statuses']) or 'unchanged'}")
     if report["command"] == "team" and report.get("worktree"):
         lines.append(f"worktree  {report['worktree']}")
     if report["command"] == "issues":

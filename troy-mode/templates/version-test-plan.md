@@ -41,7 +41,7 @@ mirror: "test-plan.zh-CN.md"
 
 ## 5. Acceptance record
 
-<!-- template: Troy fills in or confirms this row on accepting the version. -->
+<!-- template: troy-mode's accept-version adds a row here when Troy accepts the version. Its Result names each of Troy's scenarios that Troy did not run, in the form "Accepted as v0.2.0; not run: v0.2-S17, v0.2-S18", and a later device test that Troy asks for adds a row such as "Device test of v0.2.0: ran v0.2-S17, v0.2-S18" (R29). The version's features become "Usable on Troy's devices" only when no scenario is left unrun. -->
 
 | Date | Result | Troy's notes |
 | --- | --- | --- |

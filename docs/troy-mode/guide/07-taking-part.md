@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.4 |
-| Date | 2026-11-26 |
+| Version | 0.5 |
+| Date | 2026-12-08 |
 | Source of truth | This English file. [`07-taking-part.zh-CN.md`](07-taking-part.zh-CN.md) is the Chinese mirror. |
 
 troy-mode is built so that you appear only for decisions. This page lists the steps that wait for you, what troy-mode does alone, what the status labels mean, and how to pick up work in a new session.
@@ -85,10 +85,10 @@ A feature's status in the requirements' features table says how far it really go
 | Not started | The requirements are approved. |
 | Passes tests on main | PR 6 merges. The feature's tests are now must-pass. It has not been checked on your devices. |
 | Ran for real on Troy's PC | PR 6 merges with a real run in which the feature's own prototype commands ran on your PC and matched, apart from those that wait for a later feature (F12). It has not been checked in Windows Terminal itself or on your devices. |
-| Usable on Troy's devices | You accept the version that contains it, after testing it on your devices. |
+| Usable on Troy's devices | You accept the version that contains it, after running every scenario of yours on your devices, or a later device test runs those you did not run (R29). |
 | Needs rework (...) | An approved requirement change affects it before it is accepted. The brackets name the change. |
 
-So "Passes tests on main" means the code and its tests are merged and pass in CI. "Ran for real on Troy's PC" also means that troy-mode ran the commands you type on your PC, and their output matched the prototypes. "Usable on Troy's devices" means you tested the whole version on your own devices and accepted it. The stage in between lives in the progress file.
+So "Passes tests on main" means the code and its tests are merged and pass in CI. "Ran for real on Troy's PC" also means that troy-mode ran the commands you type on your PC, and their output matched the prototypes. "Usable on Troy's devices" means you tested the whole version on your own devices and accepted it; after an acceptance without some scenarios, it waits for a later device test that runs them (R29). The stage in between lives in the progress file.
 
 ## 7.5 Continue in a new session
 

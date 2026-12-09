@@ -29,7 +29,7 @@ Once a flow runs, troy-mode stops for Troy only at these steps (requirements 3.3
 | W1 | The requirements, and each change of them | The PR and its summary for Troy; `Waiting for Troy: approve this PR` |
 | W2 | The architecture, and each change of it outside a rule Troy approved | The same |
 | W3 | PR 1 and PR 2 of the first features, the question after them (whether Troy goes on approving, turns on spot checks, or lets troy-mode merge them), and, with spot checks on, a PR 1 or PR 2 marked risky | The same; the question in chat |
-| W4 | The version: Troy's device test and acceptance, and deferring an open bug | The release PR, `Waiting for Troy: accept <tag>`, and the checklist issue |
+| W4 | The version: Troy's device test and acceptance, with any of Troy's scenarios that Troy does not run (R29), and deferring an open bug | The release PR, `Waiting for Troy: accept <tag>`, and the checklist issue |
 | W5 | Rules: the retrospective's proposals Troy picks, each rule's enforcement and the choice for existing code, and a rule for every project | `Waiting for Troy: <rule question>` in chat, on the release PR or the rule's issue |
 | W6 | A change needs the requirements or the architecture to change, or a bug's plan PR reverses a decision of Troy's without changing the architecture (R30) | `Escalation: <trigger>` |
 | W7 | An author's work still fails after 3 attempts and a premise attempt, or after a ruling it was given | The same |
@@ -82,7 +82,7 @@ When: PR 6 of a feature.
 When: a version is released (requirements 5.5).
 
 1. When the release starts, on the release branch: add the version's section to the changelog, `CHANGELOG.md` and its mirror, from [`../templates/changelog.md`](../templates/changelog.md). Create both files for the project's first release. Sort the version's features and the bugs fixed since the previous release into Added, Changed, and Fixed; a feature that changes an accepted one goes under Changed. A patch release lists only Fixed. The section's date is the day of the release PR. In the same run, update each prototype in `docs/prototypes/` that the engine's `raise-version` listed as holding the old version, so its transcript shows the release's version (R28).
-2. After Troy accepts the version on Troy's own devices: set each of its features to "Usable on Troy's devices" in both languages, raise the requirements' `version` by one minor step with a change-log row, and change the changelog section's date to the day of Troy's acceptance. Never before Troy accepts. A patch release keeps the features' statuses.
+2. After Troy accepts the version: change the changelog section's date to the day of Troy's acceptance, and tell Troy which of Troy's scenarios were not run, from `release.not_run`. Never before Troy accepts. You change no status: the engine's `accept-version` sets each feature of the version to "Usable on Troy's devices", and raises the requirements' minor version, only when no scenario is left unrun; until a later device test runs the rest, the features keep their statuses (R29). A patch release keeps the features' statuses.
 
 ### PM5 Status
 

@@ -5,6 +5,12 @@ troy-mode project, or a change to an R rule). AR6 picks the enforcement, DV5
 and TE6 write the cleanup PRs, and CR1, TM2, and AR5 work on them. The
 tests check every row of the note's table of allowed tasks, the stops, the
 titles, Read first, the checks, and the Task line's phrases.
+
+Step S8 of the plan after v0.2 (R29, tstack #150; step S8 contract 8.1 and 9)
+adds R29 to the rules template, so ``StopTests`` loses its case for R29 as a
+gap below the next R ID (``rule_helpers`` now seeds R01 to R31). On
+``origin/main`` (``098d959``) every test that seeds the template's R rows
+fails, since the template there lacks R29.
 """
 
 import os
@@ -390,10 +396,12 @@ class StopTests(FlowCase):
         "retired P03, TE6": ("rules", "P03", "[P03 test-fix] Apply P03 to tests", "TE6"),
         "retired P03, docs": ("rules", "P03", "[docs] Change the architecture for P03", "AR6"),
         "P07, neither a row nor next": ("rules", "P07", None, "AR6"),
-        # R30 is a row since step S5, R27 since step S6 (step S6 contract 9), and R28 since
-        # step S7 (step S7 contract 9); R29 is a gap below the next R ID, R32 (step S5
-        # contract 8). This case named R28 until step S7.
-        "R29, a gap below the next R ID": ("rules", "R29", None, "AR6"),
+        # R30 is a row since step S5, R27 since step S6 (step S6 contract 9), R28 since step
+        # S7 (step S7 contract 9), and R29 since step S8 (step S8 contract 8.1), so the
+        # template's R rows have no gap below the next R ID, R32, any more. The case "a gap
+        # below the next R ID" (R28 until step S7, R29 until step S8) is gone with it;
+        # test_provisional_r_ids.ProvisionalIdTests.test_gap_is_refused covers gaps, on R
+        # tables of its own.
         "next free P04 with a refactor title": ("rules", "P04", "[refactor] Apply P04 to x",
                                                 "DV5"),
         "next free P04 with a test-fix title": ("rules", "P04",

@@ -13,6 +13,9 @@ tstack #149 adds the step `version` before the version tests and the release PR,
 a patch's included, while a version file on origin/main does not hold the tag's
 version; after its "[version] Raise the version to <tag>" PR merges, that tag is
 the release's target (R28, F08 design 5.1 and 6).
+
+tstack #150 adds each version's scenarios of Troy's not run and the `Not run:`
+line of Troy's acceptance on the release PR (R29, F08 design 5.6 and 5.7).
 """
 
 from troycheck.version import TITLE as VERSION_TITLE
@@ -124,7 +127,8 @@ def version_entries(state: State) -> list[dict]:
             "plan": plan_path(version) if plan is not None else None,
             "plan_features": list(plan.features) if plan is not None else None,
             "plan_matches": plan_matches(state, version),
-            "released": released_tags(state, version), "patch": patch_info(state, version)})
+            "released": released_tags(state, version), "patch": patch_info(state, version),
+            "not_run": list(plan.not_run) if plan is not None else []})
     return entries
 
 
@@ -249,8 +253,16 @@ def release_entry(state: State) -> dict | None:
         "runs": list(notes.runs) if notes else [], "deferred": deferred,
         "security": list(notes.security) if notes else [], "review": None,
         "open_bugs": bugs, "checks": [], "follow_ups": resolve, "left_open": left,
+        "not_run": troy_not_run(notes), "unticked": None,
         "problems": _release_problems(state, tag, pr, bugs, deferred)}
     return entry
+
+
+def troy_not_run(notes) -> list[str] | None:
+    """The `Not run:` line of Troy's newest acceptance on the release PR, or None (R29)."""
+    accepted = [r["run"] for r in notes.runs
+                if r["by"] == "troy" and r["result"] == "accepted"] if notes else []
+    return notes.troy_not_run.get(max(accepted)) if accepted else None
 
 
 def tests_merged(state: State, version: str) -> bool:

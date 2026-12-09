@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.3 |
-| Date | 2026-12-07 |
+| Version | 0.4 |
+| Date | 2026-12-08 |
 | Source of truth | This English file. [`05-release.zh-CN.md`](05-release.zh-CN.md) is the Chinese mirror. |
 
 A version groups consecutive features of the order and is usable on its own. Its test plan is written before its first feature starts. At release, troy-mode runs the version's tests on your PC, then asks you to test it on your own devices. You accept it, and troy-mode tags it ([F08 design](../design/F08-release.md)).
@@ -37,7 +37,7 @@ After the version's last feature is accepted, type:
 | 4. Release PR | The Product Manager adds the version's section to `CHANGELOG.md` and its mirror, and updates each prototype that still shows the old version | `[docs] Release v0.1.0` on `troy-mode/release-v0.1.0` | |
 | 5. Release test | First troy-mode resolves each open follow-up, work a review left to a later PR: a side PR that does it, a note for a later feature, or a drop with a reason; one it leaves open is listed with why on the release PR ([F07 design section 6.7](../design/F07-entry-skill.md#67-follow-ups-r25-tstack-146)). Then the regression tests and the version tests run on your PC, then `real-run --all` runs the prototypes of every accepted feature the way you type them. A mismatch fails the release test. The report goes on the release PR. | None | |
 | 6. Your test | You run your scenarios on your devices and reply | None | Test and reply |
-| 7. Acceptance | Each feature's status becomes "Usable on Troy's devices", and the release PR merges | The release PR | |
+| 7. Acceptance | troy-mode records your acceptance with the scenarios you did not run; each feature's status becomes "Usable on Troy's devices" when you ran them all (R29); the release PR merges | The release PR | |
 | 8. Tag | A GitHub release `v0.1.0` on the release PR's merge commit, with the changelog section as its notes | None | |
 | 9. Retrospective | Problems that repeated during the version, and rules that would prevent them | None | Pick rules, if you want |
 
@@ -87,9 +87,13 @@ An open issue labeled `bug` stops the release until it is fixed or you defer it.
 
 ## 5.6 Acceptance and the tag
 
-On your acceptance, the Product Manager sets every feature of the version to "Usable on Troy's devices" in both languages, and troy-mode records your acceptance in the version test plan. Before the merge, the release PR's description gets a "Cost" section: the version's role runs and their cost at list prices since the previous release, with each feature's share, as for PR 6 ([section 3.3](03-features.md#33-what-you-see)), and troy-mode's report gives the total. Then it merges the release PR and creates the GitHub release on the merge commit. Nothing is pushed from your PC: GitHub creates the tag. Creating the release is one of troy-mode's rights, only after your acceptance ([section 7.2](07-taking-part.md#72-what-troy-mode-does-alone)).
+On your acceptance, troy-mode records it in the version test plan, with the scenarios you did not run, and sets every feature of the version to "Usable on Troy's devices" in both languages when you ran them all. Before the merge, the release PR's description gets a "Cost" section: the version's role runs and their cost at list prices since the previous release, with each feature's share, as for PR 6 ([section 3.3](03-features.md#33-what-you-see)), and troy-mode's report gives the total. Then it merges the release PR and creates the GitHub release on the merge commit. Nothing is pushed from your PC: GitHub creates the tag. Creating the release is one of troy-mode's rights, only after your acceptance ([section 7.2](07-taking-part.md#72-what-troy-mode-does-alone)).
 
 If you merge the release PR on GitHub yourself, troy-mode records your acceptance in a `[docs] Record Troy's acceptance of v0.1.0` PR, then creates the release.
+
+**Accepting without some scenarios (R29).** You can accept a version without running some or all of your scenarios, for example when a device is not at hand: tick the last box and confirm when troy-mode asks about the unticked ones, or say in chat which you did not run. troy-mode writes them on the release PR as `Not run: v0.2-S17, v0.2-S18`, and in the acceptance record as `Accepted as v0.2.0; not run: v0.2-S17, v0.2-S18`. The version's features keep their statuses, because nobody used the version on your devices, and the checklist closes with the comment `Device test closed: v0.2.0`, which names them. Until they run, the progress file lists them under `Not run on Troy's devices`.
+
+**A later device test.** When you are ready, say "test v0.2.0 on my devices". troy-mode opens the version's checklist again with only the scenarios not run, to test on the newest tag; nothing waits for it. Once every box is ticked, troy-mode records the test in a `[docs] Record the device test of v0.2.0` PR, which it merges itself, with the row `Device test of v0.2.0: ran ...`. When no scenario is left unrun, the features become "Usable on Troy's devices", and the checklist closes with the comment `Device test recorded: v0.2.0`.
 
 ## 5.7 Patch releases
 

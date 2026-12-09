@@ -49,6 +49,12 @@ R30, and R31, the comment "Rules R01 to R31 come from troy-mode, except R29, whi
 version adds.", and the seed row "Seeded with R01 to R31 from troy-mode, without R29.", with
 the Chinese words in the mirror; this module now expects those.
 
+Step S8 (step S8 contract 8.1 and 9; tstack #150) adds R29 after R28: the R rows become R01 to
+R31 with no gap, the comment "Rules R01 to R31 come from troy-mode.", and the seed row "Seeded
+with R01 to R31 from troy-mode.", with the Chinese words in the mirror; this module now
+expects those, so its tests of the R rows, the comment, and section 6 fail on ``origin/main``
+(``098d959``).
+
 Run from the repository root:
 python -m unittest discover -s troy-mode/dev/tests -p test_s5_files.py -v
 """
@@ -93,18 +99,18 @@ ROWS = {
     "rules.zh-CN.md": {"R30": (R30_ZH, "流程", "troy-mode：引擎保证顺序"),
                        "R31": (R31_ZH, "流程", "troy-mode")},
 }
-# Per template: the comment's words and the seed row's text (contract 10), as step S6 changes
-# them (step S6 contract 9).
+# Per template: the comment's words and the seed row's text (contract 10), as step S8 changes
+# them (step S8 contract 8.1; steps S6 and S7 changed them before).
 COMMENTS = {
-    "rules.md": ("Rules R01 to R31 come from troy-mode, except R29, which a later "
-                 "version adds.", "Seeded with R01 to R31 from troy-mode, without R29."),
-    "rules.zh-CN.md": ("R01 到 R31 来自 troy-mode，R29 除外，它在以后的版本加入。",
-                       "初始化，包含来自 troy-mode 的 R01 到 R31，不含 R29。"),
+    "rules.md": ("Rules R01 to R31 come from troy-mode.",
+                 "Seeded with R01 to R31 from troy-mode."),
+    "rules.zh-CN.md": ("R01 到 R31 来自 troy-mode。",
+                       "初始化，包含来自 troy-mode 的 R01 到 R31。"),
 }
 OLD_RANGES = {"rules.md": ("Rules R01 to R26 come from troy-mode.", "Seeded with R01 to R26"),
               "rules.zh-CN.md": ("R01 到 R26 来自 troy-mode。", "的 R01 到 R26。")}
-# The R rows since step S7 (step S7 contract 9): R01 to R28, then R30 and R31.
-R_IDS = [f"R{n:02d}" for n in range(1, 29)] + ["R30", "R31"]
+# The R rows since step S8 (step S8 contract 8.1): R01 to R31 with no gap.
+R_IDS = [f"R{n:02d}" for n in range(1, 32)]
 R_ROW = re.compile(r"^\| (R\d{2}) \|")
 W2_ROW = "| W2 | The architecture, and each change of it outside a rule Troy approved | The same |"
 
@@ -143,7 +149,8 @@ class RulesTemplateTests(unittest.TestCase):
 
     def test_r_rows_are_r01_to_r26_r30_and_r31(self):
         """Both templates hold R01 to R26, then R30 and R31, each once, in order; since step S6,
-        R27 between R26 and R30, and since step S7, R28 after R27."""
+        R27 between R26 and R30, since step S7, R28 after R27, and since step S8, R29 after
+        R28."""
         for name in ROWS:
             with self.subTest(template=name):
                 ids = [R_ROW.match(line).group(1) for line in r_lines(read(TEMPLATES / name))]
@@ -161,9 +168,10 @@ class RulesTemplateTests(unittest.TestCase):
                                               "{{init-date}}"]])
 
     def test_comment_and_seed_row(self):
-        """The first template comment says that R01 to R31 come from troy-mode, except R29 (R27
-        to R29 until step S6, R28 and R29 until step S7); the change log's 1.0 row says it was
-        seeded with R01 to R31 without R29; the old range R01 to R26 is gone."""
+        """The first template comment says that R01 to R31 come from troy-mode (except R27 to R29
+        until step S6, R28 and R29 until step S7, and R29 until step S8); the change log's 1.0
+        row says it was seeded with R01 to R31 (without R29 until step S8); the old range R01 to
+        R26 is gone."""
         for name, (comment, seed) in COMMENTS.items():
             with self.subTest(template=name):
                 text = read(TEMPLATES / name)
@@ -181,8 +189,9 @@ class RequirementsTests(unittest.TestCase):
 
     def test_section_6_holds_r30_and_r31(self):
         """Section 6 holds R01 to R26, then R30 and R31, each once (since step S6, with R27
-        between R26 and R30, and since step S7, R28 after R27); R30's and R31's Type and Enforced by are the templates', and their
-        Rule cells hold the issues' texts."""
+        between R26 and R30, since step S7, R28 after R27, and since step S8, R29 after R28);
+        R30's and R31's Type and Enforced by are the templates', and their Rule cells hold the
+        issues' texts."""
         for name, rows in ROWS.items():
             lines = r_lines(section(read(REQUIREMENTS[name]), "## 6."))
             with self.subTest(document=REQUIREMENTS[name].name):

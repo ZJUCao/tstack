@@ -4,6 +4,9 @@ It is local, git-ignored, and in English. Losing it loses only the notes and
 the attempts counted before their PR existed, which it carries from one
 rewrite to the next while the feature and stage stay the same. tstack #146
 adds the Follow-ups line, a view of the follow-ups on GitHub (F07 design 6.7).
+tstack #150 adds the line of the scenarios not run on Troy's devices, after the
+Follow-ups line and only while one is left (R29); the template keeps its nine
+fields, as for the teams block.
 """
 
 import time
@@ -20,6 +23,8 @@ STATE_FIELDS = ("Current version", "Current feature", "Stage", "Open PRs", "Wait
                 "Follow-ups", "Next action")
 # With feature teams, the lines after Current version (F20 design 3.12, Prototype E).
 TEAM_FIELDS = ("Teams", "May start", "Needs a plan")
+# Each version's scenarios of Troy's not run, while one is left (R29).
+NOT_RUN = "Not run on Troy's devices"
 
 
 @dataclass
@@ -50,6 +55,8 @@ def render(view: View) -> str:
             lines.append(f"- {name}: {view.values.get(name, 'None')}")
         if name == "Current version":
             lines += _team_lines(view)
+        if name == "Follow-ups" and NOT_RUN in view.values:
+            lines.append(f"- {NOT_RUN}: {view.values[NOT_RUN]}")
     return "\n".join(lines) + "\n"
 
 
@@ -76,7 +83,7 @@ def parse(text: str) -> View:
         if not line.startswith("- "):
             continue
         name, sep, value = line[2:].partition(":")
-        if sep and (name in FIELDS or name in TEAM_FIELDS):
+        if sep and (name in FIELDS or name in TEAM_FIELDS or name == NOT_RUN):
             view.values[name] = value.strip()
             under = {"Open issues": view.notes, "Teams": view.teams}.get(name)
     return view
@@ -97,7 +104,8 @@ def same_work(old: View, new: View) -> bool:
 def is_current(old: View, new: View) -> bool:
     """Tells whether an existing file still says where the project stands."""
     return (all(old.values.get(name) == new.values.get(name)
-                for name in STATE_FIELDS + TEAM_FIELDS) and old.teams == new.teams)
+                for name in STATE_FIELDS + TEAM_FIELDS + (NOT_RUN,))
+            and old.teams == new.teams)
 
 
 def read(root: Path) -> View | None:

@@ -3,6 +3,10 @@
 A feature's version is its Version cell in the requirements. A version's test
 plan is docs/versions/<version>/test-plan.md, whose scenarios say who runs
 them (D71). Tags are vMAJOR.MINOR.PATCH (D73).
+
+tstack #150 (R29) reads the acceptance record's Result cells for the
+scenarios of Troy's that the version's acceptance left unrun and that no later
+device test ran (F08 design 5.7 and 5.10).
 """
 
 import re
@@ -21,6 +25,10 @@ _SECTION_NUMBER = re.compile(r"^\d+(?:\.\d+)*\.?\s+")
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 _FEATURES_LINE = re.compile(r"^\s*-\s*Features:(.*)$")
 ACCEPTANCE_HEADINGS = ("acceptance record", "验收记录")
+# The Result cells that accept-version writes (R29): an acceptance, with the
+# scenarios of Troy's not run, and a later device test of the version.
+_ACCEPTED_ROW = re.compile(r"(?i)accepted as (v\d+\.\d+\.\d+)(?:; not run: (.*))?")
+_DEVICE_ROW = re.compile(r"(?i)device test of (v\d+\.\d+\.\d+): ran (.*?)(?:; not run: .*)?")
 RUN_BY = {"claude": "Claude", "troy": "Troy"}
 PLAN_PATH = "docs/versions/{version}/test-plan.md"
 
@@ -112,12 +120,17 @@ class Plan:
         scenarios: Every scenario row, in document order.
         troy_devices: Troy's devices from the devices table.
         accepted_tags: Tags in the acceptance record's "Accepted" rows.
+        not_run: The scenarios the version's acceptance left unrun and no later
+            device test ran (R29).
+        rows: The acceptance record's rows as acceptance_rows reads them.
     """
 
     features: list[str] = field(default_factory=list)
     scenarios: list[Scenario] = field(default_factory=list)
     troy_devices: list[str] = field(default_factory=list)
     accepted_tags: list[str] = field(default_factory=list)
+    not_run: list[str] = field(default_factory=list)
+    rows: list[dict] = field(default_factory=list)
 
     def by(self, who: str) -> list[Scenario]:
         """Returns the scenarios one person runs: "Claude" or "Troy"."""
@@ -232,6 +245,8 @@ def parse_plan(text: str | None) -> Plan | None:
                 {name: _cell(row, header, name) for name in header},
                 "machine" in header))
     plan.accepted_tags = accepted_tags(lines)
+    plan.rows = acceptance_rows(lines)
+    plan.not_run = left_unrun(plan.rows)
     return plan
 
 
@@ -254,6 +269,55 @@ def accepted_tags(lines: list[str]) -> list[str]:
                 found += [m.group(0) for m in re.finditer(r"v\d+\.\d+\.\d+", result)]
         break
     return found
+
+
+def scenario_ids(text: str) -> list[str]:
+    """The scenario IDs in a text, each once, in order."""
+    return list(dict.fromkeys(m.group(0) for m in SCENARIO_ID.finditer(text or "")))
+
+
+def acceptance_rows(lines: list[str]) -> list[dict]:
+    """Reads the acceptance record's first table, row by row (R29).
+
+    Only the Result cell is read, never Troy's notes. Each row is a dict with
+    `kind` ("accepted", "device-test", or "other"), `date`, `tag` (or None),
+    `not_run` (an acceptance's), and `ran` (a device test's).
+    """
+    span = section_lines(lines, ACCEPTANCE_HEADINGS)
+    if span is None:
+        return []
+    found = []
+    for _, header, rows in tables(lines[span[0] + 1:span[1]]):
+        for row in rows:
+            result = (_cell(row, header, "result") or (row[1] if len(row) > 1 else "")).strip()
+            entry = {"kind": "other", "date": row[0] if row else "", "tag": None,
+                     "not_run": [], "ran": []}
+            accepted, device = _ACCEPTED_ROW.fullmatch(result), _DEVICE_ROW.fullmatch(result)
+            if accepted:
+                entry.update(kind="accepted", tag=accepted.group(1),
+                             not_run=scenario_ids(accepted.group(2) or ""))
+            elif device:
+                entry.update(kind="device-test", tag=device.group(1),
+                             ran=scenario_ids(device.group(2)))
+            found.append(entry)
+        break
+    return found
+
+
+def left_unrun(rows: list[dict]) -> list[str]:
+    """The scenarios a version's first acceptance left unrun, less those later device tests ran.
+
+    A patch's acceptance changes nothing: a patch keeps the features' statuses.
+    """
+    left: list[str] = []
+    for row in rows:
+        parsed = parse_tag(row["tag"]) if row["tag"] else None
+        if row["kind"] == "accepted" and parsed is not None and parsed[1] == 0:
+            left = list(row["not_run"])
+        elif row["kind"] == "device-test":
+            ran = {norm_id(sid) for sid in row["ran"]}
+            left = [sid for sid in left if norm_id(sid) not in ran]
+    return left
 
 
 def devices(plan: Plan, scenario: Scenario) -> list[str]:

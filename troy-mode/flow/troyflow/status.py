@@ -9,7 +9,9 @@ Troy's overturns (F18 design 4.2, 5, 6, and 8), and spot checks: the sample,
 risky marks, the overturn that turns them off, and the evidence (F18 design 7).
 tstack #145 ends a carried wait whose PR is no longer open, or that Troy's
 answer in chat ended (D301). tstack #146 adds the follow-ups and their line in
-the progress file (R25, F07 design 6.7).
+the progress file (R25, F07 design 6.7). tstack #150 adds the release's
+scenarios not run and unticked, and the progress file's line of every version's
+scenarios not run on Troy's devices (R29, F08 design 5.6 and 5.7).
 """
 
 import re
@@ -47,7 +49,8 @@ _STEPS = {
                   "with a reason; one left open gets its line on PR #{pr}.",
     "release-test": "run the release test on Troy's PC and post its report on PR #{pr}.",
     "troy-test": "Troy tests the version on Troy's devices and accepts it (PR #{pr}).",
-    "accept": "Troy accepted. Set the statuses (PM4), run accept-version, and merge PR #{pr}.",
+    "accept": "Troy accepted. PM4 dates the changelog section, then run accept-version with "
+              "--not-run from release.not_run, and merge PR #{pr}.",
     "bugs": "fix bug {item} through the bug flow, then run the release test again.",
 }
 # Where a carried wait was posted: the PR that status names, or the bug's issue
@@ -178,9 +181,27 @@ def build_view(state: State, entry: dict, prs: list[dict], waiting: str | None,
         "Follow-ups": followups.progress_text(state),
         "Next action": action_text(entry, state.spot_off),
     })
+    unrun = not_run_text(state)
+    if unrun:
+        view.values[progress.NOT_RUN] = unrun
     if part and part["mode"]:
         _team_view(state, view, part)
     return view
+
+
+def not_run_text(state: State) -> str | None:
+    """Each version's scenarios not run on Troy's devices, for the progress file (R29)."""
+    found = [f"{version} ({', '.join(state.plans[version].not_run)})"
+             for version in state.versions
+             if state.plans.get(version) is not None and state.plans[version].not_run]
+    return "; ".join(found) or None
+
+
+def unticked(release: dict | None, device: dict | None) -> list[str] | None:
+    """The scenario boxes not ticked on the release's own open checklist, or None (R29)."""
+    if release is None or not device or device.get("later") or device["tag"] != release["tag"]:
+        return None
+    return [box["id"] for box in device["scenarios"] if not box["ticked"]]
 
 
 def _team_view(state: State, view: View, part: dict) -> None:
@@ -372,6 +393,9 @@ def run_status(args) -> tuple[dict, int]:
         "teams": part["teams"], "may_start": part["may_start"],
         "needs_plan": part["needs_plan"], "waiting": part["waiting"],
     }
+    if report["release"] is not None:
+        report["release"]["unticked"] = unticked(report["release"],
+                                                 report["issues"]["device_test"])
     if report["release"] is not None and entry.get("step") == "release-test":
         report["release"]["checks"] = releases.release_checks(state, entry["title"], notes)
     report["feature_notes"] = notecmd.feature_notes(state, notes)
