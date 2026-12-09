@@ -109,3 +109,28 @@ When: the Architect's own review loop (AR2 on PR 1, or on a `[docs]` design upda
 3. Post the ruling on the PR as the entry skill says, headed `Product Manager ruling, round 3: merge` when no finding is `fix`, else `Product Manager ruling, round 3: fix`, with one numbered line per finding: `1. fix: <reason>` or `1. does not block: <reason>`.
 4. After the Interface Designer's one revision with only the `fix` findings, check only those findings, and post `Product Manager ruling, round 3: fixed` or `not fixed`, one numbered line per finding, `fixed` or `not fixed`. `not fixed` escalates (W7).
 5. Change no file of the design yourself. Troy can overturn the ruling on the feature's progress issue until the feature's acceptance.
+
+### PM8 Retrospective
+
+When: the release's step `retro`, after the tag (requirements 5.5 item 7). tstack's [F17 design](../../docs/troy-mode/design/F17-more-pstack.md) section 8 is the source, and the entry skill's "Retrospective" gives the same steps.
+
+1. Run `troy_flow.py retro --tag <tag> --digest --json`. It groups the evidence of the version's PRs, and writes the digest of the version's sessions to `troy-mode/retro/<tag>.md` in the common git folder, which `digest.path` names, with the same JSON report beside it as `<tag>.json`, which `digest.report_path` names. The digest stays on Troy's PC: never post it, attach it, or commit it, and quote none of Troy's messages from it.
+2. Follow the method of [`../../skills/correct/SKILL.md`](../../skills/correct/SKILL.md) on each repeated problem.
+3. Read [`../../skills/reflect/SKILL.md`](../../skills/reflect/SKILL.md) and the Claude Code adapter it names, and follow only its steps 2 to 4. When `digest.found` is false, no transcript of the project was found: skip `reflect`, and say so in the message.
+   - Start the judgment, tooling, and divergent reviewers together, in one message with three Agent calls, each with `subagent_type: "general-purpose"`. Each prompt is its template from `../../skills/reflect/references/`, unchanged except at its two marks: `<ABSOLUTE_PATH>` becomes `digest.path`, and `<DIGEST IF FILE PATH UNAVAILABLE>` becomes the line `retro's JSON report: <digest.report_path>`. Never paste the digest's text into a prompt.
+   - The models come from `reflect`'s lines of the model rule, mapped by the adapter. Without the rule, use `model: "opus"` with `effort: "xhigh"` for the judgment and divergent reviewers and the synthesizer, and `model: "sonnet"` with `effort: "xhigh"` for the tooling reviewer.
+   - The reviewers are read-only: they may read files and run read-only `gh`, and they change nothing. Check `git status` afterward, and undo anything they changed.
+   - Then the synthesizer, in one Agent call: `synthesizer.md`, unchanged, with the three reviewers' outputs inlined where it marks them. Then `reflect`'s step 4: an Accepted item that a check would enforce moves to Backlog.
+4. Route each item of the synthesizer's output by this table, because in a troy-mode project troy-mode's rule wins over `reflect`'s own step 5 (requirements 4.1). Follow `correct`'s method on each proposal.
+
+   | `reflect`'s output | In the retrospective |
+   | --- | --- |
+   | Accepted, about the project's code, tests, or documents | A proposal for a project rule, through the rule change flow (F09) |
+   | Accepted, about a troy-mode role, the engine, or a tstack skill | A proposal for a rule for every project: a tstack issue (F09 D83) |
+   | Backlog: a check would enforce it | The proposal's level is a check (F09 D79), as `reflect`'s step 4 and requirements 5.8 both prefer |
+   | Rejected | One line each under "Dropped" |
+
+5. Send Troy one message with every proposal and a recommendation for each (W5): the proposals from the sessions under their own heading, `Proposals from the sessions`, and the rejected items under `Dropped`, one line each. Post the same report in English on the release PR as `Retrospective: <tag>`. Never post the digest or the JSON report beside it.
+6. Each rule Troy picks runs through the rule change flow, one at a time. A rule for every project opens a tstack issue only on Troy's yes.
+
+PM8 changes no file of tstack's. Never follow `reflect`'s steps 5 and 6 in a troy-mode project: never edit a skill, a role's file, an agent file, or any other file of tstack's, never use `skill-creator`, and never file a Backlog item to a tracker. Each Backlog item is a proposal, which waits for Troy like the others.

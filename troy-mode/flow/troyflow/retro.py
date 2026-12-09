@@ -20,6 +20,9 @@ review's findings stop at its block (R25, F07 design 6.7).
 tstack #150 adds the tag's acceptance row with the scenarios of Troy's not run,
 and every version's scenarios still not run on Troy's devices (R29, F08 design
 7).
+
+F17 D166 adds --digest, which also writes a digest of the version's sessions
+for `reflect` in the common git folder, and never posts it (F17 design 8.2).
 """
 
 import datetime
@@ -29,7 +32,7 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import ci, followups, github, issuedata, stops, teams, waits
+from . import ci, digest, followups, github, issuedata, stops, teams, waits
 from . import repo as git
 from .errors import FlowError
 from .nextstep import title_task
@@ -94,11 +97,7 @@ def comment_entries(body: str) -> tuple[list[dict], list[str]]:
     review = github.REVIEW.match(first)
     if review and review.group(3) == "changes-requested":
         entries, loose = [], []
-        for line in followups.split(rest)[0]:
-            match = FINDING.match(line)
-            if not match:
-                continue
-            text = match.group(1).strip()
+        for text in review_findings(body):
             key = finding_key(text)
             if key:
                 entries.append({"key": key[0], "kind": key[1], "text": text})
@@ -116,6 +115,17 @@ def comment_entries(body: str) -> tuple[list[dict], list[str]]:
     if github.ESCALATION.match(first):
         return [{"key": first, "kind": "escalation", "text": "\n".join(rest).strip()}], []
     return [], []
+
+
+def review_findings(body: str) -> list[str]:
+    """The findings of a review comment that requested changes, up to its block (R25)."""
+    lines = (body or "").strip().split("\n")
+    review = github.REVIEW.match(lines[0].strip()) if lines else None
+    if not review or review.group(3) != "changes-requested":
+        return []
+    rest = [line.rstrip("\r") for line in lines[1:]]
+    return [m.group(1).strip() for m in (FINDING.match(line) for line in followups.split(rest)[0])
+            if m]
 
 
 def _range(state_log: list[tuple[str, str]], tag: str) -> tuple[list[tuple[str, str]],
@@ -208,13 +218,19 @@ def run_retro(args) -> tuple[dict, int]:
     """Gathers and groups the evidence for a version's retrospective.
 
     Args:
-        args: Parsed options: tag and repo.
+        args: Parsed options: tag, repo, and with F17 D166 digest and transcripts.
 
     Returns:
         The report and the exit code: 1 when the tag has no release commit on
-        origin/main.
+        origin/main, and then no digest is written.
+
+    Raises:
+        FlowError: --transcripts without --digest.
     """
     tag = check_tag(args.tag)
+    wanted = bool(getattr(args, "digest", False))
+    if getattr(args, "transcripts", None) and not wanted:
+        raise FlowError("--transcripts needs --digest")
     repo = git.need_repo(args.repo)
     report = {"command": "retro", "ok": False, "notes": [], "problems": [], "tag": tag}
     log = git.log(repo, MAIN) if git.commit_of(repo, MAIN) else []
@@ -239,11 +255,13 @@ def run_retro(args) -> tuple[dict, int]:
     runs = _ci_runs(repo, [merged[p["number"]] for p in prs], report["notes"]) if prs else None
     ci_attempts, ci_other = [], []
     found = {"waits": [], "rulings": [], "premise_attempts": []}
-    deferrals = []
+    deferrals, findings = [], []
     for pr in prs:
         timed = github.timed_comments(repo, pr["number"])
-        for _, body in timed:
+        for moment, body in timed:
             heading = github.heading(body)
+            findings += [{"pr": pr["number"], "time": moment, "heading": heading, "text": text}
+                         for text in review_findings(body)]
             deferrals += [{"pr": pr["number"], "url": pr.get("url"), "heading": heading,
                            "line": line} for line in followups.deferrals(body)]
             entries, unkeyed = comment_entries(body)
@@ -269,6 +287,14 @@ def run_retro(args) -> tuple[dict, int]:
                   rulings=found["rulings"], premise_attempts=found["premise_attempts"],
                   overturns=_overturns(issues, prs, report["notes"]), follow_ups=follow_ups,
                   deferrals=deferrals, **_acceptance(repo, tag))
+    if wanted:
+        window = (since, _commit_time(repo, commits[0][0]))
+        text, entry = digest.build(repo, tag, window, args.transcripts, findings,
+                                   found["waits"])
+        folder = teams.common_dir(repo) / "troy-mode" / "retro"
+        report["digest"] = {"path": str(folder / f"{tag}.md"),
+                            "report_path": str(folder / f"{tag}.json"), **entry}
+        digest.write(folder, tag, text, json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     return report, 0
 
 
@@ -329,7 +355,8 @@ def _stops(pr: dict, merged: dict, timed: list[tuple[str, str]], found: dict) ->
                         if not github.is_aside(later)),
                        merged.get("mergedAt"))
             found["waits"].append({"wait": wait, "pr": pr["number"], "url": pr.get("url"),
-                                   "heading": github.heading(body), "hours": _hours(moment, end)})
+                                   "heading": github.heading(body), "hours": _hours(moment, end),
+                                   "time": moment})
         ruling = github.read_ruling(body)
         if ruling:
             found["rulings"].append({"pr": pr["number"], "url": pr.get("url"), **ruling})
