@@ -73,9 +73,11 @@ class ProductManagerTextTests(unittest.TestCase):
         self.assertEqual(rows, list(WAIT_IDS))
 
     def test_pm7_follows_pm6_with_steps(self):
-        """``### PM7 Ruling`` right after ``### PM6 Ideas``, with numbered steps."""
+        """``### PM7 Ruling`` right after ``### PM6 Ideas``, with numbered steps; step S9's
+        ``### PM8 Retrospective`` now follows it as the last task (S9 contract 6)."""
         tasks = [h for h in self.heads if re.match(r"^### PM\d+ ", h)]
-        self.assertEqual(tasks[-2:], ["### PM6 Ideas", "### PM7 Ruling"])
+        self.assertEqual(tasks[-3:],
+                         ["### PM6 Ideas", "### PM7 Ruling", "### PM8 Retrospective"])
         self.assertTrue(steps_of(self.tasks["PM7 Ruling"]), self.tasks["PM7 Ruling"])
 
     def test_pm7_rules_each_finding(self):

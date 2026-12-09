@@ -9,6 +9,7 @@ tstack #146 adds the follow-ups to status's and note's text (R25, F07 design 6.7
 tstack #149 adds raise-version, the change of a release's [version] PR (R28, F08 design 5.1).
 tstack #150 adds accept-version's --not-run, --notes-zh-file, --device-test, and --ran, and
 issues --later-device-test (R29, F08 design 5.10, F15 design 6.6).
+F17 D166 adds retro's --digest and --transcripts, the digest of the version's sessions.
 """
 
 import argparse
@@ -112,6 +113,10 @@ def build_parser() -> argparse.ArgumentParser:
     cmd.add_argument("--out", required=True)
     cmd = sub.add_parser("retro", help="gather the evidence for a retrospective (F08)")
     cmd.add_argument("--tag", required=True)
+    cmd.add_argument("--digest", action="store_true",
+                     help="also write the digest of the version's sessions (F17 D166)")
+    cmd.add_argument("--transcripts", action="append",
+                     help="with --digest: a transcript folder to read instead of this project's")
     sub.add_parser("rule-id", help="the next free P ID, the P rules, and their baselines (F09)")
     cmd = sub.add_parser("rule-row", help="write one P row into the rules table (F09)")
     cmd.add_argument("--id", required=True, help="the P ID, for example P01")
@@ -192,6 +197,8 @@ def _text(report: dict) -> str:
         lines.append(f"result    {report['result']}")
     if report["command"] == "costs":
         lines.append(f"cost      {report['line']}")
+    if report["command"] == "retro" and report.get("digest"):
+        lines.append(f"digest    {report['digest']['path']}")
     if report["command"] == "merge-check":
         lines.append(f"result    {report['result']}")
     if report["command"] == "note" and report.get("ok"):

@@ -219,9 +219,11 @@ AGENT_ROLES = (
 )
 
 PM_NAME = "Product Manager"
-# PM6: F15 design 11. PM7 "Ruling": F18 design 5.1 (part 1 contract 11).
+# PM6: F15 design 11. PM7 "Ruling": F18 design 5.1 (part 1 contract 11). PM8
+# "Retrospective": F17 design 8 (step S9 contract 6).
 PM_TASKS = (("PM1", "Requirements"), ("PM2", "Change request"), ("PM3", "Acceptance"),
-            ("PM4", "Version"), ("PM5", "Status"), ("PM6", "Ideas"), ("PM7", "Ruling"))
+            ("PM4", "Version"), ("PM5", "Status"), ("PM6", "Ideas"), ("PM7", "Ruling"),
+            ("PM8", "Retrospective"))
 
 # Every role in the requirements section 4 table.
 REQUIREMENT_ROLES = (PM_NAME,) + tuple(role.name for role in AGENT_ROLES)
@@ -930,9 +932,10 @@ class ProductManagerTests(RoleFileCase):
 
     def test_task_headings_are_pm1_to_pm6(self) -> None:
         """The only headings with task IDs are PM1 to PM5 of design section 6.1, F15's PM6,
-        and F18's PM7."""
-        # F18 (part 1 contract 11) adds PM7 Ruling, so PM_TASKS holds seven tasks.
-        self.assertEqual(7, len(PM_TASKS), "test_roles.py: PM_TASKS")
+        F18's PM7, and F17's PM8."""
+        # F18 (part 1 contract 11) adds PM7 Ruling, and step S9 (contract 6) PM8
+        # Retrospective after it, so PM_TASKS holds eight tasks.
+        self.assertEqual(8, len(PM_TASKS), "test_roles.py: PM_TASKS")
         expected = [(3, f"{task_id} {title}") for task_id, title in PM_TASKS]
         found = [heading for heading in self.doc()[1].headings() if TASK_ID.match(heading[1])]
         self.assertEqual(expected, found, f"{PM_WHERE}: headings with task IDs")

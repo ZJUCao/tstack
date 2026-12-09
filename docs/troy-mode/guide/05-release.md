@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 0.4 |
-| Date | 2026-12-08 |
+| Version | 0.5 |
+| Date | 2026-12-09 |
 | Source of truth | This English file. [`05-release.zh-CN.md`](05-release.zh-CN.md) is the Chinese mirror. |
 
 A version groups consecutive features of the order and is usable on its own. Its test plan is written before its first feature starts. At release, troy-mode runs the version's tests on your PC, then asks you to test it on your own devices. You accept it, and troy-mode tags it ([F08 design](../design/F08-release.md)).
@@ -108,6 +108,8 @@ A patch is possible only while no code of a later version's feature has merged s
 ## 5.8 The retrospective
 
 After the tag, troy-mode groups the evidence of the version's PRs: review findings by rule, failed attempts, escalations, bugs, hook log lines, and the follow-ups opened, done, dropped, and still open, with review lines that left work to later without recording it. The hook log keeps only the last day's lines, so blocks from earlier in the version do not reach it ([issue #66](https://github.com/ZJUCao/troy-pstack/issues/66)). For each problem seen in two or more PRs, it proposes a rule, with the strongest enforcement that works, following pstack's `correct` skill. It sends you one message with the problems, their PR links, and its recommendations, and posts the same report on the release PR as `Retrospective: v0.1.0`, which ends the release.
+
+With pstack's `reflect` (F17), troy-mode also reads the version's sessions, where hung commands, refused tool calls, waits, and usage-limit stops show that the PRs do not. `retro --digest` writes a digest of this project's transcripts on your PC, `troy-mode/retro/<tag>.md` in the project's git folder: one line per role run, each refused tool call and hung command, each wait and usage-limit stop, your messages cut to 200 characters, and the first line of each review finding, in at most 200,000 characters. It stays on your PC and is never posted. Three read-only reviewers and a synthesizer read it, with `reflect`'s own prompts. troy-mode never edits a skill: what they find about the project becomes a proposal for a project rule, what they find about troy-mode or tstack a proposal for a rule for every project, which opens a tstack issue only when you say yes, and what a check would enforce a proposal at the level of a check. The message and the report list them under `Proposals from the sessions`, and the rest under "Dropped". The four reviewers cost about $10 to $20 a retrospective ([F17 design section 8](../design/F17-more-pstack.md#8-reflect-in-the-retrospective-d166)).
 
 Each rule you pick then goes through the rule change flow, one at a time ([section 6](06-rules.md)). From the trial's release PR [#27](https://github.com/ZJUCao/troy-mode-trial/pull/27), shortened:
 

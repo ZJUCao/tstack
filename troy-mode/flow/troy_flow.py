@@ -13,7 +13,7 @@ Usage:
     python troy_flow.py release-test --version <vX.Y> --junit <path>...
     python troy_flow.py accept-version --tag <vX.Y.Z> --notes-file <path> [--date <YYYY-MM-DD>]
     python troy_flow.py release-notes --tag <vX.Y.Z> --out <path>
-    python troy_flow.py retro --tag <vX.Y.Z>
+    python troy_flow.py retro --tag <vX.Y.Z> [--digest [--transcripts <folder>]...]
     python troy_flow.py rule-id
     python troy_flow.py rule-row --id <P-ID> --rule-file <path> [--retire] [--date <YYYY-MM-DD>]
 

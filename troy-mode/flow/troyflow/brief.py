@@ -38,8 +38,8 @@ from .versions import VERSION, parse_plan, plan_path, versions_of
 
 # Every task ID of F04 section 6, written out so that a task added later
 # cannot leave a gap (F08 adds TE5; F09 adds AR6, DV5, and TE6; F12 adds TM8;
-# tstack #75 adds CR2; F15 adds PM6; F18 adds AR8 and PM7).
-ALL_TASKS = ("PM1", "PM2", "PM3", "PM4", "PM5", "PM6", "PM7",
+# tstack #75 adds CR2; F15 adds PM6; F18 adds AR8 and PM7; F17 adds PM8).
+ALL_TASKS = ("PM1", "PM2", "PM3", "PM4", "PM5", "PM6", "PM7", "PM8",
              "AR1", "AR2", "AR3", "AR4", "AR5", "AR6", "AR7", "AR8",
              "IF1", "IF2", "IF3", "IF4",
              "TM1", "TM2", "TM3", "TM4", "TM5", "TM6", "TM7", "TM8",
